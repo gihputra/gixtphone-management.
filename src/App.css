@@ -1272,3 +1272,54 @@ form input:focus {
 #service-receipt-content li {
   text-align: left;
 }
+
+
+/* Perapian ketentuan garansi nota service */
+#service-receipt-content ol {
+  text-align: left;
+  padding-left: 24px;
+  margin: 8px 0 14px;
+  list-style-type: decimal;
+}
+
+#service-receipt-content li {
+  text-align: left;
+  padding-left: 4px;
+  margin-bottom: 7px;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+
+#service-receipt-content h4 {
+  margin-bottom: 8px;
+}
+
+#service-receipt-content {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  box-sizing: border-box;
+  padding-bottom: 15px !important;
+}
+
+#service-receipt-content ol {
+  padding-left: 25px;
+  margin: 8px 0 14px;
+  list-style-type: decimal;
+}
+
+#service-receipt-content li {
+  display: list-item;
+  padding-left: 4px;
+  margin-bottom: 7px;
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: break-word;
+}
+
+#service-receipt-content h4 {
+  margin-bottom: 8px;
+}

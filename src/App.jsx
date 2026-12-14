@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import html2pdf from 'html2pdf.js'
 import './App.css'
+import html2canvas from 'html2canvas'
+import { jsPDF } from 'jspdf'
 
 const emptyForm = {
   category: 'iPhone',
@@ -369,7 +371,10 @@ async function viewService(order) {
   setSelectedServiceItems(items || [])
   setShowServiceReceipt(true)
 }
- async function downloadServicePDF() {
+ 
+
+
+async function downloadServicePDF() {
   const element = document.getElementById('service-receipt-content')
 
   if (!element) {
@@ -377,26 +382,42 @@ async function viewService(order) {
     return
   }
 
-  const options = {
-    margin: 0,
-    filename: `Nota-Service-${selectedServiceOrder?.invoice_no || 'GixtPhone'}.pdf`,
-    image: { type: 'jpeg', quality: 0.98 },
-    html2canvas: {
-      scale: 3,
+  try {
+    const canvas = await html2canvas(element, {
+      scale: 2,
       useCORS: true,
-      backgroundColor: '#ffffff'
-    },
-    jsPDF: {
-      unit: 'cm',
-      format: [11, 21.6],
-      orientation: 'portrait'
-    }
+      backgroundColor: '#ffffff',
+      scrollY: 0
+    })
+
+    const imageData = canvas.toDataURL('image/jpeg', 0.98)
+
+    const pdfWidth = 110
+    const margin = 3
+    const imageWidth = pdfWidth - margin * 2
+    const imageHeight = canvas.height * imageWidth / canvas.width
+
+    const pdf = new jsPDF({
+      orientation: 'portrait',
+      unit: 'mm',
+      format: [pdfWidth, imageHeight + margin * 2]
+    })
+
+    pdf.addImage(
+      imageData,
+      'JPEG',
+      margin,
+      margin,
+      imageWidth,
+      imageHeight
+    )
+
+    pdf.save(`Nota-Service-${selectedServiceOrder?.invoice_no || 'GixtPhone'}.pdf`)
+  } catch (error) {
+    console.error('Gagal membuat PDF:', error)
+    alert('Gagal membuat PDF: ' + error.message)
   }
-
-  html2pdf().set(options).from(element).save()
 }
-
-
   function updateForm(field, value) {
     setForm(previous => {
       const updated = { ...previous, [field]: value }
