@@ -1,28 +1,9 @@
 
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
-import html2pdf from 'html2pdf.js'
 import './App.css'
 import html2canvas from 'html2canvas'
 import { jsPDF } from 'jspdf'
-
-const emptyForm = {
-  category: 'iPhone',
-  distribution: 'iBox',
-  inter_type: '',
-  brand: 'Apple',
-  model: '',
-  storage: '',
-  color: '',
-  imei: '',
-  imei2: '',
-  battery_health: '',
-  condition: '',
-  completeness: '',
-  purchase_cost: '',
-  status: 'available',
-  notes: ''
-}
 
 function App() {
   const [selectedServiceOrder, setSelectedServiceOrder] = useState(null)
@@ -30,21 +11,44 @@ function App() {
   const [showServiceReceipt, setShowServiceReceipt] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [user, setUser] = useState(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-
   const [page, setPage] = useState('dashboard')
-  const [products, setProducts] = useState([])
-  const [loadingProducts, setLoadingProducts] = useState(false)
-  const [showForm, setShowForm] = useState(false)
-  const [editingId, setEditingId] = useState(null)
-  const [saving, setSaving] = useState(false)
-  const [search, setSearch] = useState('')
-  const [filter, setFilter] = useState('Semua')
 
-  const [form, setForm] = useState(emptyForm)
+const emptyBookkeepingForm = {
+  purchase_date: new Date().toLocaleDateString('en-CA'),
+  sale_date: '',
+  name: '',
+  color: '',
+  imei_1: '',
+  imei_2: '',
+  serial_number: '',
+  distributor: 'iBox',
+  inter_type: '',
+  battery_health: '',
+  minus: '',
+  phone_condition: '',
+  purchase_price: '',
+  sale_price: '',
+  profit_gigih: '',
+  profit_yheni: '',
+  notes: ''
+}
 
+const [bookkeepingForm, setBookkeepingForm] = useState(emptyBookkeepingForm)
+const [bookkeepingData, setBookkeepingData] = useState([])
+const [showBookkeepingForm, setShowBookkeepingForm] = useState(false)
+const [editingBookkeepingId, setEditingBookkeepingId] = useState(null)
+const [loadingBookkeeping, setLoadingBookkeeping] = useState(false)
+const [savingBookkeeping, setSavingBookkeeping] = useState(false)
+const [bookkeepingSearch, setBookkeepingSearch] = useState('')
+const [bookkeepingFilter, setBookkeepingFilter] = useState('semua')
+const [bookkeepingPage, setBookkeepingPage] = useState(1)
+const [selectedBookkeeping, setSelectedBookkeeping] = useState(null)
+
+ 
 const emptyServiceForm = {
   customer_name: '',
   customer_address: '',
@@ -71,7 +75,400 @@ const [serviceOrders, setServiceOrders] = useState([])
 const [loadingServices, setLoadingServices] = useState(false)
 const [showServiceForm, setShowServiceForm] = useState(false)
 const [editingServiceId, setEditingServiceId] = useState(null)
+const emptyPurchaseForm = {
+  category: 'iPhone',
+  seller_name: '',
+  seller_phone: '',
+  brand: 'Apple',
+  model: '',
+  color: '',
+  imei: '',
+  imei2: '',
+  serial_number: '',
+  battery_health: '',
+  distribution: 'iBox',
+  inter_type: '',
+  phone_condition: '',
+  completeness: '',
+  purchase_price: '',
+  payment_method: 'Tunai',
+  notes: ''
+}
 
+const [purchaseForm, setPurchaseForm] = useState(emptyPurchaseForm)
+const [purchaseReceipts, setPurchaseReceipts] = useState([])
+const [selectedPurchase, setSelectedPurchase] = useState(null)
+const [showPurchaseDetail, setShowPurchaseDetail] = useState(false)
+const [showPurchaseForm, setShowPurchaseForm] = useState(false)
+const [savingPurchase, setSavingPurchase] = useState(false)
+const [editingPurchaseId, setEditingPurchaseId] = useState(null)
+const [loadingPurchases, setLoadingPurchases] = useState(false)
+
+async function savePurchase() {
+  if (!purchaseForm.seller_name.trim() || !purchaseForm.model.trim()) {
+    alert('Nama penjual dan tipe HP wajib diisi!')
+    return
+  }
+
+  setSavingPurchase(true)
+  const isEditing = Boolean(editingPurchaseId)
+
+  try {
+    const purchaseData = {
+      ...purchaseForm,
+      color: purchaseForm.color || null,
+      serial_number: purchaseForm.category === 'iPhone'
+        ? purchaseForm.serial_number || null
+        : null,
+      battery_health:
+        purchaseForm.category === 'iPhone' && purchaseForm.battery_health !== ''
+          ? Number(purchaseForm.battery_health)
+          : null,
+      distribution: purchaseForm.category === 'iPhone'
+        ? purchaseForm.distribution
+        : null,
+      inter_type:
+        purchaseForm.category === 'iPhone' &&
+        purchaseForm.distribution === 'Inter'
+          ? purchaseForm.inter_type || null
+          : null,
+      purchase_price: Number(purchaseForm.purchase_price) || 0,
+    }
+
+    let result
+
+    if (isEditing) {
+      result = await supabase
+        .from('purchase_receipts')
+        .update(purchaseData)
+        .eq('id', editingPurchaseId)
+    } else {
+      result = await supabase
+        .from('purchase_receipts')
+        .insert([{
+          ...purchaseData,
+          invoice_no: `GX-BUY-${Date.now()}`,
+          created_by: user.id
+        }])
+    }
+
+    if (result.error) throw result.error
+
+    alert(isEditing
+      ? 'Nota pembelian berhasil diperbarui!'
+      : 'Nota pembelian berhasil disimpan!'
+    )
+
+    setPurchaseForm(emptyPurchaseForm)
+    setEditingPurchaseId(null)
+    setShowPurchaseForm(false)
+    await loadPurchases()
+
+  } catch (error) {
+    alert('Gagal menyimpan nota: ' + error.message)
+  } finally {
+    setSavingPurchase(false)
+  }
+}
+
+async function loadPurchases() {
+  setLoadingPurchases(true)
+
+  try {
+    const { data, error } = await supabase
+      .from('purchase_receipts')
+      .select('*')
+      .order('created_at', { ascending: false })
+
+    if (error) throw error
+
+    setPurchaseReceipts(data || [])
+  } catch (error) {
+    alert('Gagal mengambil riwayat pembelian: ' + error.message)
+  } finally {
+    setLoadingPurchases(false)
+  }
+}
+
+async function loadBookkeeping() {
+  setLoadingBookkeeping(true)
+
+  try {
+    const { data, error } = await supabase
+      .from('bookkeeping')
+      .select('*')
+      .order('purchase_date', { ascending: false })
+
+    if (error) throw error
+
+    setBookkeepingData(data || [])
+  } catch (error) {
+    alert('Gagal mengambil data pembukuan: ' + error.message)
+  } finally {
+    setLoadingBookkeeping(false)
+  }
+}
+
+function openBookkeepingForm() {
+  setBookkeepingForm(emptyBookkeepingForm)
+  setEditingBookkeepingId(null)
+  setShowBookkeepingForm(true)
+}
+
+function editBookkeeping(item) {
+  const isInter = (item.distributor || '').startsWith('Inter')
+
+  setBookkeepingForm({
+    purchase_date: item.purchase_date || '',
+    sale_date: item.sale_date || '',
+    name: item.name || '',
+    color: item.color || '',
+    imei_1: item.imei_1 || '',
+    imei_2: item.imei_2 || '',
+    serial_number: item.serial_number || '',
+    distributor: isInter ? 'Inter' : 'iBox',
+    inter_type: isInter
+      ? item.distributor.replace(/^Inter\s*/, '')
+      : '',
+    battery_health: item.battery_health || '',
+    minus: item.minus || '',
+    phone_condition: item.phone_condition || '',
+    purchase_price: item.purchase_price ?? '',
+    sale_price: item.sale_price ?? '',
+    profit_gigih: item.profit_gigih ?? '',
+    profit_yheni: item.profit_yheni ?? '',
+    notes: item.notes || ''
+  })
+
+  setEditingBookkeepingId(item.id)
+  setShowBookkeepingForm(true)
+}
+
+
+async function deleteBookkeeping(item) {
+  const confirmed = window.confirm(
+    `Yakin ingin menghapus data ${item.name}?`
+  )
+
+  if (!confirmed) return
+
+  try {
+    const { data, error } = await supabase.functions.invoke(
+      'bookkeeping-sync',
+      {
+        body: {
+          action: 'delete',
+          id: item.id
+        }
+      }
+    )
+
+    if (error) throw error
+    if (data?.error) throw new Error(data.error)
+
+    setBookkeepingData(prev =>
+      prev.filter(data => data.id !== item.id)
+    )
+
+    alert('Data berhasil dihapus.')
+  } catch (error) {
+    alert('Gagal menghapus data: ' + error.message)
+  }
+}
+
+async function saveBookkeeping() {
+  if (!bookkeepingForm.name.trim()) {
+    alert('Nama HP wajib diisi.')
+    return
+  }
+
+  if (!bookkeepingForm.purchase_date) {
+    alert('Tanggal beli wajib diisi.')
+    return
+  }
+
+  if (
+    bookkeepingForm.distributor === 'Inter' &&
+    !bookkeepingForm.inter_type
+  ) {
+    alert('Pilih tipe Inter terlebih dahulu.')
+    return
+  }
+
+  setSavingBookkeeping(true)
+
+  try {
+    const payload = {
+      purchase_date: bookkeepingForm.purchase_date,
+      sale_date: bookkeepingForm.sale_date || null,
+      name: bookkeepingForm.name.trim(),
+      color: bookkeepingForm.color,
+      imei_1: bookkeepingForm.imei_1,
+      imei_2: bookkeepingForm.imei_2,
+      serial_number: bookkeepingForm.serial_number,
+      distributor:
+        bookkeepingForm.distributor === 'Inter'
+    ? `Inter ${bookkeepingForm.inter_type}`
+    : 'iBox',
+
+purchase_price: bookkeepingForm.purchase_price
+  ? Number(bookkeepingForm.purchase_price)
+  : null,
+
+battery_health: bookkeepingForm.battery_health
+  ? Number(String(bookkeepingForm.battery_health).replace('%', '').trim())
+  : null,
+  minus: bookkeepingForm.minus || null,
+  phone_condition: bookkeepingForm.phone_condition || null,
+      sale_price: bookkeepingForm.sale_price
+        ? Number(bookkeepingForm.sale_price)
+        : null,
+      profit_gigih: bookkeepingForm.profit_gigih
+        ? Number(bookkeepingForm.profit_gigih)
+        : null,
+      profit_yheni: bookkeepingForm.profit_yheni
+        ? Number(bookkeepingForm.profit_yheni)
+        : null,
+      notes: bookkeepingForm.notes
+    }
+
+    const action = editingBookkeepingId ? 'update' : 'insert'
+    console.log('DEBUG BOOKKEEPING:', {
+  action,
+  editingBookkeepingId,
+  payload
+})
+
+    const { data, error } = await supabase.functions.invoke(
+      'bookkeeping-sync',
+      {
+        body: editingBookkeepingId
+          ? {
+              action,
+              id: editingBookkeepingId,
+              record: payload
+            }
+          : {
+              action,
+              record: payload
+            }
+      }
+    )
+    if (error) {
+      console.log('DETAIL ERROR:', error)
+
+      if (error.context) {
+        const responseText = await error.context.clone().text()
+        console.log('SERVER RESPONSE:', responseText)
+      }
+
+      throw error
+    }
+
+    if (data?.error) throw new Error(data.error)
+    alert('Data berhasil disimpan.')
+
+    setShowBookkeepingForm(false)
+    setEditingBookkeepingId(null)
+    setBookkeepingForm(emptyBookkeepingForm)
+
+    await loadBookkeeping()
+  } catch (error) {
+    alert('Gagal menyimpan data: ' + error.message)
+  } finally {
+    setSavingBookkeeping(false)
+  }
+}
+
+
+const filteredBookkeeping = bookkeepingData.filter((item) => {
+  const search = bookkeepingSearch.toLowerCase().trim()
+
+  const matchesSearch = [
+    item.name,
+    item.color,
+    item.imei_1,
+    item.imei_2,
+    item.serial_number,
+    item.distributor
+  ].some((value) =>
+    String(value || '').toLowerCase().includes(search)
+  )
+
+  const isSold = Boolean(item.sale_date)
+
+  const matchesFilter =
+    bookkeepingFilter === 'semua' ||
+    (bookkeepingFilter === 'terjual' && isSold) ||
+    (bookkeepingFilter === 'belum' && !isSold)
+
+  return matchesSearch && matchesFilter
+})
+
+const bookkeepingPerPage = 10
+const totalBookkeepingPages = Math.ceil(
+  filteredBookkeeping.length / bookkeepingPerPage
+)
+
+const paginatedBookkeeping = filteredBookkeeping.slice(
+  (bookkeepingPage - 1) * bookkeepingPerPage,
+  bookkeepingPage * bookkeepingPerPage
+)
+
+function editPurchase(item) {
+  setPurchaseForm({
+    category: item.category || 'iPhone',
+    seller_name: item.seller_name || '',
+    seller_phone: item.seller_phone || '',
+    brand: item.brand || 'Apple',
+    model: item.model || '',
+    color: item.color || '',
+    imei: item.imei || '',
+    imei2: item.imei2 || '',
+    serial_number: item.serial_number || '',
+    battery_health: item.battery_health ?? '',
+    distribution: item.distribution || 'iBox',
+    inter_type: item.inter_type || '',
+    phone_condition: item.phone_condition || '',
+    completeness: item.completeness || '',
+    purchase_price: item.purchase_price ?? '',
+    payment_method: item.payment_method || 'Tunai',
+    notes: item.notes || ''
+  })
+
+  setEditingPurchaseId(item.id)
+  setShowPurchaseDetail(false)
+  setShowPurchaseForm(true)
+}
+async function deletePurchase(item) {
+  const confirmed = window.confirm(
+    `Yakin ingin menghapus nota ${item.invoice_no} milik ${item.seller_name}?`
+  )
+
+  if (!confirmed) return
+
+  try {
+    const { error } = await supabase
+      .from('purchase_receipts')
+      .delete()
+      .eq('id', item.id)
+
+    if (error) throw error
+
+    setPurchaseReceipts(prev =>
+      prev.filter(receipt => receipt.id !== item.id)
+    )
+
+    if (selectedPurchase?.id === item.id) {
+      setSelectedPurchase(null)
+      setShowPurchaseDetail(false)
+    }
+
+    alert('Nota pembelian berhasil dihapus!')
+  } catch (error) {
+    alert('Gagal menghapus nota: ' + error.message)
+  }
+}
 
 async function saveService() {
   if (!serviceForm.customer_name || !serviceForm.phone_model) {
@@ -245,60 +642,6 @@ async function handleLogin(e) {
     console.error('Logout error:', error.message)
   }
 }
-
-  async function loadProducts() {
-  setLoadingProducts(true)
-
-  const { data, error } = await supabase
-    .from('products')
-    .select('*')
-
-  setLoadingProducts(false)
-
-  if (error) {
-    alert('Gagal mengambil data: ' + error.message)
-    return
-  }
-
-  setProducts(data || [])
-}
-
-  async function openStock() {
-    setPage('stock')
-    setSearch('')
-    setFilter('Semua')
-    await loadProducts()
-  }
-
-  function openAddForm() {
-    setForm(emptyForm)
-    setEditingId(null)
-    setShowForm(true)
-  }
-
-  function openEditForm(product) {
-  setForm({
-    category: product.category || 'iPhone',
-    distribution: product.distribution || 'iBox',
-    inter_type: product.inter_type || '',
-    brand: product.brand || '',
-    model: product.model || '',
-    storage: product.storage || '',
-    color: product.color || '',
-    imei: product.imei || '',
-    imei2: product.imei2 || '',
-    battery_health: product.battery_health ?? '',
-    condition: product.condition || '',
-    completeness: product.completeness || '',
-    purchase_cost: product.purchase_cost ?? '',
-    status: product.status || 'available',
-    notes: product.notes || ''
-  })
-
-  setEditingId(product.id)
-  setShowForm(true)
-}
-
 async function editService(order) {
   const { data: items, error } = await supabase
     .from('service_order_items')
@@ -374,6 +717,7 @@ async function viewService(order) {
  
 
 
+
 async function downloadServicePDF() {
   const element = document.getElementById('service-receipt-content')
 
@@ -403,14 +747,7 @@ async function downloadServicePDF() {
       format: [pdfWidth, imageHeight + margin * 2]
     })
 
-    pdf.addImage(
-      imageData,
-      'JPEG',
-      margin,
-      margin,
-      imageWidth,
-      imageHeight
-    )
+    pdf.addImage(imageData, 'JPEG', margin, margin, imageWidth, imageHeight)
 
     pdf.save(`Nota-Service-${selectedServiceOrder?.invoice_no || 'GixtPhone'}.pdf`)
   } catch (error) {
@@ -418,127 +755,44 @@ async function downloadServicePDF() {
     alert('Gagal membuat PDF: ' + error.message)
   }
 }
-  function updateForm(field, value) {
-    setForm(previous => {
-      const updated = { ...previous, [field]: value }
 
-      if (field === 'category' && value === 'Android') {
-        updated.distribution = ''
-        updated.inter_type = ''
-      }
+async function downloadPurchasePDF() {
+  const element = document.getElementById('purchase-receipt-content')
 
-      if (field === 'category' && value === 'iPhone') {
-        updated.distribution = 'iBox'
-        updated.inter_type = ''
-      }
+  if (!element) {
+    alert('Tampilan nota pembelian tidak ditemukan!')
+    return
+  }
 
-      if (field === 'distribution' && value === 'iBox') {
-        updated.inter_type = ''
-      }
-
-      return updated
+  try {
+    const canvas = await html2canvas(element, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      scrollY: 0
     })
+
+    const imageData = canvas.toDataURL('image/jpeg', 0.98)
+
+    const pdfWidth = 110
+    const margin = 3
+    const imageWidth = pdfWidth - margin * 2
+    const imageHeight = canvas.height * imageWidth / canvas.width
+
+    const pdf = new jsPDF({
+      orientation: 'portrait',
+      unit: 'mm',
+      format: [pdfWidth, imageHeight + margin * 2]
+    })
+
+    pdf.addImage(imageData, 'JPEG', margin, margin, imageWidth, imageHeight)
+
+    pdf.save(`Nota-Pembelian-${selectedPurchase?.invoice_no || 'GixtPhone'}.pdf`)
+  } catch (error) {
+    console.error('Gagal membuat PDF:', error)
+    alert('Gagal membuat PDF: ' + error.message)
   }
-
-  async function saveProduct(e) {
-    e.preventDefault()
-
-    if (
-      form.category === 'iPhone' &&
-      form.distribution === 'Inter' &&
-      !form.inter_type
-    ) {
-      alert('Silakan pilih jenis Inter terlebih dahulu.')
-      return
-    }
-
-    setSaving(true)
-
-    const productData = {
-      category: form.category,
-      distribution: form.category === 'iPhone' ? form.distribution : null,
-      inter_type:
-        form.category === 'iPhone' && form.distribution === 'Inter'
-          ? form.inter_type
-          : null,
-      brand: form.brand.trim(),
-      model: form.model.trim(),
-      storage: form.storage.trim(),
-      color: form.color.trim(),
-      imei: form.imei.trim(),
-      imei2: form.imei2.trim() || null,
-      battery_health: form.battery_health === ''
-        ? null
-        : Number(form.battery_health),
-      condition: form.condition.trim(),
-      completeness: form.completeness.trim(),
-      purchase_cost: Number(form.purchase_cost),
-      status: form.status,
-      notes: form.notes.trim()
-    }
-
-    const result = editingId
-      ? await supabase.from('products').update(productData).eq('id', editingId)
-      : await supabase.from('products').insert([productData])
-
-    setSaving(false)
-
-    if (result.error) {
-      alert('Gagal menyimpan data: ' + result.error.message)
-      return
-    }
-
-    alert(editingId ? 'Data berhasil diperbarui!' : 'Stok berhasil ditambahkan!')
-    setShowForm(false)
-    setEditingId(null)
-    setForm(emptyForm)
-    await loadProducts()
-  }
-
-  async function deleteProduct(product) {
-    const confirmed = window.confirm(
-      `Yakin ingin menghapus ${product.brand} ${product.model}?`
-    )
-
-    if (!confirmed) return
-
-    const { error } = await supabase
-      .from('products')
-      .delete()
-      .eq('id', product.id)
-
-    if (error) {
-      alert('Gagal menghapus: ' + error.message)
-      return
-    }
-
-    alert('Data berhasil dihapus.')
-    await loadProducts()
-  }
-
-  const filteredProducts = products.filter(product => {
-    const keyword = search.toLowerCase()
-
-    const matchesSearch = [
-      product.brand,
-      product.model,
-      product.imei,
-      product.imei2
-    ].some(value => String(value || '').toLowerCase().includes(keyword))
-
-    const matchesFilter =
-      filter === 'Semua' || product.category === filter
-
-    return matchesSearch && matchesFilter
-  })
-
-  const availableCount = products.filter(
-    product => product.status === 'available'
-  ).length
-
-  const soldCount = products.filter(
-    product => product.status === 'sold'
-  ).length
+}
 
   if (!user) {
     return (
@@ -565,13 +819,36 @@ async function downloadServicePDF() {
             />
 
             <label>Password</label>
-            <input
-              type="password"
-              placeholder="Masukkan password"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              required
-            />
+<div className="password-input-wrapper">
+  <input
+    type={showPassword ? "text" : "password"}
+    placeholder="Masukkan password"
+    value={password}
+    onChange={e => setPassword(e.target.value)}
+    required
+  />
+
+  <button
+    type="button"
+    className="toggle-password"
+    onClick={() => setShowPassword(!showPassword)}
+    aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+  >
+    {showPassword ? (
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path d="M3 3l18 18" />
+        <path d="M10.6 10.6a2 2 0 002.8 2.8" />
+        <path d="M9.9 5.2A11 11 0 0112 5c5 0 9 4 10 7-0.4 1.2-1.3 2.5-2.5 3.5" />
+        <path d="M6.2 6.2C4.1 7.4 2.6 9.3 2 12c1 3 5 7 10 7 1.2 0 2.3-.2 3.3-.6" />
+      </svg>
+    ) : (
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z" />
+        <circle cx="12" cy="12" r="3" />
+      </svg>
+    )}
+  </button>
+</div>
 
             {error && <div className="error">{error}</div>}
 
@@ -587,7 +864,6 @@ async function downloadServicePDF() {
       </div>
     )
   }
-
   return (
     <div className="dashboard">
       <header className="dashboard-header">
@@ -607,48 +883,35 @@ async function downloadServicePDF() {
                 <p>Selamat datang di GixtPhone Management.</p>
               </div>
             </div>
-
-            <div className="summary-grid">
-              <div className="summary-card">
-                <span>Total Stok</span>
-                <strong>{products.length}</strong>
-              </div>
-              <div className="summary-card">
-                <span>Tersedia</span>
-                <strong>{availableCount}</strong>
-              </div>
-              <div className="summary-card">
-                <span>Terjual</span>
-                <strong>{soldCount}</strong>
-              </div>
-            </div>
-
             
             <div className="menu-grid">
-                <button className="menu-card" onClick={openStock}>
-                  <span className="menu-icon">▣</span>
-                  <h3>Data Stok HP</h3>
-                  <p>Kelola dan pantau persediaan smartphone.</p>
-                </button>
 
-                <button className="menu-card" onClick={() => alert('Fitur pembelian akan kita buat berikutnya.')}>
-                  <span className="menu-icon">＋</span>
-                  <h3>Pembelian</h3>
-                  <p>Catat pembelian smartphone.</p>
-                </button>
+  {/* REKAP JUAL BELI HP */}
+  <button
+    className="menu-card"
+    onClick={async () => {
+      setPage('bookkeeping')
+      await loadBookkeeping()
+    }}
+  >
+    <span className="menu-icon">📊</span>
+    <h3>Rekap Jual Beli HP</h3>
+    <p>Kelola data transaksi dan pantau keuntungan penjualan HP.</p>
+  </button>
 
-                <button className="menu-card" onClick={() => alert('Fitur penjualan akan kita buat berikutnya.')}>
-                  <span className="menu-icon">↗</span>
-                  <h3>Penjualan</h3>
-                  <p>Catat transaksi penjualan HP.</p>
-                </button>
-
-                <button className="menu-card" onClick={() => alert('Laporan profit akan kita buat berikutnya.')}>
-                  <span className="menu-icon">▤</span>
-                  <h3>Laporan Profit</h3>
-                  <p>Pantau keuntungan toko.</p>
-                </button>
-
+  {/* NOTA PEMBELIAN HP */}
+  <button
+    className="menu-card"
+    onClick={async () => {
+      setPage('purchase')
+      setShowPurchaseForm(false)
+      await loadPurchases()
+    }}
+  >
+  <span className="menu-icon">＋</span>
+  <h3>Nota Pembelian HP</h3>
+  <p>Buat dan simpan bukti pembelian HP dari pelanggan.</p>
+</button>
                 <button className="menu-card" onClick={() => setPage('service')}>
                   <span className="menu-icon">🛠</span>
                   <h3>Nota Service</h3>
@@ -658,369 +921,1176 @@ async function downloadServicePDF() {
 
           </>
         )}
+{page === 'bookkeeping' && (
+  <div className="page-container bookkeeping-page">
+   
 
-        {page === 'stock' && (
-          <>
-            <button className="back-button" onClick={() => setPage('dashboard')}>
-              ← Kembali ke Dashboard
+{showBookkeepingForm && (
+  <div className="form-card bookkeeping-form-card">
+    <div className="page-header bookkeeping-header">
+      <div>
+        <h2>{editingBookkeepingId ? 'Edit Data Rekap' : 'Tambah Data Rekap'}</h2>
+        <p>Isi informasi perangkat dan transaksi jual beli HP.</p>
+      </div>
+    </div>
+
+    <h3>Informasi Perangkat</h3>
+
+    <div className="form-grid">
+     <label>Nama HP
+  <input
+    list="riwayat-nama-hp"
+    value={bookkeepingForm.name}
+    onChange={(e) =>
+      setBookkeepingForm({
+        ...bookkeepingForm,
+        name: e.target.value
+      })
+    }
+    placeholder="Contoh: iPhone 13 128 GB"
+  />
+
+  <datalist id="riwayat-nama-hp">
+    {[...new Set(
+      bookkeepingData
+        .map(item => item.name)
+        .filter(Boolean)
+    )].map((nama, index) => (
+      <option key={index} value={nama} />
+    ))}
+  </datalist>
+</label>
+
+      <label>Warna
+        <input value={bookkeepingForm.color} onChange={(e) => setBookkeepingForm({ ...bookkeepingForm, color: e.target.value })} />
+      </label>
+
+      <label>IMEI 1
+        <input value={bookkeepingForm.imei_1} onChange={(e) => setBookkeepingForm({ ...bookkeepingForm, imei_1: e.target.value })} />
+      </label>
+
+      <label>IMEI 2
+        <input value={bookkeepingForm.imei_2} onChange={(e) => setBookkeepingForm({ ...bookkeepingForm, imei_2: e.target.value })} />
+      </label>
+
+      <label>Serial Number
+        <input value={bookkeepingForm.serial_number} onChange={(e) => setBookkeepingForm({ ...bookkeepingForm, serial_number: e.target.value })} />
+      </label>
+
+      <label>Distributor
+        <select value={bookkeepingForm.distributor} onChange={(e) => setBookkeepingForm({ ...bookkeepingForm, distributor: e.target.value, inter_type: e.target.value === 'Inter' ? bookkeepingForm.inter_type : '' })}>
+          <option value="iBox">iBox</option>
+          <option value="Inter">Inter</option>
+        </select>
+      </label>
+
+      {bookkeepingForm.distributor === 'Inter' && (
+        <label>Tipe Inter
+          <select value={bookkeepingForm.inter_type} onChange={(e) => setBookkeepingForm({ ...bookkeepingForm, inter_type: e.target.value })}>
+            <option value="">Pilih Tipe Inter</option>
+            <option value="All Operator">All Operator</option>
+            <option value="Register">Register</option>
+            <option value="Bea Cukai">Bea Cukai</option>
+          </select>
+        </label>
+      )}
+
+      <label>Battery Health
+        <input value={bookkeepingForm.battery_health} onChange={(e) => setBookkeepingForm({ ...bookkeepingForm, battery_health: e.target.value })} placeholder="Contoh: 88%" />
+      </label>
+
+      <label>Minus
+  <input
+    value={bookkeepingForm.minus || ''}
+    onChange={(e) => setBookkeepingForm({
+      ...bookkeepingForm,
+      minus: e.target.value
+    })}
+    placeholder="Contoh: LCD shadow, kamera buram"
+  />
+</label>
+
+      <label>Kondisi
+        <input value={bookkeepingForm.phone_condition} onChange={(e) => setBookkeepingForm({ ...bookkeepingForm, phone_condition: e.target.value })} placeholder="Baru / Bekas" />
+      </label>
+    </div>
+
+    <h3>Informasi Transaksi</h3>
+
+    <div className="form-grid">
+      <label>Tanggal Beli
+        <input type="date" value={bookkeepingForm.purchase_date} onChange={(e) => setBookkeepingForm({ ...bookkeepingForm, purchase_date: e.target.value })} />
+      </label>
+
+      <label>Tanggal Jual
+        <input type="date" value={bookkeepingForm.sale_date} onChange={(e) => setBookkeepingForm({ ...bookkeepingForm, sale_date: e.target.value })} />
+      </label>
+
+     
+<label>Harga Beli
+  <input
+    type="text"
+    inputMode="numeric"
+    value={String(bookkeepingForm.purchase_price || '').replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
+    onChange={(e) => setBookkeepingForm({
+      ...bookkeepingForm,
+      purchase_price: e.target.value.replace(/\D/g, '')
+    })}
+  />
+</label>
+
+
+      
+<label>Harga Jual
+  <input
+    type="text"
+    inputMode="numeric"
+    value={String(bookkeepingForm.sale_price || '').replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
+    onChange={(e) => setBookkeepingForm({
+      ...bookkeepingForm,
+      sale_price: e.target.value.replace(/\D/g, '')
+    })}
+  />
+</label>
+<label>Profit Gigih
+  <input
+    type="text"
+    inputMode="text"
+    value={`${String(bookkeepingForm.profit_gigih || '').startsWith('-') ? '-' : ''}${String(bookkeepingForm.profit_gigih || '').replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`}
+    onChange={(e) => setBookkeepingForm({
+      ...bookkeepingForm,
+      profit_gigih: e.target.value.replace(/[^\d-]/g, '').replace(/(?!^)-/g, '')
+    })}
+  />
+</label>
+<label>Profit Yheni
+  <input
+    type="text"
+    inputMode="text"
+    value={`${String(bookkeepingForm.profit_yheni || '').startsWith('-') ? '-' : ''}${String(bookkeepingForm.profit_yheni || '').replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`}
+    onChange={(e) => setBookkeepingForm({
+      ...bookkeepingForm,
+      profit_yheni: e.target.value.replace(/[^\d-]/g, '').replace(/(?!^)-/g, '')
+    })}
+  />
+</label>
+      <label>Catatan
+        <textarea value={bookkeepingForm.notes} onChange={(e) => setBookkeepingForm({ ...bookkeepingForm, notes: e.target.value })} />
+      </label>
+
+    </div>
+
+  
+<div className="form-actions">
+  <button
+    type="button"
+    className="btn-secondary"
+    onClick={() => {
+      setShowBookkeepingForm(false)
+      setEditingBookkeepingId(null)
+    }}
+  >
+    Batal
+  </button>
+
+  <button
+    type="button"
+    className="btn-primary"
+    onClick={saveBookkeeping}
+    disabled={savingBookkeeping}
+  >
+    {savingBookkeeping ? 'Menyimpan...' : 'Simpan Data'}
+  </button>
+</div>
+</div>
+)}
+
+
+{!showBookkeepingForm && (
+  <>
+   
+<div className="page-header bookkeeping-header purchase-page-heading">
+  <div>
+    <h2>Rekap Jual Beli HP</h2>
+    <p>Kelola data pembelian dan penjualan HP.</p>
+  </div>
+
+ <div className="bookkeeping-header-actions purchase-page-actions">
+  <button
+    className="btn-secondary"
+    onClick={() => setPage('dashboard')}
+  >
+    Kembali
+  </button>
+
+  <button
+    className="btn-primary"
+    onClick={openBookkeepingForm}
+  >
+    + Tambah Data Rekap
+  </button>
+</div>
+</div>
+
+
+<div className="bookkeeping-summary">
+
+  <div className="summary-card">
+    <div className="summary-icon">📱</div>
+    <div>
+      <p>Total Unit</p>
+      <h2>{bookkeepingData.length} Unit</h2>
+    </div>
+  </div>
+
+  <div className="summary-card">
+    <div className="summary-icon">🛍️</div>
+    <div>
+      <p>Sudah Terjual</p>
+      <h2>{bookkeepingData.filter(item => item.sale_date).length} Unit</h2>
+    </div>
+  </div>
+
+  <div className="summary-card">
+    <div className="summary-icon">📦</div>
+    <div>
+      <p>Belum Terjual</p>
+      <h2>{bookkeepingData.filter(item => !item.sale_date).length} Unit</h2>
+    </div>
+  </div>
+
+  <div className="summary-card">
+    <div className="summary-icon">💰</div>
+    <div>
+      <p>Total Profit</p>
+      <h2>
+        {new Intl.NumberFormat('id-ID', {
+          style: 'currency',
+          currency: 'IDR',
+          notation: 'compact',
+          maximumFractionDigits: 1
+        }).format(
+          bookkeepingData.reduce((total, item) =>
+            total + (item.sale_date
+              ? Number(item.sale_price || 0) - Number(item.purchase_price || 0)
+              : 0), 0
+          )
+        )}
+      </h2>
+    </div>
+  </div>
+
+</div>
+
+<div className="bookkeeping-search-bar">
+  <div className="bookkeeping-search-input">
+    <span>🔍</span>
+    <input
+      type="text"
+      placeholder="Cari nama HP, IMEI, warna, nomor seri..."
+      value={bookkeepingSearch}
+      onChange={(e) => {
+        setBookkeepingSearch(e.target.value)
+        setBookkeepingPage(1)
+      }}
+    />
+  </div>
+
+  <select
+    value={bookkeepingFilter}
+    onChange={(e) => {
+      setBookkeepingFilter(e.target.value)
+      setBookkeepingPage(1)
+    }}
+  >
+    <option value="semua">Semua Status</option>
+    <option value="belum">Belum Terjual</option>
+    <option value="terjual">Terjual</option>
+  </select>
+</div>
+    <div className="bookkeeping-list-container">
+  <div className="bookkeeping-list-header">
+    <h3>📋 Data Rekap</h3>
+    <span>{filteredBookkeeping.length} Data</span>
+  </div>
+
+  {loadingBookkeeping ? (
+    <p>Memuat data...</p>
+  ) : filteredBookkeeping.length === 0 ? (
+    <p>Belum ada data HP.</p>
+  ) : (
+    paginatedBookkeeping.map((item) => {
+      const isSold = Boolean(item.sale_date)
+      const profit = Number(item.sale_price || 0) - Number(item.purchase_price || 0)
+
+      return (
+        <div className="bookkeeping-phone-card" key={item.id}>
+          <div className="bookkeeping-phone-info">
+            <h3>{item.name || '-'}</h3>
+            <p>🎨 {item.color || '-'} • {item.distributor || '-'}</p>
+            <p>📅 Dibeli: {item.purchase_date || '-'}</p>
+            <p>▤ No. Seri: {item.serial_number || '-'}</p>
+          </div>
+
+          <div className="bookkeeping-phone-finance">
+            <span className={`bookkeeping-status ${isSold ? 'sold' : 'unsold'}`}>
+              {isSold ? '✓ Sudah Terjual' : 'Belum Terjual'}
+            </span>
+            <p>Modal: <strong>Rp{Number(item.purchase_price || 0).toLocaleString('id-ID')}</strong></p>
+            {isSold ? (
+             <p className={`bookkeeping-profit ${
+                profit < 0 ? 'profit-loss' : 'profit-positive'
+              }`}>
+                Profit:{' '}
+                <strong>
+                  {profit > 0 ? '+' : profit < 0 ? '-' : ''}
+                  {' '}Rp{Math.abs(profit).toLocaleString('id-ID')}
+                </strong>
+              </p>
+            ) : (
+              <p className="bookkeeping-not-sold">Belum ada profit</p>
+            )}
+          </div>
+
+          <div className="bookkeeping-card-actions">
+            <button type="button" className="bookkeeping-action detail" onClick={() => setSelectedBookkeeping(item)}>
+              👁 <span>Detail</span>
             </button>
+            <button type="button" className="bookkeeping-action edit" onClick={() => editBookkeeping(item)}>
+              ✎ <span>Edit</span>
+            </button>
+            <button type="button" className="bookkeeping-action delete" onClick={() => deleteBookkeeping(item)}>
+              🗑 <span>Hapus</span>
+            </button>
+          </div>
+        </div>
+      )})
+  )}
 
-            <div className="page-heading stock-title">
+
+{selectedBookkeeping && (
+  <div className="bookkeeping-detail-overlay">
+    <div className="bookkeeping-detail-modal premium-detail">
+
+      {/* HEADER */}
+      <div className="premium-detail-header">
+        <div>
+          <span className="premium-detail-eyebrow">GIXTPHONE MANAGEMENT</span>
+          <h2>Detail Perangkat</h2>
+          <p>Informasi lengkap perangkat dan transaksi.</p>
+        </div>
+
+        <button
+          type="button"
+          className="premium-detail-close"
+          onClick={() => setSelectedBookkeeping(null)}
+        >
+          ✕
+        </button>
+      </div>
+
+      {/* IDENTITAS HP */}
+      <div className="premium-device-heading">
+        <div className="premium-device-icon">📱</div>
+
+        <div className="premium-device-name">
+          <h3>{selectedBookkeeping.name || '-'}</h3>
+          <p>
+            {selectedBookkeeping.color || '-'}
+            {' '}<span>•</span>{' '}
+            {selectedBookkeeping.distributor || '-'}
+          </p>
+        </div>
+
+        <span className={`premium-status ${
+          selectedBookkeeping.sale_date ? 'sold' : 'unsold'
+        }`}>
+          {selectedBookkeeping.sale_date
+            ? '✓ Sudah Terjual'
+            : 'Belum Terjual'}
+        </span>
+      </div>
+
+      {/* INFORMASI PERANGKAT */}
+      <div className="premium-section">
+        <div className="premium-section-title">
+          <span className="premium-section-icon">📋</span>
+          <h3>Informasi Perangkat</h3>
+        </div>
+
+        <div className="premium-info-grid">
+          <div className="premium-info-item">
+            <span>IMEI 1</span>
+            <strong>{selectedBookkeeping.imei_1 || '-'}</strong>
+          </div>
+
+          <div className="premium-info-item">
+            <span>IMEI 2</span>
+            <strong>{selectedBookkeeping.imei_2 || '-'}</strong>
+          </div>
+
+          <div className="premium-info-item">
+            <span>Serial Number</span>
+            <strong>{selectedBookkeeping.serial_number || '-'}</strong>
+          </div>
+
+          <div className="premium-info-item">
+  <span>Battery Health</span>
+  <strong>
+    {selectedBookkeeping.battery_health
+      ? `${selectedBookkeeping.battery_health}%`
+      : '-'}
+  </strong>
+</div>
+
+<div className="premium-info-item">
+  <span>Minus</span>
+  <strong>{selectedBookkeeping.minus || '-'}</strong>
+</div>
+
+<div className="premium-info-item">
+  <span>Kondisi</span>
+  <strong>{selectedBookkeeping.phone_condition || '-'}</strong>
+</div>
+        </div>
+      </div>
+
+      {/* INFORMASI TRANSAKSI */}
+      <div className="premium-section">
+        <div className="premium-section-title">
+          <span className="premium-section-icon">💰</span>
+          <h3>Informasi Transaksi</h3>
+        </div>
+
+        <div className="premium-info-grid">
+          <div className="premium-info-item">
+            <span>Tanggal Beli</span>
+            <strong>
+              {selectedBookkeeping.purchase_date
+                ? new Date(`${selectedBookkeeping.purchase_date}T00:00:00`)
+                    .toLocaleDateString('id-ID', {
+                      day: 'numeric',
+                      month: 'long',
+                      year: 'numeric'
+                    })
+                : '-'}
+            </strong>
+          </div>
+
+          <div className="premium-info-item">
+            <span>Tanggal Jual</span>
+            <strong>
+              {selectedBookkeeping.sale_date
+                ? new Date(`${selectedBookkeeping.sale_date}T00:00:00`)
+                    .toLocaleDateString('id-ID', {
+                      day: 'numeric',
+                      month: 'long',
+                      year: 'numeric'
+                    })
+                : '-'}
+            </strong>
+          </div>
+
+          <div className="premium-info-item">
+            <span>Harga Modal</span>
+            <strong>
+              Rp{Number(selectedBookkeeping.purchase_price || 0).toLocaleString('id-ID')}
+            </strong>
+          </div>
+
+          <div className="premium-info-item">
+            <span>Harga Jual</span>
+            <strong>
+              {selectedBookkeeping.sale_date
+                ? `Rp${Number(selectedBookkeeping.sale_price || 0).toLocaleString('id-ID')}`
+                : '-'}
+            </strong>
+          </div>
+        </div>
+      </div>
+
+      {/* PROFIT */}
+      {selectedBookkeeping.sale_date && (
+        <div className="premium-profit-box">
+          <span className="premium-profit-label">TOTAL PROFIT</span>
+
+          <h2>
+            Rp{(
+              Number(selectedBookkeeping.sale_price || 0) -
+              Number(selectedBookkeeping.purchase_price || 0)
+            ).toLocaleString('id-ID')}
+          </h2>
+
+          <div className="premium-profit-divider"></div>
+
+          <div className="premium-profit-split">
+            <div>
+              <span>Profit Gigih</span>
+              <strong>
+                Rp{Number(selectedBookkeeping.profit_gigih || 0).toLocaleString('id-ID')}
+              </strong>
+            </div>
+
+            <div>
+              <span>Profit Yheni</span>
+              <strong>
+                Rp{Number(selectedBookkeeping.profit_yheni || 0).toLocaleString('id-ID')}
+              </strong>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* CATATAN */}
+      <div className="premium-notes">
+        <span>Catatan</span>
+        <p>{selectedBookkeeping.notes || 'Tidak ada catatan.'}</p>
+      </div>
+
+      {/* FOOTER */}
+      <div className="premium-detail-footer">
+        <button
+          type="button"
+          onClick={() => setSelectedBookkeeping(null)}
+        >
+          Tutup
+        </button>
+      </div>
+
+    </div>
+  </div>
+)}
+
+
+{!loadingBookkeeping && filteredBookkeeping.length > 0 && (
+  <div className="bookkeeping-pagination">
+    <span>
+      Menampilkan{' '}
+      {(bookkeepingPage - 1) * bookkeepingPerPage + 1}
+      {' - '}
+      {Math.min(
+        bookkeepingPage * bookkeepingPerPage,
+        filteredBookkeeping.length
+      )}
+      {' dari '}
+      {filteredBookkeeping.length} data
+    </span>
+
+    <div className="bookkeeping-pagination-buttons">
+      {Array.from(
+        { length: Math.max(totalBookkeepingPages, 1) },
+        (_, index) => index + 1
+      ).map((pageNumber) => (
+        <button
+          key={pageNumber}
+          type="button"
+          className={bookkeepingPage === pageNumber ? 'active' : ''}
+          onClick={() => setBookkeepingPage(pageNumber)}
+        >
+          {pageNumber}
+        </button>
+      ))}
+    </div>
+  </div>
+)}
+  </div>
+  </>
+)}
+</div>
+)}
+
+{page === 'purchase' && (
+  <><div className="page-heading purchase-page-heading">
+      <div>
+        <h2>Nota Pembelian HP</h2>
+        <p>Bukti pembelian smartphone dari pelanggan.</p>
+      </div>
+
+     <div className="purchase-page-actions">
+        <button
+          className="back-button"
+          onClick={() => setPage('dashboard')}
+        >
+          ← Kembali
+        </button>
+
+        <button
+          className="primary-button"
+          onClick={() => {
+            setPurchaseForm(emptyPurchaseForm)
+            setShowPurchaseForm(true)
+          }}
+        >
+          + Buat Nota Pembelian
+        </button>
+      </div>
+    </div>
+
+    {showPurchaseForm && (
+     <div className="stock-form purchase-form">
+        <h3>Formulir Pembelian HP</h3>
+
+        <div className="form-grid">
+          <div>
+            <label>Nama Penjual *</label>
+            <input
+              value={purchaseForm.seller_name}
+              onChange={e => setPurchaseForm({
+                ...purchaseForm,
+                seller_name: e.target.value
+              })}
+              placeholder="Nama penjual"
+            />
+          </div>
+
+          <div>
+            <label>Nomor HP Penjual</label>
+            <input
+              value={purchaseForm.seller_phone}
+              onChange={e => setPurchaseForm({
+                ...purchaseForm,
+                seller_phone: e.target.value
+              })}
+              placeholder="08xxxxxxxxxx"
+            />
+          </div>
+
+                    <div>
+            <label>Kategori HP *</label>
+            <select
+              value={purchaseForm.category}
+              onChange={e => {
+                const category = e.target.value
+                setPurchaseForm({
+                  ...purchaseForm,
+                  category,
+                  brand: category === 'iPhone' ? 'Apple' : 'Samsung',
+                  serial_number: '',
+                  battery_health: '',
+                  distribution: 'iBox',
+                  inter_type: ''
+                })
+              }}
+            >
+              <option value="iPhone">iPhone</option>
+              <option value="Android">Android</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Merek HP</label>
+            <input
+              value={purchaseForm.brand}
+              onChange={e => setPurchaseForm({
+                ...purchaseForm,
+                brand: e.target.value
+              })}
+            />
+          </div>
+          <div>
+  <label>Warna HP</label>
+  <input
+    value={purchaseForm.color}
+    onChange={e => setPurchaseForm({
+      ...purchaseForm,
+      color: e.target.value
+    })}
+    placeholder="Contoh: Midnight, Pink, Black"
+  />
+</div>
+
+         <div>
+  <label>Tipe HP *</label>
+  <input
+    list="riwayat-tipe-hp"
+    value={purchaseForm.model}
+    onChange={e => setPurchaseForm({
+      ...purchaseForm,
+      model: e.target.value
+    })}
+    placeholder="Contoh: iPhone 13 128GB"
+  />
+
+  <datalist id="riwayat-tipe-hp">
+    {[...new Set(
+      purchaseReceipts
+        .map(item => item.model)
+        .filter(Boolean)
+    )].map((tipe, index) => (
+      <option key={index} value={tipe} />
+    ))}
+  </datalist>
+</div>
+
+          <div>
+            <label>IMEI 1</label>
+            <input
+              value={purchaseForm.imei}
+              onChange={e => setPurchaseForm({
+                ...purchaseForm,
+                imei: e.target.value
+              })}
+              placeholder="Masukkan IMEI 1"
+            />
+          </div>
+
+          <div>
+            <label>IMEI 2</label>
+            <input
+              value={purchaseForm.imei2}
+              onChange={e => setPurchaseForm({
+                ...purchaseForm,
+                imei2: e.target.value
+              })}
+              placeholder="Masukkan IMEI 2"
+            />
+          </div>
+
+          {purchaseForm.category === 'iPhone' && (
+            <>
               <div>
-                <h2>Data Stok HP</h2>
-                <p>Kelola inventaris smartphone GixtPhone.</p>
+                <label>Nomor Serial</label>
+                <input
+                  value={purchaseForm.serial_number}
+                  onChange={e => setPurchaseForm({
+                    ...purchaseForm,
+                    serial_number: e.target.value
+                  })}
+                  placeholder="Nomor serial"
+                />
               </div>
-              <button className="primary-button" onClick={openAddForm}>
-                + Tambah HP
-              </button>
-            </div>
 
-            <div className="summary-grid">
-              <div className="summary-card">
-                <span>Total Unit</span>
-                <strong>{products.length}</strong>
+              <div>
+                <label>Battery Health (%)</label>
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  value={purchaseForm.battery_health}
+                  onChange={e => setPurchaseForm({
+                    ...purchaseForm,
+                    battery_health: e.target.value
+                  })}
+                  placeholder="Contoh: 85"
+                />
               </div>
-              <div className="summary-card">
-                <span>Tersedia</span>
-                <strong>{availableCount}</strong>
-              </div>
-              <div className="summary-card">
-                <span>Terjual</span>
-                <strong>{soldCount}</strong>
-              </div>
-            </div>
 
-            {showForm && (
-              <form className="stock-form" onSubmit={saveProduct}>
-                <div className="form-heading">
-                  <div>
-                    <h3>{editingId ? 'Edit Data HP' : 'Tambah Smartphone'}</h3>
-                    <p>Lengkapi informasi unit smartphone.</p>
-                  </div>
-                  <button
-                    type="button"
-                    className="close-button"
-                    onClick={() => setShowForm(false)}
+              <div>
+                <label>Distribusi</label>
+                <select
+                  value={purchaseForm.distribution}
+                  onChange={e => setPurchaseForm({
+                    ...purchaseForm,
+                    distribution: e.target.value,
+                    inter_type: ''
+                  })}
+                >
+                  <option value="iBox">iBox</option>
+                  <option value="Inter">Inter</option>
+                </select>
+              </div>
+
+              {purchaseForm.distribution === 'Inter' && (
+                <div>
+                  <label>Jenis Inter</label>
+                  <select
+                    value={purchaseForm.inter_type}
+                    onChange={e => setPurchaseForm({
+                      ...purchaseForm,
+                      inter_type: e.target.value
+                    })}
                   >
-                    ✕
-                  </button>
+                    <option value="">Pilih jenis Inter</option>
+                    <option value="All Operator">All Operator</option>
+                    <option value="Register">Register</option>
+                    <option value="Bea Cukai">Bea Cukai</option>
+                  </select>
                 </div>
+              )}
+            </>
+          )}
+          <div>
+            <label>Kondisi HP</label>
+            <input
+              value={purchaseForm.phone_condition}
+              onChange={e => setPurchaseForm({
+                ...purchaseForm,
+                phone_condition: e.target.value
+              })}
+              placeholder="Contoh: Normal, minus..."
+            />
+          </div>
 
-                <div className="form-grid">
-                  <div>
-                    <label>Category</label>
-                    <select
-                      value={form.category}
-                      onChange={e => updateForm('category', e.target.value)}
-                    >
-                      <option value="iPhone">iPhone</option>
-                      <option value="Android">Android</option>
-                    </select>
-                  </div>
+          <div>
+            <label>Kelengkapan</label>
+            <input
+              value={purchaseForm.completeness}
+              onChange={e => setPurchaseForm({
+                ...purchaseForm,
+                completeness: e.target.value
+              })}
+              placeholder="Fullset / Unit only"
+            />
+          </div>
 
-                  <div>
-                    <label>Brand</label>
-                    <input
-                      value={form.brand}
-                      onChange={e => updateForm('brand', e.target.value)}
-                      placeholder="Apple, Samsung, Xiaomi..."
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <label>Model</label>
-                    <input
-                      value={form.model}
-                      onChange={e => updateForm('model', e.target.value)}
-                      placeholder="Contoh: iPhone 13"
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <label>Storage</label>
-                    <input
-                      value={form.storage}
-                      onChange={e => updateForm('storage', e.target.value)}
-                      placeholder="128GB"
-                    />
-                  </div>
-
-                  <div>
-                    <label>Color</label>
-                    <input
-                      value={form.color}
-                      onChange={e => updateForm('color', e.target.value)}
-                      placeholder="Pink"
-                    />
-                  </div>
-
-                  <div>
-                    <label>IMEI 1</label>
-                    <input
-                      value={form.imei}
-                      onChange={e => updateForm('imei', e.target.value)}
-                      placeholder="Masukkan IMEI 1"
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <label>IMEI 2</label>
-                    <input
-                      value={form.imei2}
-                      onChange={e => updateForm('imei2', e.target.value)}
-                      placeholder="Masukan IMEI 2"
-                    />
-                  </div>
-
-                  <div>
-                    <label>Battery Health (%)</label>
-                    <input
-                      type="number"
-                      min="0"
-                      max="100"
-                      value={form.battery_health}
-                      onChange={e => updateForm('battery_health', e.target.value)}
-                      placeholder="Contoh: 85"
-                    />
-                  </div>
-
-                  <div>
-                    <label>Kondisi</label>
-                    <input
-                      value={form.condition}
-                      onChange={e => updateForm('condition', e.target.value)}
-                      placeholder="Bekas / Baru"
-                    />
-                  </div>
-
-                  <div>
-                    <label>Kelengkapan</label>
-                    <input
-                      value={form.completeness}
-                      onChange={e => updateForm('completeness', e.target.value)}
-                      placeholder="Fullset / Unit only"
-                    />
-                  </div>
-
-                   {form.category === 'iPhone' && (
-                    <>
-                      <div>
-                        <label>Distribusi</label>
-                        <select
-                          value={form.distribution}
-                          onChange={e => updateForm('distribution', e.target.value)}
-                          required
-                        >
-                          <option value="iBox">iBox</option>
-                          <option value="Inter">Inter</option>
-                        </select>
-                      </div>
-
-                      {form.distribution === 'Inter' && (
-                        <div>
-                          <label>Jenis Inter</label>
-                          <select
-                            value={form.inter_type}
-                            onChange={e => updateForm('inter_type', e.target.value)}
-                            required
-                          >
-                            <option value="">Pilih jenis Inter</option>
-                            <option value="All Operator">All Operator</option>
-                            <option value="Register">Register</option>
-                            <option value="Bea Cukai">Bea Cukai</option>
-                          </select>
-                        </div>
-                      )}
-                    </>
-                  )}
-
-                  <div>
-  <label>Harga Modal (Rp)</label>
+          <div>
+            <div>
+  <label>Harga Pembelian (Rp)</label>
   <input
     type="text"
     inputMode="numeric"
     value={
-      form.purchase_cost
-        ? Number(form.purchase_cost).toLocaleString('id-ID')
+      purchaseForm.purchase_price
+        ? Number(purchaseForm.purchase_price).toLocaleString('id-ID')
         : ''
     }
-    onChange={e =>
-      updateForm(
-        'purchase_cost',
-        e.target.value.replace(/\D/g, '')
-      )
-    }
+    onChange={e => setPurchaseForm({
+      ...purchaseForm,
+      purchase_price: e.target.value.replace(/\D/g, '')
+    })}
     placeholder="Contoh: 4.500.000"
-    required
   />
 </div>
-                  <div>
-                    <label>Status</label>
-                    <select
-                      value={form.status}
-                      onChange={e => updateForm('status', e.target.value)}
-                    >
-                      <option value="available">Tersedia</option>
-                      <option value="sold">Terjual</option>
-                    </select>
-                  </div>
+          </div>
 
-                  <div className="full-width">
-                    <label>Keterangan</label>
-                    <textarea
-                      value={form.notes}
-                      onChange={e => updateForm('notes', e.target.value)}
-                      placeholder="Catatan kondisi atau informasi tambahan..."
-                      rows="3"
-                    />
-                  </div>
-                </div>
+          <div>
+            <label>Metode Pembayaran</label>
+            <select
+              value={purchaseForm.payment_method}
+              onChange={e => setPurchaseForm({
+                ...purchaseForm,
+                payment_method: e.target.value
+              })}
+            >
+              <option>Tunai</option>
+              <option>Transfer</option>
+            </select>
+          </div>
 
-                <div className="form-actions">
-                  <button
-                    type="button"
-                    className="secondary-button"
-                    onClick={() => setShowForm(false)}
-                  >
-                    Batal
-                  </button>
-                  <button type="submit" className="primary-button" disabled={saving}>
-                    {saving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Simpan Stok'}
-                  </button>
-                </div>
-              </form>
-            )}
+          <div className="full-width">
+            <label>Catatan</label>
+            <textarea
+              rows="3"
+              value={purchaseForm.notes}
+              onChange={e => setPurchaseForm({
+                ...purchaseForm,
+                notes: e.target.value
+              })}
+              placeholder="Catatan tambahan..."
+            />
+          </div>
+        </div>
 
-            <section className="stock-section">
-              <div className="stock-toolbar">
-                <input
-                  className="search-input"
-                  placeholder="Cari model atau IMEI..."
-                  value={search}
-                  onChange={e => setSearch(e.target.value)}
-                />
-
-                <select
-                  className="filter-select"
-                  value={filter}
-                  onChange={e => setFilter(e.target.value)}
-                >
-                  <option>Semua</option>
-                  <option>iPhone</option>
-                  <option>Android</option>
-                </select>
-              </div>
-
-              {loadingProducts ? (
-                <p className="empty-state">Memuat data stok...</p>
-              ) : filteredProducts.length === 0 ? (
-                <p className="empty-state">Belum ada data yang ditemukan.</p>
-              ) : (
-                <div className="stock-table-wrap">
-                  <table className="stock-table">
-                    <thead>
-                      <tr>
-                        <th>Smartphone</th>
-                        <th>IMEI 1</th>
-                        <th>Battery</th>
-                        <th>Harga Modal</th>
-                        <th>Status</th>
-                        <th>Aksi</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredProducts.map(product => (
-                        <tr key={product.id}>
-                          <td>
-                            <strong>{product.brand} {product.model}</strong>
-                            <small>
-                              {product.category}
-                              {product.distribution && ` · ${product.distribution}`}
-                              {product.inter_type && ` · ${product.inter_type}`}
-                              {product.storage && ` · ${product.storage}`}
-                              {product.color && ` · ${product.color}`}
-                            </small>
-                          </td>
-                          <td>{product.imei}</td>
-                          <td>{product.battery_health == null ? '-' : `${product.battery_health}%`}</td>
-                          <td>Rp{Number(product.purchase_cost || 0).toLocaleString('id-ID')}</td>
-                          <td>
-                            <span className={`status-pill ${product.status === 'available' ? 'is-available' : 'is-sold'}`}>
-                              {product.status === 'available' ? 'Tersedia' : 'Terjual'}
-                            </span>
-                          </td>
-                          <td>
-                            <div className="action-buttons">
-                              <button className="edit-button" onClick={() => openEditForm(product)}>
-                                Edit
-                              </button>
-                              <button className="delete-button" onClick={() => deleteProduct(product)}>
-                                Hapus
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
-          </> 
-        )}
+        
+<div className="form-actions">
+  <button
+    type="button"
+    className="btn-secondary"
+    onClick={() => {
+      setShowPurchaseForm(false)
+      setEditingPurchaseId(null)
+      setPurchaseForm(emptyPurchaseForm)
+    }}
+  >
+    Batal
+  </button>
 
 
-{page === 'service' && (
-  <>
-    <button
-      className="back-button"
-      onClick={() => setPage('dashboard')}
-    >
-      ← Kembali ke Dashboard
-    </button>
+  <button
+    type="button"
+    className="btn-primary"
+    onClick={savePurchase}
+    disabled={savingPurchase}
+  >
+    {savingPurchase
+      ? 'Menyimpan...'
+      : editingPurchaseId
+        ? 'Simpan Perubahan'
+        : 'Simpan Nota'}
+  </button>
+</div>
 
-    <div className="page-heading">
-      <div>
-        <h2>Nota Service HP</h2>
-        <p>Kelola data pelanggan dan transaksi service.</p>
-      </div>
+</div>
+)}
 
+   <section className="stock-section">
+  <h3>Riwayat Pembelian HP</h3>
+
+  <button
+    className="secondary-button"
+    onClick={loadPurchases}
+    disabled={loadingPurchases}
+  >
+    {loadingPurchases ? 'Memuat...' : 'Muat Riwayat'}
+  </button>
+
+  {purchaseReceipts.length === 0 ? (
+    <p className="empty-state">Belum ada nota pembelian.</p>
+  ) : (
+    <div className="stock-table-wrap">
+      <table className="stock-table">
+        <thead>
+          <tr>
+            <th>No. Nota</th>
+            <th>Penjual</th>
+            <th>Perangkat</th>
+            <th>Harga Beli</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+
+        <tbody>
+  {purchaseReceipts.map(item => (
+    <tr key={item.id}>
+      <td>{item.invoice_no}</td>
+      <td>{item.seller_name}</td>
+      <td>{item.brand} {item.model}</td>
+      <td>
+        Rp{Number(item.purchase_price).toLocaleString('id-ID')}
+      </td>
+      <td>
+        <div className="action-buttons">
+          <button
+            className="secondary-button"
+            onClick={() => {
+              setSelectedPurchase(item)
+              setShowPurchaseDetail(true)
+            }}
+          >
+            Detail
+          </button>
+
+          <button
+            className="edit-button"
+            onClick={() => editPurchase(item)}
+          >
+            Edit
+          </button>
+
+          <button
+            className="delete-button"
+            onClick={() => deletePurchase(item)}
+          >
+            Hapus
+          </button>
+        </div>
+      </td>
+    </tr>
+   ))}
+</tbody>
+          </table>
+    </div>
+  )}
+</section>
+
+{showPurchaseDetail && selectedPurchase && (
+  <div className="receipt-modal">
+
+    <div className="receipt-actions">
       <button
         className="primary-button"
-        onClick={() => {
-          setServiceForm(emptyServiceForm)
-          setServiceItems([
-            { description: '', part_number: '', quantity: 1, unit_price: 0 }
-          ])
-          setShowServiceForm(true)
-        }}
+        onClick={downloadPurchasePDF}
       >
-        + Buat Nota Service
+        Download PDF
+      </button>
+
+      <button
+        className="secondary-button"
+        onClick={() => setShowPurchaseDetail(false)}
+      >
+        Tutup
       </button>
     </div>
 
-    <div className="summary-grid">
-      <div className="summary-card">
-        <span>Total Nota</span>
-        <strong>{serviceOrders.length}</strong>
+   <div className="receipt-paper" id="purchase-receipt-content">
+    
+
+<div className="receipt-header">
+  <div className="receipt-brand">
+    <img src="/logo.jpeg" alt="Logo GixtPhone" />
+
+    <div className="receipt-brand-info">
+      <h2>GIXTPHONE</h2>
+      <strong>SMARTPHONE SALES & SERVICE</strong>
+
+      <div className="receipt-contact">
+        <span className="map-icon">📍</span>
+        <span>Carat RT 01/RW 06, Trasan, Juwiring, Klaten</span>
       </div>
-      <div className="summary-card">
-        <span>Menunggu</span>
-        <strong>
-          {serviceOrders.filter(item => item.service_status === 'Menunggu').length}
-        </strong>
+
+      <div className="receipt-contact">
+        <span className="wa-icon">☎</span>
+        <span>WhatsApp: 085549033506</span>
       </div>
-      <div className="summary-card">
-        <span>Selesai</span>
-        <strong>
-          {serviceOrders.filter(item => item.service_status === 'Selesai').length}
-        </strong>
+
+      <div className="receipt-contact">
+        <span className="social-icon">♪</span>
+        <span>TikTok: @gixtphone</span>
+      </div>
+
+      <div className="receipt-contact">
+        <span className="social-icon">◎</span>
+        <span>Instagram: @gixtphone</span>
+      </div>
+    </div>
+  </div>
+
+  <hr />
+  <h3>INVOICE</h3>
+</div>
+      <p><strong>No. Nota:</strong> {selectedPurchase.invoice_no}</p>
+      <p><strong>Tanggal:</strong> {selectedPurchase.purchase_date}</p>
+
+      <hr />
+      <h4>DATA PENJUAL</h4>
+      <p>Nama: {selectedPurchase.seller_name}</p>
+      <p>Nomor HP: {selectedPurchase.seller_phone || '-'}</p>
+
+      <hr />
+  
+<div className="purchase-left">
+  <h4>DETAIL PERANGKAT</h4>
+
+  <div className="purchase-detail-row">
+    <span>Kategori</span><span>:</span><span>{selectedPurchase.category || '-'}</span>
+  </div>
+  <div className="purchase-detail-row">
+    <span>Merek</span><span>:</span><span>{selectedPurchase.brand || '-'}</span>
+  </div>
+  <div className="purchase-detail-row">
+    <span>Model</span><span>:</span><span>{selectedPurchase.model || '-'}</span>
+  </div>
+  <div className="purchase-detail-row">
+    <span>Warna</span><span>:</span><span>{selectedPurchase.color || '-'}</span>
+  </div>
+  <div className="purchase-detail-row">
+    <span>IMEI 1</span><span>:</span><span>{selectedPurchase.imei || '-'}</span>
+  </div>
+  <div className="purchase-detail-row">
+    <span>IMEI 2</span><span>:</span><span>{selectedPurchase.imei2 || '-'}</span>
+  </div>
+  <div className="purchase-detail-row">
+    <span>Serial Number</span><span>:</span><span>{selectedPurchase.serial_number || '-'}</span>
+  </div>
+  <div className="purchase-detail-row">
+    <span>Battery Health</span><span>:</span><span>{selectedPurchase.battery_health ? `${selectedPurchase.battery_health}%` : '-'}</span>
+  </div>
+  <div className="purchase-detail-row">
+    <span>Distribusi</span><span>:</span><span>{selectedPurchase.distribution || '-'}</span>
+  </div>
+  <div className="purchase-detail-row">
+    <span>Jenis Inter</span><span>:</span><span>{selectedPurchase.inter_type || '-'}</span>
+  </div>
+  <div className="purchase-detail-row">
+    <span>Kondisi</span><span>:</span><span>{selectedPurchase.phone_condition || '-'}</span>
+  </div>
+  <div className="purchase-detail-row">
+    <span>Kelengkapan</span><span>:</span><span>{selectedPurchase.completeness || '-'}</span>
+  </div>
+</div>
+
+<hr />
+<h4>PEMBAYARAN</h4>
+<h3>
+  Rp{Number(selectedPurchase.purchase_price).toLocaleString('id-ID')}
+</h3>
+<p>Metode: {selectedPurchase.payment_method || '-'}</p>
+<p>Catatan: {selectedPurchase.notes || '-'}</p>
+
+<hr />
+
+<div className="purchase-left">
+  <h4>KETENTUAN TRANSAKSI</h4>
+  <ol>
+    <li>Penjual menyatakan HP merupakan miliknya atau berhak menjualnya.</li>
+    <li>Penjual menjamin informasi IMEI dan kondisi perangkat telah disampaikan dengan benar.</li>
+    <li>Penjual menyatakan perangkat bukan hasil tindak kejahatan, tidak dalam sengketa, dan tidak sedang dijaminkan.</li>
+    <li>Setelah transaksi disepakati dan pembayaran diterima, perangkat menjadi milik GixtPhone.</li>
+    <li>Penjual bertanggung jawab atas kebenaran informasi dan keabsahan kepemilikan perangkat.</li>
+  </ol>
+</div>
+
+<div className="receipt-footer">
+  <strong>Terima kasih telah Berbelanja di GIXTPHONE.</strong>
+</div>
+
+    </div>
+    </div>
+)}
+
+  </>
+)}
+
+{/* bagian nota service */}
+
+{page === "service" && (
+  <>
+   <div className="page-heading service-page-heading">
+  <div>
+    <h2>Nota Service HP</h2>
+    <p>Kelola data pelanggan dan transaksi service.</p>
+  </div>
+
+  <div className="service-page-actions">
+    <button
+  className="back-button"
+  onClick={() => {
+    setShowServiceForm(false)
+    setPage('dashboard')
+  }}
+>
+  ← Kembali
+</button>
+
+    <button
+      className="primary-button"
+      onClick={() => {
+        setServiceForm(emptyServiceForm)
+        setServiceItems([
+          { description: '', part_number: '', quantity: 1, unit_price: 0 }
+        ])
+        setShowServiceForm(true)
+      }}
+    >
+      + Buat Nota Service
+    </button>
+  </div>
+</div>
+{!showServiceForm && (
+  <div className="bookkeeping-summary service-summary-grid">
+    <div className="summary-card">
+      <div className="summary-icon">🧾</div>
+      <div>
+        <p>Total Nota</p>
+        <h2>{serviceOrders.length} Nota</h2>
       </div>
     </div>
 
+    <div className="summary-card">
+      <div className="summary-icon">⏳</div>
+      <div>
+        <p>Menunggu</p>
+        <h2>
+          {serviceOrders.filter(
+            item => item.service_status === 'Menunggu'
+          ).length} Nota
+        </h2>
+      </div>
+    </div>
+
+    <div className="summary-card">
+      <div className="summary-icon">✅</div>
+      <div>
+        <p>Selesai</p>
+        <h2>
+          {serviceOrders.filter(
+            item => item.service_status === 'Selesai'
+          ).length} Nota
+        </h2>
+      </div>
+    </div>
+  </div>
+)}
     {showServiceForm && (
       <div className="stock-form">
         <h3>{editingServiceId ? 'Edit Nota Service' : 'Buat Nota Service'}</h3>
@@ -1076,16 +2146,27 @@ async function downloadServicePDF() {
           </div>
 
           <div>
-            <label>Tipe HP *</label>
-            <input
-              value={serviceForm.phone_model}
-              onChange={e => setServiceForm({
-                ...serviceForm,
-                phone_model: e.target.value
-              })}
-              placeholder="Contoh: iPhone 13"
-            />
-          </div>
+  <label>Tipe HP *</label>
+  <input
+    list="riwayat-tipe-service"
+    value={serviceForm.phone_model}
+    onChange={e => setServiceForm({
+      ...serviceForm,
+      phone_model: e.target.value
+    })}
+    placeholder="Contoh: iPhone 13"
+  />
+
+  <datalist id="riwayat-tipe-service">
+    {[...new Set(
+      (serviceOrders || [])
+        .map(item => item.phone_model)
+        .filter(Boolean)
+    )].map((tipe, index) => (
+      <option key={index} value={tipe} />
+    ))}
+  </datalist>
+</div>
 
           <div>
             <label>IMEI</label>
@@ -1406,13 +2487,30 @@ async function downloadServicePDF() {
     </div>
 
     <div id="service-receipt-content" className="receipt-paper">
-      <div className="receipt-header">
-        <h2>GIXTPHONE</h2>
-        <strong>MENERIMA SERVICE HP</strong>
-        <p>HP Software & Hardware | Menjual HP Baru dan Second</p>
-        <p>Carat RT01/RW06, Trasan, Juwiring, Klaten</p>
-        <p>WhatsApp: 085549033506</p>
+      
+
+<div className="receipt-header">
+  <div className="receipt-brand">
+    <img src="/logo.jpeg" alt="Logo GixtPhone" />
+    <div className="receipt-brand-info">
+      <h2>GIXTPHONE</h2>
+      <strong>MENERIMA SERVICE HP</strong>
+      <p>HP Software & Hardware | Menjual HP Baru dan Second</p>
+
+      <div className="receipt-contact">
+        <span className="map-icon">📍</span>
+        <span>Carat RT01/RW06, Trasan, Juwiring, Klaten</span>
       </div>
+
+      <div className="receipt-contact">
+        <span className="wa-icon">☎</span>
+        <span>WhatsApp: 085549033506</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+
 
       <hr />
 
@@ -1427,12 +2525,36 @@ async function downloadServicePDF() {
       <p>Alamat: {selectedServiceOrder.customer_address || '-'}</p>
       <p>No. HP: {selectedServiceOrder.customer_phone || '-'}</p>
 
-      <h4>DATA PERANGKAT</h4>
-      <p>Perangkat: {selectedServiceOrder.phone_brand} {selectedServiceOrder.phone_model}</p>
-      <p>IMEI: {selectedServiceOrder.imei || '-'}</p>
-      <p>Warna/Casing: {selectedServiceOrder.case_color || '-'}</p>
-      <p>Kelengkapan: {selectedServiceOrder.accessories || '-'}</p>
-      <p>Keluhan: {selectedServiceOrder.complaint || '-'}</p>
+      
+<h4>DATA PERANGKAT</h4>
+<div className="purchase-left">
+  <div className="purchase-detail-row">
+    <span>Perangkat</span>
+    <span>:</span>
+    <span>{selectedServiceOrder.phone_brand} {selectedServiceOrder.phone_model}</span>
+  </div>
+  <div className="purchase-detail-row">
+    <span>IMEI</span>
+    <span>:</span>
+    <span>{selectedServiceOrder.imei || '-'}</span>
+  </div>
+  <div className="purchase-detail-row">
+    <span>Warna/Casing</span>
+    <span>:</span>
+    <span>{selectedServiceOrder.case_color || '-'}</span>
+  </div>
+  <div className="purchase-detail-row">
+    <span>Kelengkapan</span>
+    <span>:</span>
+    <span>{selectedServiceOrder.accessories || '-'}</span>
+  </div>
+  <div className="purchase-detail-row">
+    <span>Keluhan</span>
+    <span>:</span>
+    <span>{selectedServiceOrder.complaint || '-'}</span>
+  </div>
+</div>
+
 
       <h4>RINCIAN SERVICE</h4>
       <table className="receipt-table">
@@ -1496,14 +2618,13 @@ async function downloadServicePDF() {
       <div className="receipt-footer">
         <strong>Terima kasih telah mempercayakan service kepada GIXTPHONE.</strong>
       </div>
-    </div>
-  </div>
+         </div>
+   </div>
 )}
 
-      </main>
+           </main>
     </div>
-  )
-}
+  )}
 
 
 export default App
