@@ -4248,3 +4248,57 @@ form input:focus {
     transform: translateY(0) scale(1);
   }
 }
+
+.password-field {
+  position: relative;
+  width: 100%;
+  margin-bottom: 15px;
+}
+
+.password-field input {
+  width: 100%;
+  padding-right: 48px;
+  box-sizing: border-box;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  transition: color 0.2s ease;
+}
+
+.password-toggle:hover {
+  color: #2563eb;
+}
+
+.password-toggle svg {
+  width: 19px;
+  height: 19px;
+}
+
+.delete-modal .action-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 18px;
+}
+
+.delete-modal .action-buttons button {
+  min-width: 110px;
+  height: 38px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}

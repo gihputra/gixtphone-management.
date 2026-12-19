@@ -32,6 +32,11 @@ const [showPurchaseDeleteConfirm, setShowPurchaseDeleteConfirm] = useState(false
 const [deletingPurchase, setDeletingPurchase] = useState(null)
 const [showServiceDeleteConfirm, setShowServiceDeleteConfirm] = useState(false)
 const [deletingService, setDeletingService] = useState(null)
+const [showChangePassword, setShowChangePassword] = useState(false)
+const [newPassword, setNewPassword] = useState('')
+const [confirmPassword, setConfirmPassword] = useState('')
+
+
 
 useEffect(() => {
   if (!notification.show) return
@@ -710,6 +715,44 @@ async function handleLogin(e) {
     console.error('Logout error:', error.message)
   }
 }
+
+// TAMBAHKAN FUNGSI BARU DI SINI
+async function handleChangePassword() {
+  if (!newPassword || !confirmPassword) {
+    alert('Password baru dan konfirmasi wajib diisi!')
+    return
+  }
+
+  if (newPassword.length < 6) {
+    alert('Password minimal 6 karakter!')
+    return
+  }
+
+  if (newPassword !== confirmPassword) {
+    alert('Konfirmasi password tidak cocok!')
+    return
+  }
+
+  const { error } = await supabase.auth.updateUser({
+    password: newPassword
+  })
+
+  if (error) {
+    alert('Gagal mengganti password: ' + error.message)
+    return
+  }
+
+  setShowChangePassword(false)
+  setNewPassword('')
+  setConfirmPassword('')
+
+  setNotification({
+    show: true,
+    message: 'Password berhasil diganti!',
+    type: 'success'
+  })
+}
+
 async function editService(order) {
   const { data: items, error } = await supabase
     .from('service_order_items')
@@ -1076,12 +1119,81 @@ async function downloadPurchasePDF() {
       <header className="dashboard-header">
         <h1>GIXTPHONE</h1>
         <div className="header-account">
-          <span>{user.email}</span>
-          <button onClick={handleLogout}>Keluar</button>
-        </div>
+  <span>{user.email}</span>
+
+  <button onClick={() => setShowChangePassword(true)}>
+    Ganti Password
+  </button>
+
+  <button onClick={handleLogout}>Keluar</button>
+</div>
       </header>
       
       <main className="dashboard-main">
+
+        {showChangePassword && (
+  <div className="delete-modal-overlay">
+    <div className="delete-modal">
+      <h3>Ganti Password</h3>
+
+    <div className="password-field">
+  <input
+    type={showPassword ? 'text' : 'password'}
+    placeholder="Password baru"
+    value={newPassword}
+    onChange={(e) => setNewPassword(e.target.value)}
+  />
+
+  <button
+    type="button"
+    className="password-toggle"
+    onClick={() => setShowPassword(!showPassword)}
+    aria-label="Tampilkan atau sembunyikan password"
+  >
+    <icon name={showPassword ? "eye-off" : "eye"} />
+  </button>
+</div>
+
+     <div className="password-field">
+  <input
+    type={showPassword ? 'text' : 'password'}
+    placeholder="Konfirmasi password baru"
+    value={confirmPassword}
+    onChange={(e) => setConfirmPassword(e.target.value)}
+  />
+
+  <button
+    type="button"
+    className="password-toggle"
+    onClick={() => setShowPassword(!showPassword)}
+    aria-label="Tampilkan atau sembunyikan password"
+  >
+    <icon name={showPassword ? "eye-off" : "eye"} />
+  </button>
+</div>
+
+      <div className="action-buttons">
+        <button
+          className="secondary-button"
+          onClick={() => {
+            setShowChangePassword(false)
+            setNewPassword('')
+            setConfirmPassword('')
+          }}
+        >
+          Batal
+        </button>
+
+        <button
+          className="primary-button"
+          onClick={handleChangePassword}
+        >
+          Simpan Password
+        </button>
+      </div>
+    </div>
+  </div>
+)}
 
   {notification.show && (
     <div className={`custom-notification ${notification.type}`}>
