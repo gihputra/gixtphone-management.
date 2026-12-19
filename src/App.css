@@ -514,6 +514,43 @@ button {
   display: flex;
   gap: 7px;
 }
+.action-buttons button,
+.bookkeeping-card-actions button {
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.action-buttons button:hover,
+.bookkeeping-card-actions button:hover {
+  transform: translateY(-2px);
+  filter: brightness(0.90);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+}
+
+.action-buttons button:active,
+.bookkeeping-card-actions button:active {
+  transform: scale(0.95);
+  filter: brightness(0.80);
+}
+.secondary-button {
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.secondary-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(0.90);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+}
+
+.secondary-button:active:not(:disabled) {
+  transform: scale(0.95);
+  filter: brightness(0.80);
+}
+
+.secondary-button:disabled {
+  cursor: not-allowed;
+}
 
 .dashboard .edit-button,
 .dashboard .delete-button {
@@ -3766,5 +3803,448 @@ form input:focus {
     width: auto !important;
     flex: 0 0 auto !important;
     white-space: nowrap !important;
+  }
+}
+
+
+/* FOOTER DETAIL PERANGKAT */
+.premium-detail-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.premium-detail-footer button {
+  min-width: 110px;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.premium-detail-footer .return-unit-button {
+  background: #fff7ed;
+  color: #c2410c;
+  border: 1px solid #fed7aa;
+}
+
+.premium-detail-footer .return-unit-button:hover {
+  background: #ffedd5;
+}
+
+.premium-detail-footer button:not(.return-unit-button) {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+/* TAMPILAN HP */
+@media (max-width: 600px) {
+  .premium-detail-footer {
+    justify-content: stretch;
+    gap: 10px;
+  }
+
+  .premium-detail-footer button {
+    flex: 1;
+    min-width: 0;
+  }
+}
+.premium-detail-footer button:not(.return-unit-button) {
+  background: #2563eb;
+  color: #ffffff;
+  border: 1px solid #2563eb;
+}
+
+.premium-detail-footer button:not(.return-unit-button):hover {
+  background: #1e40af;
+  border-color: #1e40af;
+}
+
+/* ===== POPUP RETUR UNIT ===== */
+
+.return-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.return-modal {
+  width: 100%;
+  max-width: 460px;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+
+.return-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 24px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.return-modal-header h2 {
+  margin: 10px 0 5px;
+  font-size: 21px;
+  color: #111827;
+}
+
+.return-modal-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.return-modal-icon {
+  display: inline-flex;
+  width: 42px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #fff7ed;
+  color: #ea580c;
+  font-size: 23px;
+}
+
+.return-modal-header button {
+  border: none;
+  background: #f1f5f9;
+  color: #475569;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.return-modal-body {
+  padding: 24px;
+}
+
+.return-modal-body label {
+  display: block;
+  margin-bottom: 8px;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.return-device-name {
+  padding: 13px 14px;
+  margin-bottom: 20px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  border-radius: 10px;
+  color: #111827;
+  font-weight: 700;
+}
+
+.return-modal-body textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  min-height: 100px;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.return-modal-body textarea:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.return-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 18px 24px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.return-modal-footer button {
+  padding: 11px 18px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.return-cancel-button {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+}
+
+.return-confirm-button {
+  border: none;
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.return-confirm-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .return-modal {
+    max-width: 100%;
+    border-radius: 15px;
+  }
+
+  .return-modal-header,
+  .return-modal-body {
+    padding: 19px;
+  }
+
+  .return-modal-footer {
+    padding: 16px 19px;
+  }
+
+  .return-modal-footer button {
+    flex: 1;
+    padding: 12px 8px;
+  }
+}
+
+/* PERBAIKAN POPUP RETUR */
+
+.return-modal-header {
+  align-items: center;
+  text-align: center;
+  position: relative;
+}
+
+.return-modal-header > div {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.return-modal-header h2,
+.return-modal-header p {
+  text-align: center;
+}
+
+.return-modal-header > button {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+}
+
+.return-modal-body textarea {
+  background: #ffffff !important;
+  color: #111827 !important;
+  border: 1px solid #cbd5e1 !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: #111827;
+}
+
+.return-modal-body textarea::placeholder {
+  color: #94a3b8 !important;
+  opacity: 1;
+}
+.return-modal-header > button {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+/* CUSTOM NOTIFICATION GIXTPHONE */
+.custom-notification {
+  position: fixed;
+  top: 25px;
+  right: 25px;
+  z-index: 99999;
+  min-width: 300px;
+  max-width: 420px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+  border-left: 4px solid #16a34a;
+}
+
+.custom-notification.error {
+  border-left-color: #dc2626;
+}
+
+.notification-icon {
+  font-size: 21px;
+  font-weight: 700;
+  color: #16a34a;
+}
+
+.custom-notification.error .notification-icon {
+  color: #dc2626;
+}
+
+.notification-message {
+  flex: 1;
+  color: #1f2937;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.custom-notification button {
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 22px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.custom-notification button {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 20px;
+  font-family: Arial, sans-serif;
+  font-weight: 400;
+  line-height: 1;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.custom-notification button:hover {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+/* POPUP KONFIRMASI HAPUS REKAP */
+.delete-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+.delete-modal {
+  width: 100%;
+  max-width: 400px;
+  padding: 30px 25px;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  text-align: center;
+  animation: deleteModalIn 0.2s ease-out;
+}
+
+.delete-modal-icon {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fee2e2;
+  color: #dc2626;
+  border-radius: 50%;
+  font-size: 25px;
+}
+
+.delete-modal h3 {
+  margin: 0 0 10px;
+  color: #111827;
+  font-size: 20px;
+}
+
+.delete-modal p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.delete-modal p strong {
+  color: #1e293b;
+}
+
+.delete-modal-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.delete-modal-actions button {
+  flex: 1;
+  height: 44px;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.delete-cancel-btn {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.delete-cancel-btn:hover {
+  background: #e2e8f0;
+}
+
+.delete-confirm-btn {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.delete-confirm-btn:hover {
+  background: #b91c1c;
+}
+
+@keyframes deleteModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }

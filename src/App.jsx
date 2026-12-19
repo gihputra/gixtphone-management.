@@ -16,6 +16,37 @@ function App() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [page, setPage] = useState('dashboard')
+  const [showReturnModal, setShowReturnModal] = useState(false)
+  const [returnReason, setReturnReason] = useState('')
+  const [returningBookkeeping, setReturningBookkeeping] = useState(null)
+ const [savingReturn, setSavingReturn] = useState(false)
+
+const [notification, setNotification] = useState({
+  show: false,
+  message: '',
+  type: 'success'
+})
+const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+const [deletingBookkeeping, setDeletingBookkeeping] = useState(null)
+const [showPurchaseDeleteConfirm, setShowPurchaseDeleteConfirm] = useState(false)
+const [deletingPurchase, setDeletingPurchase] = useState(null)
+const [showServiceDeleteConfirm, setShowServiceDeleteConfirm] = useState(false)
+const [deletingService, setDeletingService] = useState(null)
+
+useEffect(() => {
+  if (!notification.show) return
+
+  const timer = setTimeout(() => {
+    setNotification({
+      show: false,
+      message: '',
+      type: 'success'
+    })
+  }, 3000)
+
+  return () => clearTimeout(timer)
+}, [notification.show, notification.message])
+  
 
 const emptyBookkeepingForm = {
   purchase_date: new Date().toLocaleDateString('en-CA'),
@@ -106,7 +137,11 @@ const [loadingPurchases, setLoadingPurchases] = useState(false)
 
 async function savePurchase() {
   if (!purchaseForm.seller_name.trim() || !purchaseForm.model.trim()) {
-    alert('Nama penjual dan tipe HP wajib diisi!')
+    setNotification({
+      show: true,
+      message: 'Nama penjual dan tipe HP wajib diisi!',
+      type: 'error'
+    })
     return
   }
 
@@ -154,10 +189,13 @@ async function savePurchase() {
 
     if (result.error) throw result.error
 
-    alert(isEditing
-      ? 'Nota pembelian berhasil diperbarui!'
-      : 'Nota pembelian berhasil disimpan!'
-    )
+   setNotification({
+  show: true,
+  message: isEditing
+    ? 'Nota pembelian berhasil diperbarui!'
+    : 'Nota pembelian berhasil disimpan!',
+  type: 'success'
+})
 
     setPurchaseForm(emptyPurchaseForm)
     setEditingPurchaseId(null)
@@ -220,7 +258,7 @@ function editBookkeeping(item) {
 
   setBookkeepingForm({
     purchase_date: item.purchase_date || '',
-    sale_date: item.sale_date || '',
+    sale_date: item.is_returned ? '' : (item.sale_date || ''),
     name: item.name || '',
     color: item.color || '',
     imei_1: item.imei_1 || '',
@@ -244,13 +282,90 @@ function editBookkeeping(item) {
   setShowBookkeepingForm(true)
 }
 
+async function returnBookkeeping() {
+  const item = returningBookkeeping
+  const reason = returnReason.trim()
 
-async function deleteBookkeeping(item) {
-  const confirmed = window.confirm(
-    `Yakin ingin menghapus data ${item.name}?`
-  )
+  if (!item || !reason) {
+    alert('Alasan retur wajib diisi.')
+    return
+  }
 
-  if (!confirmed) return
+  setSavingReturn(true)
+
+  const now = new Date()
+  const returnDate =
+    `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+
+  const history = Array.isArray(item.return_history)
+    ? item.return_history
+    : []
+
+  const newHistory = [
+    ...history,
+    {
+      sale_date: item.sale_date,
+      sale_price: item.sale_price,
+      profit_gigih: item.profit_gigih,
+      profit_yheni: item.profit_yheni,
+      return_date: returnDate,
+      return_reason: reason
+    }
+  ]
+
+  const record = {
+    is_returned: true,
+    return_date: returnDate,
+    return_reason: reason,
+    return_history: newHistory,
+    sale_date: null,
+    sale_price: 0,
+    profit_gigih: 0,
+    profit_yheni: 0
+  }
+
+  try {
+    const { data, error } = await supabase.functions.invoke(
+      'bookkeeping-sync',
+      {
+        body: {
+          action: 'update',
+          id: item.id,
+          record
+        }
+      }
+    )
+
+    if (error) throw error
+    if (data?.error) throw new Error(data.error)
+
+    const updatedItem = { ...item, ...record }
+
+    setBookkeepingData(prev =>
+      prev.map(row => row.id === item.id ? updatedItem : row)
+    )
+
+    setSelectedBookkeeping(updatedItem)
+    setShowReturnModal(false)
+    setReturnReason('')
+    setReturningBookkeeping(null)
+
+    alert('Retur unit berhasil disimpan.')
+  } catch (error) {
+    alert('Gagal menyimpan retur: ' + error.message)
+  } finally {
+    setSavingReturn(false)
+  }
+}
+
+
+function deleteBookkeeping(item) {
+  setDeletingBookkeeping(item)
+  setShowDeleteConfirm(true)
+}
+
+async function confirmDeleteBookkeeping() {
+  if (!deletingBookkeeping) return
 
   try {
     const { data, error } = await supabase.functions.invoke(
@@ -258,7 +373,7 @@ async function deleteBookkeeping(item) {
       {
         body: {
           action: 'delete',
-          id: item.id
+          id: deletingBookkeeping.id
         }
       }
     )
@@ -267,34 +382,57 @@ async function deleteBookkeeping(item) {
     if (data?.error) throw new Error(data.error)
 
     setBookkeepingData(prev =>
-      prev.filter(data => data.id !== item.id)
+      prev.filter(data => data.id !== deletingBookkeeping.id)
     )
 
-    alert('Data berhasil dihapus.')
+    setShowDeleteConfirm(false)
+    setDeletingBookkeeping(null)
+
+    setNotification({
+      show: true,
+      message: 'Data berhasil dihapus.',
+      type: 'success'
+    })
+
   } catch (error) {
-    alert('Gagal menghapus data: ' + error.message)
+    setNotification({
+      show: true,
+      message: 'Gagal menghapus data: ' + error.message,
+      type: 'error'
+    })
   }
 }
 
 async function saveBookkeeping() {
-  if (!bookkeepingForm.name.trim()) {
-    alert('Nama HP wajib diisi.')
-    return
-  }
+ if (!bookkeepingForm.name.trim()) {
+  setNotification({
+    show: true,
+    message: 'Nama HP wajib diisi.',
+    type: 'error'
+  })
+  return
+}
 
-  if (!bookkeepingForm.purchase_date) {
-    alert('Tanggal beli wajib diisi.')
-    return
-  }
+ if (!bookkeepingForm.purchase_date) {
+  setNotification({
+    show: true,
+    message: 'Tanggal beli wajib diisi.',
+    type: 'error'
+  })
+  return
+}
 
-  if (
-    bookkeepingForm.distributor === 'Inter' &&
-    !bookkeepingForm.inter_type
-  ) {
-    alert('Pilih tipe Inter terlebih dahulu.')
-    return
-  }
-
+ if (
+  bookkeepingForm.distributor === 'Inter' &&
+  !bookkeepingForm.inter_type
+) {
+  setNotification({
+    show: true,
+    message: 'Pilih tipe Inter terlebih dahulu.',
+    type: 'error'
+  })
+  return
+}
   setSavingBookkeeping(true)
 
   try {
@@ -329,7 +467,26 @@ battery_health: bookkeepingForm.battery_health
       profit_yheni: bookkeepingForm.profit_yheni
         ? Number(bookkeepingForm.profit_yheni)
         : null,
-      notes: bookkeepingForm.notes
+     notes: bookkeepingForm.notes,
+        ...(bookkeepingData.find(
+  item => item.id === editingBookkeepingId
+)?.is_returned
+  ? (
+      bookkeepingForm.sale_date
+        ? {
+            is_returned: false,
+            return_date: null,
+            return_reason: null
+          }
+        : {
+            is_returned: true
+          }
+    )
+  : {
+      is_returned: false,
+      return_date: null,
+      return_reason: null
+    })
     }
 
     const action = editingBookkeepingId ? 'update' : 'insert'
@@ -366,18 +523,26 @@ battery_health: bookkeepingForm.battery_health
     }
 
     if (data?.error) throw new Error(data.error)
-    alert('Data berhasil disimpan.')
+setNotification({
+  show: true,
+  message: 'Data berhasil disimpan.',
+  type: 'success'
+})
 
     setShowBookkeepingForm(false)
     setEditingBookkeepingId(null)
     setBookkeepingForm(emptyBookkeepingForm)
 
-    await loadBookkeeping()
-  } catch (error) {
-    alert('Gagal menyimpan data: ' + error.message)
-  } finally {
-    setSavingBookkeeping(false)
-  }
+   await loadBookkeeping()
+} catch (error) {
+  setNotification({
+    show: true,
+    message: 'Gagal menyimpan data: ' + error.message,
+    type: 'error'
+  })
+} finally {
+  setSavingBookkeeping(false)
+}
 }
 
 
@@ -395,8 +560,7 @@ const filteredBookkeeping = bookkeepingData.filter((item) => {
     String(value || '').toLowerCase().includes(search)
   )
 
-  const isSold = Boolean(item.sale_date)
-
+  const isSold = Boolean(item.sale_date && !item.is_returned)
   const matchesFilter =
     bookkeepingFilter === 'semua' ||
     (bookkeepingFilter === 'terjual' && isSold) ||
@@ -440,144 +604,48 @@ function editPurchase(item) {
   setShowPurchaseDetail(false)
   setShowPurchaseForm(true)
 }
-async function deletePurchase(item) {
-  const confirmed = window.confirm(
-    `Yakin ingin menghapus nota ${item.invoice_no} milik ${item.seller_name}?`
-  )
+function deletePurchase(item) {
+  setDeletingPurchase(item)
+  setShowPurchaseDeleteConfirm(true)
+}
 
-  if (!confirmed) return
+async function confirmDeletePurchase() {
+  if (!deletingPurchase) return
 
   try {
     const { error } = await supabase
       .from('purchase_receipts')
       .delete()
-      .eq('id', item.id)
+      .eq('id', deletingPurchase.id)
 
     if (error) throw error
 
     setPurchaseReceipts(prev =>
-      prev.filter(receipt => receipt.id !== item.id)
+      prev.filter(receipt => receipt.id !== deletingPurchase.id)
     )
 
-    if (selectedPurchase?.id === item.id) {
+    if (selectedPurchase?.id === deletingPurchase.id) {
       setSelectedPurchase(null)
       setShowPurchaseDetail(false)
     }
 
-    alert('Nota pembelian berhasil dihapus!')
-  } catch (error) {
-    alert('Gagal menghapus nota: ' + error.message)
-  }
-}
+    setShowPurchaseDeleteConfirm(false)
+    setDeletingPurchase(null)
 
-async function saveService() {
-  if (!serviceForm.customer_name || !serviceForm.phone_model) {
-    alert('Nama pelanggan dan tipe HP wajib diisi!')
-    return
-  }
-
-  const items = serviceItems
-    .filter(item => item.description.trim() !== '')
-    .map(item => ({
-      description: item.description,
-      part_number: item.part_number,
-      quantity: Number(item.quantity) || 1,
-      unit_price: Number(item.unit_price) || 0,
-      subtotal:
-        (Number(item.quantity) || 1) *
-        (Number(item.unit_price) || 0)
-    }))
-
-  const total = items.reduce((sum, item) => sum + item.subtotal, 0)
-  const dp = Number(serviceForm.down_payment) || 0
-
-  if (dp > total) {
-    alert('DP tidak boleh lebih besar dari total biaya!')
-    return
-  }
-
-  setSavingService(true)
-
-  try {
-    let serviceId = editingServiceId
-    let result
-
-    if (editingServiceId) {
-      result = await supabase
-        .from('service_orders')
-        .update({
-          ...serviceForm,
-          total_amount: total,
-          down_payment: dp,
-          remaining_payment: total - dp
-        })
-        .eq('id', editingServiceId)
-    } else {
-      const invoiceNo = `GX-SRV-${Date.now()}`
-
-      result = await supabase
-        .from('service_orders')
-        .insert([{
-          ...serviceForm,
-          invoice_no: invoiceNo,
-          total_amount: total,
-          down_payment: dp,
-          remaining_payment: total - dp,
-          created_by: user.id
-        }])
-        .select()
-        .single()
-
-      if (!result.error) {
-        serviceId = result.data.id
-      }
-    }
-
-    if (result.error) throw result.error
-
-    if (editingServiceId) {
-      const { error: deleteError } = await supabase
-        .from('service_order_items')
-        .delete()
-        .eq('service_order_id', serviceId)
-
-      if (deleteError) throw deleteError
-    }
-
-    if (items.length > 0) {
-      const { error: itemError } = await supabase
-        .from('service_order_items')
-        .insert(
-          items.map(item => ({
-            ...item,
-            service_order_id: serviceId
-          }))
-        )
-
-      if (itemError) throw itemError
-    }
-
-    alert(editingServiceId
-      ? 'Nota berhasil diperbarui!'
-      : 'Nota service berhasil disimpan!'
-    )
-
-    setServiceForm(emptyServiceForm)
-    setServiceItems([
-      { description: '', part_number: '', quantity: 1, unit_price: 0 }
-    ])
-    setEditingServiceId(null)
-    setShowServiceForm(false)
-
-    await loadServices()
+    setNotification({
+      show: true,
+      message: 'Nota pembelian berhasil dihapus!',
+      type: 'success'
+    })
 
   } catch (error) {
-    alert('Gagal menyimpan nota: ' + error.message)
-  } finally {
-    setSavingService(false)
+    setNotification({
+      show: true,
+      message: 'Gagal menghapus nota: ' + error.message,
+      type: 'error'
+    })
   }
 }
-
 // FUNGSI MENGAMBIL RIWAYAT NOTA SERVICE
 
 async function loadServices() {
@@ -678,41 +746,180 @@ async function editService(order) {
   setShowServiceForm(true)
 }
 
-async function deleteService(order) {
-  
-  const confirmed = window.confirm(
-    `Yakin ingin menghapus nota ${order.invoice_no} milik ${order.customer_name}?`
-  )
 
-  if (!confirmed) return
-
-  const { error } = await supabase
-    .from('service_orders')
-    .delete()
-    .eq('id', order.id)
-
-  if (error) {
-    alert('Gagal menghapus nota: ' + error.message)
+async function saveService() {
+  if (!serviceForm.customer_name.trim() || !serviceForm.phone_model.trim()) {
+    setNotification({
+      show: true,
+      message: 'Nama pelanggan dan tipe HP wajib diisi!',
+      type: 'error'
+    })
     return
   }
 
-  setServiceOrders(prev => prev.filter(item => item.id !== order.id))
-  alert('Nota berhasil dihapus.')
+  const total = Number(serviceForm.total_amount || 0)
+  const dp = Number(serviceForm.down_payment || 0)
+
+  if (dp > total) {
+    setNotification({
+      show: true,
+      message: 'DP tidak boleh lebih besar dari total biaya!',
+      type: 'error'
+    })
+    return
+  }
+
+  setSavingService(true)
+
+  try {
+    const serviceData = {
+      ...serviceForm,
+      total_amount: total,
+      down_payment: dp,
+      remaining_payment: total - dp
+    }
+
+    let serviceId = editingServiceId
+
+    if (editingServiceId) {
+      const { error } = await supabase
+        .from('service_orders')
+        .update(serviceData)
+        .eq('id', editingServiceId)
+
+      if (error) throw error
+    } else {
+      const { data, error } = await supabase
+        .from('service_orders')
+        .insert([{
+          ...serviceData,
+          invoice_no: `GX-SRV-${Date.now()}`,
+          created_by: user.id
+        }])
+        .select()
+        .single()
+
+      if (error) throw error
+
+      serviceId = data.id
+    }
+
+    const { error: deleteItemsError } = await supabase
+      .from('service_order_items')
+      .delete()
+      .eq('service_order_id', serviceId)
+
+    if (deleteItemsError) throw deleteItemsError
+
+    const itemsToSave = serviceItems
+      .filter(item => item.description?.trim())
+      .map(item => ({
+        service_order_id: serviceId,
+        description: item.description,
+        part_number: item.part_number || '',
+        quantity: Number(item.quantity || 1),
+        unit_price: Number(item.unit_price || 0),
+        subtotal:
+          Number(item.quantity || 1) *
+          Number(item.unit_price || 0)
+      }))
+
+    if (itemsToSave.length > 0) {
+      const { error } = await supabase
+        .from('service_order_items')
+        .insert(itemsToSave)
+
+      if (error) throw error
+    }
+
+    await loadServices()
+
+    setShowServiceForm(false)
+    setEditingServiceId(null)
+    setServiceForm(emptyServiceForm)
+    setServiceItems([
+      { description: '', part_number: '', quantity: 1, unit_price: 0 }
+    ])
+
+    setNotification({
+      show: true,
+      message: editingServiceId
+        ? 'Nota service berhasil diperbarui.'
+        : 'Nota service berhasil disimpan.',
+      type: 'success'
+    })
+
+  } catch (error) {
+    setNotification({
+      show: true,
+      message: 'Gagal menyimpan nota: ' + error.message,
+      type: 'error'
+    })
+  } finally {
+    setSavingService(false)
+  }
 }
+
+
 async function viewService(order) {
-  const { data: items, error } = await supabase
-    .from('service_order_items')
-    .select('*')
-    .eq('service_order_id', order.id)
+  try {
+    const { data: items, error } = await supabase
+      .from('service_order_items')
+      .select('*')
+      .eq('service_order_id', order.id)
 
-  if (error) {
-    alert('Gagal membuka detail: ' + error.message)
-    return
+    if (error) throw error
+
+    setSelectedServiceOrder(order)
+    setSelectedServiceItems(items || [])
+    setShowServiceReceipt(true)
+
+  } catch (error) {
+    setNotification({
+      show: true,
+      message: 'Gagal membuka detail nota: ' + error.message,
+      type: 'error'
+    })
   }
+}
 
-  setSelectedServiceOrder(order)
-  setSelectedServiceItems(items || [])
-  setShowServiceReceipt(true)
+
+function deleteService(order) {
+  setDeletingService(order)
+  setShowServiceDeleteConfirm(true)
+}
+
+async function confirmDeleteService() {
+  if (!deletingService) return
+
+  try {
+    const { error } = await supabase
+      .from('service_orders')
+      .delete()
+      .eq('id', deletingService.id)
+
+    if (error) throw error
+
+    setServiceOrders(prev =>
+      prev.filter(item => item.id !== deletingService.id)
+    )
+
+    setShowServiceDeleteConfirm(false)
+    setDeletingService(null)
+
+    setNotification({
+      show: true,
+      message: 'Nota service berhasil dihapus.',
+      type: 'success'
+    })
+
+  } catch (error) {
+    setNotification({
+      show: true,
+      message: 'Gagal menghapus nota: ' + error.message,
+      type: 'error'
+    })
+  }
 }
  
 
@@ -873,52 +1080,192 @@ async function downloadPurchasePDF() {
           <button onClick={handleLogout}>Keluar</button>
         </div>
       </header>
-
+      
       <main className="dashboard-main">
-        {page === 'dashboard' && (
-          <>
-            <div className="page-heading">
-              <div>
-                <h2>Dashboard</h2>
-                <p>Selamat datang di GixtPhone Management.</p>
-              </div>
-            </div>
-            
-            <div className="menu-grid">
 
-  {/* REKAP JUAL BELI HP */}
-  <button
-    className="menu-card"
-    onClick={async () => {
-      setPage('bookkeeping')
-      await loadBookkeeping()
-    }}
-  >
-    <span className="menu-icon">📊</span>
-    <h3>Rekap Jual Beli HP</h3>
-    <p>Kelola data transaksi dan pantau keuntungan penjualan HP.</p>
-  </button>
+  {notification.show && (
+    <div className={`custom-notification ${notification.type}`}>
+      <span className="notification-icon">
+        {notification.type === 'success' ? '✓' : '⚠'}
+      </span>
+      <span className="notification-message">
+        {notification.message}
+      </span>
+      <button
+        type="button"
+        onClick={() => setNotification({
+          show: false,
+          message: '',
+          type: 'success'
+        })}
+      >
+        ×
+      </button>
+    </div>
+  )}
+  {showDeleteConfirm && (
+  <div className="delete-modal-overlay">
+    <div className="delete-modal">
+      <div className="delete-modal-icon">🗑</div>
 
-  {/* NOTA PEMBELIAN HP */}
-  <button
-    className="menu-card"
-    onClick={async () => {
-      setPage('purchase')
-      setShowPurchaseForm(false)
-      await loadPurchases()
-    }}
-  >
-  <span className="menu-icon">＋</span>
-  <h3>Nota Pembelian HP</h3>
-  <p>Buat dan simpan bukti pembelian HP dari pelanggan.</p>
-</button>
-                <button className="menu-card" onClick={() => setPage('service')}>
-                  <span className="menu-icon">🛠</span>
-                  <h3>Nota Service</h3>
-                  <p>Buat dan kelola nota service HP.</p>
-                </button>
-            </div>
+      <h3>Hapus Data Rekap?</h3>
 
+      <p>
+        Yakin ingin menghapus data
+        <strong> {deletingBookkeeping?.name}</strong>?
+        Data yang dihapus tidak dapat dikembalikan.
+      </p>
+
+      <div className="delete-modal-actions">
+        <button
+          type="button"
+          className="delete-cancel-btn"
+          onClick={() => {
+            setShowDeleteConfirm(false)
+            setDeletingBookkeeping(null)
+          }}
+        >
+          Batal
+        </button>
+
+        <button
+          type="button"
+          className="delete-confirm-btn"
+          onClick={confirmDeleteBookkeeping}
+        >
+          Hapus
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+
+{showPurchaseDeleteConfirm && (
+  <div className="delete-modal-overlay">
+    <div className="delete-modal">
+      <div className="delete-modal-icon">🗑</div>
+
+      <h3>Hapus Nota Pembelian?</h3>
+
+      <p>
+        Yakin ingin menghapus nota
+        <strong> {deletingPurchase?.invoice_no}</strong>
+         {' '}milik{' '}
+        <strong> {deletingPurchase?.seller_name}</strong>?
+        Data yang dihapus tidak dapat dikembalikan.
+      </p>
+
+      <div className="delete-modal-actions">
+        <button
+          type="button"
+          className="delete-cancel-btn"
+          onClick={() => {
+            setShowPurchaseDeleteConfirm(false)
+            setDeletingPurchase(null)
+          }}
+        >
+          Batal
+        </button>
+
+        <button
+          type="button"
+          className="delete-confirm-btn"
+          onClick={confirmDeletePurchase}
+        >
+          Hapus
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+{showServiceDeleteConfirm && (
+  <div className="delete-modal-overlay">
+    <div className="delete-modal">
+      <div className="delete-modal-icon">🗑</div>
+
+      <h3>Hapus Nota Service?</h3>
+
+      <p>
+        Yakin ingin menghapus nota
+        <strong> {deletingService?.invoice_no}</strong>
+        {' '}milik{' '}
+        <strong> {deletingService?.customer_name}</strong>?
+        Data yang dihapus tidak dapat dikembalikan.
+      </p>
+
+      <div className="delete-modal-actions">
+        <button
+          type="button"
+          className="delete-cancel-btn"
+          onClick={() => {
+            setShowServiceDeleteConfirm(false)
+            setDeletingService(null)
+          }}
+        >
+          Batal
+        </button>
+
+        <button
+          type="button"
+          className="delete-confirm-btn"
+          onClick={confirmDeleteService}
+        >
+          Hapus
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+
+  {page === 'dashboard' && (
+    <>
+      <div className="page-heading">
+        <div>
+          <h2>Dashboard</h2>
+          <p>Selamat datang di GixtPhone Management.</p>
+        </div>
+      </div>
+
+      <div className="menu-grid">
+
+      {/* REKAP JUAL BELI HP */}
+      <button
+        className="menu-card"
+        onClick={async () => {
+          setPage('bookkeeping')
+          await loadBookkeeping()
+        }}
+      >
+        <span className="menu-icon">📊</span>
+        <h3>Rekap Jual Beli HP</h3>
+        <p>Kelola data transaksi dan pantau keuntungan penjualan HP.</p>
+      </button>
+
+      {/* NOTA PEMBELIAN HP */}
+      <button
+        className="menu-card"
+        onClick={async () => {
+          setPage('purchase')
+          setShowPurchaseForm(false)
+          await loadPurchases()
+        }}
+      >
+        <span className="menu-icon">＋</span>
+        <h3>Nota Pembelian HP</h3>
+        <p>Buat dan simpan bukti pembelian HP dari pelanggan.</p>
+      </button>
+
+      {/* NOTA SERVICE */}
+      <button
+        className="menu-card"
+        onClick={() => setPage('service')}
+      >
+        <span className="menu-icon">🛠</span>
+        <h3>Nota Service</h3>
+        <p>Buat dan kelola nota service HP.</p>
+      </button>
+
+    </div>
           </>
         )}
 {page === 'bookkeeping' && (
@@ -1133,6 +1480,7 @@ async function downloadPurchasePDF() {
 </div>
 
 
+
 <div className="bookkeeping-summary">
 
   <div className="summary-card">
@@ -1147,7 +1495,11 @@ async function downloadPurchasePDF() {
     <div className="summary-icon">🛍️</div>
     <div>
       <p>Sudah Terjual</p>
-      <h2>{bookkeepingData.filter(item => item.sale_date).length} Unit</h2>
+      <h2>
+        {bookkeepingData.filter(item =>
+          item.sale_date && !item.is_returned
+        ).length} Unit
+      </h2>
     </div>
   </div>
 
@@ -1155,7 +1507,11 @@ async function downloadPurchasePDF() {
     <div className="summary-icon">📦</div>
     <div>
       <p>Belum Terjual</p>
-      <h2>{bookkeepingData.filter(item => !item.sale_date).length} Unit</h2>
+      <h2>
+        {bookkeepingData.filter(item =>
+          !item.sale_date || item.is_returned
+        ).length} Unit
+      </h2>
     </div>
   </div>
 
@@ -1167,13 +1523,15 @@ async function downloadPurchasePDF() {
         {new Intl.NumberFormat('id-ID', {
           style: 'currency',
           currency: 'IDR',
-          notation: 'compact',
-          maximumFractionDigits: 1
+          maximumFractionDigits: 0
         }).format(
           bookkeepingData.reduce((total, item) =>
-            total + (item.sale_date
-              ? Number(item.sale_price || 0) - Number(item.purchase_price || 0)
-              : 0), 0
+            total + (
+              item.sale_date && !item.is_returned
+                ? Number(item.sale_price || 0) -
+                  Number(item.purchase_price || 0)
+                : 0
+            ), 0
           )
         )}
       </h2>
@@ -1181,6 +1539,7 @@ async function downloadPurchasePDF() {
   </div>
 
 </div>
+
 
 <div className="bookkeeping-search-bar">
   <div className="bookkeeping-search-input">
@@ -1220,7 +1579,7 @@ async function downloadPurchasePDF() {
     <p>Belum ada data HP.</p>
   ) : (
     paginatedBookkeeping.map((item) => {
-      const isSold = Boolean(item.sale_date)
+      const isSold = Boolean(item.sale_date && !item.is_returned)
       const profit = Number(item.sale_price || 0) - Number(item.purchase_price || 0)
 
       return (
@@ -1233,9 +1592,13 @@ async function downloadPurchasePDF() {
           </div>
 
           <div className="bookkeeping-phone-finance">
-            <span className={`bookkeeping-status ${isSold ? 'sold' : 'unsold'}`}>
-              {isSold ? '✓ Sudah Terjual' : 'Belum Terjual'}
-            </span>
+  <span className={`bookkeeping-status ${isSold ? 'sold' : 'unsold'}`}>
+    {item.is_returned
+      ? '↩ Diretur'
+      : isSold
+        ? '✓ Sudah Terjual'
+        : 'Belum Terjual'}
+  </span>
             <p>Modal: <strong>Rp{Number(item.purchase_price || 0).toLocaleString('id-ID')}</strong></p>
             {isSold ? (
              <p className={`bookkeeping-profit ${
@@ -1302,13 +1665,19 @@ async function downloadPurchasePDF() {
           </p>
         </div>
 
-        <span className={`premium-status ${
-          selectedBookkeeping.sale_date ? 'sold' : 'unsold'
-        }`}>
-          {selectedBookkeeping.sale_date
-            ? '✓ Sudah Terjual'
-            : 'Belum Terjual'}
-        </span>
+       <span className={`premium-status ${
+  selectedBookkeeping.is_returned
+    ? 'returned'
+    : selectedBookkeeping.sale_date
+      ? 'sold'
+      : 'unsold'
+}`}>
+  {selectedBookkeeping.is_returned
+    ? '↩ Diretur'
+    : selectedBookkeeping.sale_date
+      ? '✓ Sudah Terjual'
+      : 'Belum Terjual'}
+</span>
       </div>
 
       {/* INFORMASI PERANGKAT */}
@@ -1413,7 +1782,6 @@ async function downloadPurchasePDF() {
       {selectedBookkeeping.sale_date && (
         <div className="premium-profit-box">
           <span className="premium-profit-label">TOTAL PROFIT</span>
-
           <h2>
             Rp{(
               Number(selectedBookkeeping.sale_price || 0) -
@@ -1441,21 +1809,108 @@ async function downloadPurchasePDF() {
         </div>
       )}
 
+{/* INFORMASI RETUR */}
+{selectedBookkeeping.is_returned && (
+  <div className="premium-section">
+    <div className="premium-section-title">
+      <span className="premium-section-icon">↩️</span>
+      <h3>Informasi Retur</h3>
+    </div>
+
+    <div className="premium-info-grid">
+      <div className="premium-info-item">
+        <span>Tanggal Retur</span>
+        <strong>
+          {selectedBookkeeping.return_date
+            ? new Date(`${selectedBookkeeping.return_date}T00:00:00`)
+                .toLocaleDateString('id-ID', {
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric'
+                })
+            : '-'}
+        </strong>
+      </div>
+
+      <div className="premium-info-item">
+        <span>Alasan Retur</span>
+        <strong>{selectedBookkeeping.return_reason || '-'}</strong>
+      </div>
+    </div>
+  </div>
+)}
+
+{/* RIWAYAT RETUR */}
+{Array.isArray(selectedBookkeeping.return_history) &&
+ selectedBookkeeping.return_history.length > 0 && (
+  <div className="premium-section">
+    <div className="premium-section-title">
+      <span className="premium-section-icon">📜</span>
+      <h3>Riwayat Retur</h3>
+    </div>
+
+    {selectedBookkeeping.return_history.map((history, index) => (
+      <div className="premium-info-grid" key={index}>
+        <div className="premium-info-item">
+          <span>Retur ke-{index + 1}</span>
+          <strong>
+            {history.return_date
+              ? new Date(`${history.return_date}T00:00:00`)
+                  .toLocaleDateString('id-ID')
+              : '-'}
+          </strong>
+        </div>
+
+        <div className="premium-info-item">
+          <span>Alasan Retur</span>
+          <strong>{history.return_reason || '-'}</strong>
+        </div>
+
+        <div className="premium-info-item">
+          <span>Harga Jual Sebelumnya</span>
+          <strong>
+            Rp{Number(history.sale_price || 0).toLocaleString('id-ID')}
+          </strong>
+        </div>
+      </div>
+    ))}
+  </div>
+)}
+
       {/* CATATAN */}
       <div className="premium-notes">
         <span>Catatan</span>
         <p>{selectedBookkeeping.notes || 'Tidak ada catatan.'}</p>
       </div>
 
-      {/* FOOTER */}
-      <div className="premium-detail-footer">
-        <button
-          type="button"
-          onClick={() => setSelectedBookkeeping(null)}
-        >
-          Tutup
-        </button>
-      </div>
+      
+{/* FOOTER */}
+<div className="premium-detail-footer">
+
+  {selectedBookkeeping.sale_date &&
+   !selectedBookkeeping.is_returned && (
+    <button
+      type="button"
+      className="return-unit-button"
+      onClick={() => {
+  setReturningBookkeeping(selectedBookkeeping)
+  setReturnReason('')
+  setShowReturnModal(true)
+}}
+    >
+      ↩ Retur Unit
+    </button>
+  )}
+
+  <button
+    type="button"
+    onClick={() => setSelectedBookkeeping(null)}
+  >
+    Tutup
+  </button>
+
+</div>
+
 
     </div>
   </div>
@@ -2621,7 +3076,65 @@ async function downloadPurchasePDF() {
          </div>
    </div>
 )}
+{showReturnModal && (
+  <div className="return-modal-overlay">
+    <div className="return-modal">
+      <div className="return-modal-header">
+        <div>
+          <span className="return-modal-icon">↩</span>
+          <h2>Retur Unit</h2>
+          <p>Konfirmasi pengembalian perangkat.</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowReturnModal(false)}
+        >
+          ×
+        </button>
+      </div>
 
+      <div className="return-modal-body">
+        <label>Perangkat</label>
+        <div className="return-device-name">
+          {returningBookkeeping?.name}
+        </div>
+
+        <label htmlFor="return-reason">Alasan Retur</label>
+        <textarea
+          id="return-reason"
+          value={returnReason}
+          onChange={e => setReturnReason(e.target.value)}
+          placeholder="Tuliskan alasan pengembalian unit..."
+          rows={4}
+        />
+      </div>
+
+      <div className="return-modal-footer">
+        <button
+          type="button"
+          className="return-cancel-button"
+          onClick={() => {
+            setShowReturnModal(false)
+            setReturnReason('')
+            setReturningBookkeeping(null)
+          }}
+          disabled={savingReturn}
+        >
+          Batal
+        </button>
+
+        <button
+          type="button"
+          className="return-confirm-button"
+          onClick={returnBookkeeping}
+          disabled={savingReturn || !returnReason.trim()}
+        >
+          {savingReturn ? 'Menyimpan...' : 'Konfirmasi Retur'}
+        </button>
+      </div>
+    </div>
+  </div>
+)}
            </main>
     </div>
   )}
