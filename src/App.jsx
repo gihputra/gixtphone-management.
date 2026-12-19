@@ -1119,7 +1119,7 @@ async function downloadPurchasePDF() {
       <header className="dashboard-header">
         <h1>GIXTPHONE</h1>
         <div className="header-account">
-  <span>{user.email}</span>
+  <span className="header-user-email">{user.email}</span>
 
   <button onClick={() => setShowChangePassword(true)}>
     Ganti Password

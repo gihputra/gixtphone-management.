@@ -233,6 +233,29 @@ button {
   margin: 0;
   padding: 11px 17px;
 }
+@media (max-width: 600px) {
+  .header-account {
+    display: flex;
+    width: 100%;
+    justify-content: flex-end !important;
+    align-items: center;
+    margin-left: auto;
+    gap: 10px;
+  }
+
+  .header-user-email {
+    display: none;
+  }
+
+  .header-account button {
+    margin: 0;
+    width: auto;
+    min-width: 75px;
+    padding: 9px 13px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}
 
 .dashboard .dashboard-main {
   max-width: 1400px;
@@ -4302,3 +4325,4 @@ form input:focus {
   justify-content: center;
   align-items: center;
 }
+
