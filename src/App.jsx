@@ -3153,34 +3153,36 @@ async function downloadPurchasePDF() {
 
       <hr />
 
-      <h4>KETENTUAN GARANSI</h4>
-      <ol>
-        <li>Garansi 5 hari sejak pengambilan terakhir setelah perbaikan, tidak termasuk sparepart yang diganti.</li>
-        <li>Garansi tidak berlaku jika segel rusak/hilang, perangkat jatuh, terbentur, salah penggunaan, terkena air atau api.</li>
-        <li>Nota wajib dibawa saat pengambilan perangkat.</li>
-        <li>Pembayaran dilakukan secara tunai.</li>
-        <li>Nota berlaku 1 bulan sejak tanggal diterbitkan.</li>
-        <li>Kerusakan atau kehilangan akibat bencana alam di toko tidak menjadi tanggung jawab toko jika perangkat tidak diambil dalam 1 bulan.</li>
-        <li>Sparepart yang telah diganti tidak dapat diminta kembali.</li>
-        <li>Jika kemudian ditemukan perubahan jenis kerusakan pada item service, hal tersebut di luar tanggung jawab toko.</li>
-      </ol>
+     
+<h4>KETENTUAN GARANSI</h4>
+<ol>
+  <li>Garansi berlaku selama 5 hari kalender sejak perangkat diambil oleh pelanggan setelah perbaikan selesai. Garansi tidak mencakup sparepart yang diganti.</li>
+  <li>Garansi tidak berlaku apabila kerusakan disebabkan oleh perangkat terjatuh, terbentur, terkena air, api, atau kesalahan penggunaan.</li>
+  <li>Garansi tidak berlaku apabila segel service rusak, terlepas, atau hilang.</li>
+  <li>Kerusakan yang tidak berkaitan dengan pekerjaan service yang dilakukan bukan menjadi tanggung jawab GixtPhone.</li>
+  <li>Sparepart lama yang telah diganti tidak dapat diminta kembali, kecuali telah disepakati sebelumnya.</li>
+</ol>
 
-      <div className="receipt-signatures">
-        <div>
-          <p>Pelanggan,</p>
-          <br /><br /><br />
-          <strong>(....................)</strong>
-        </div>
-        <div>
-          <p>Teknisi,</p>
-          <br /><br /><br />
-          <strong>(....................)</strong>
-        </div>
-      </div>
 
-      <div className="receipt-footer">
-        <strong>Terima kasih telah mempercayakan service kepada GIXTPHONE.</strong>
-      </div>
+      
+<div className="receipt-signatures">
+  <div className="signature-box">
+    <p>Pelanggan,</p>
+    <div className="signature-space"></div>
+    <strong>(....................)</strong>
+  </div>
+
+  <div className="signature-box">
+    <p>Teknisi,</p>
+    <div className="signature-space"></div>
+    <strong>(....................)</strong>
+  </div>
+</div>
+
+<div className="receipt-footer">
+  <strong>Terima kasih telah mempercayakan service kepada GIXTPHONE.</strong>
+</div>
+
          </div>
    </div>
 )}

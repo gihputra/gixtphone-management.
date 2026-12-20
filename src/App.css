@@ -4560,3 +4560,54 @@ form input:focus {
   display: block;
   font-weight: 700;
 }
+
+
+/* UKURAN TULISAN KETENTUAN GARANSI */
+#service-receipt-content ol {
+  margin-top: 10px !important;
+  margin-bottom: 14px !important;
+}
+
+#service-receipt-content ol li {
+  font-size: 9.5px !important;
+  line-height: 1.5 !important;
+  margin-bottom: 7px !important;
+}
+
+
+/* AREA TANDA TANGAN NOTA SERVICE */
+
+/* JARAK GARIS PUTUS-PUTUS KE TANDA TANGAN */
+#service-receipt-content .receipt-signatures {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: flex-start !important;
+  text-align: center !important;
+  margin-top: 0 !important;
+  padding: 14px 8px 0 !important;
+}
+
+
+#service-receipt-content .signature-box {
+  width: 42% !important;
+  text-align: center !important;
+}
+
+#service-receipt-content .signature-box p {
+  margin: 0 !important;
+  font-size: 9px !important;
+}
+
+#service-receipt-content .signature-space {
+  height: 38px !important;
+}
+
+#service-receipt-content .signature-box strong {
+  display: block !important;
+  font-size: 9px !important;
+  font-weight: 600 !important;
+}
+
+#service-receipt-content .receipt-footer {
+  margin-top: 12px !important;
+}
