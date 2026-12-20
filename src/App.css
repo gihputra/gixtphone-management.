@@ -4511,3 +4511,52 @@ form input:focus {
   font-weight: 700;
   text-align: right;
 }
+
+/* NOTA SERVICE - KETENTUAN GARANSI SEJAJAR */
+
+#service-receipt-content ol {
+  counter-reset: service-garansi;
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 10px 0 16px !important;
+}
+
+#service-receipt-content ol li {
+  counter-increment: service-garansi;
+  display: grid !important;
+  grid-template-columns: 16px 1fr;
+  column-gap: 5px;
+  align-items: start;
+  margin: 0 0 8px !important;
+  padding: 0 !important;
+  font-size: 8.5px !important;
+  line-height: 1.5 !important;
+  text-align: left !important;
+}
+
+#service-receipt-content ol li::before {
+  content: counter(service-garansi) ".";
+  font-weight: 700;
+  text-align: right;
+}
+
+/* FOOTER NOTA SERVICE - FINAL POLISH */
+
+#service-receipt-content .receipt-footer {
+  margin-top: 14px !important;
+  padding: 12px 10px !important;
+  background: #173b73 !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 5px !important;
+  text-align: center !important;
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  line-height: 1.5 !important;
+  letter-spacing: 0.2px;
+}
+
+#service-receipt-content .receipt-footer strong {
+  display: block;
+  font-weight: 700;
+}
