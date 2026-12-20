@@ -2481,24 +2481,20 @@ async function downloadPurchasePDF() {
       <strong>SMARTPHONE SALES & SERVICE</strong>
 
       <div className="receipt-contact">
-        <span className="map-icon">📍</span>
-        <span>Carat RT 01/RW 06, Trasan, Juwiring, Klaten</span>
-      </div>
+  <span>📍</span><span>Alamat</span><span>:</span><span>Carat RT 01/RW 06, Trasan, Juwiring, Klaten</span>
+</div>
 
-      <div className="receipt-contact">
-        <span className="wa-icon">☎</span>
-        <span>WhatsApp: 085549033506</span>
-      </div>
+<div className="receipt-contact">
+  <span>☎</span><span>WhatsApp</span><span>:</span><span>085549033506</span>
+</div>
 
-      <div className="receipt-contact">
-        <span className="social-icon">♪</span>
-        <span>TikTok: @gixtphone</span>
-      </div>
+<div className="receipt-contact">
+  <span>♪</span><span>TikTok</span><span>:</span><span>@gixtphone</span>
+</div>
 
-      <div className="receipt-contact">
-        <span className="social-icon">◎</span>
-        <span>Instagram: @gixtphone</span>
-      </div>
+<div className="receipt-contact">
+  <span>◎</span><span>Instagram</span><span>:</span><span>@gixtphone</span>
+</div>
     </div>
   </div>
 
@@ -2509,7 +2505,7 @@ async function downloadPurchasePDF() {
       <p><strong>Tanggal:</strong> {selectedPurchase.purchase_date}</p>
 
       <hr />
-      <h4>DATA PENJUAL</h4>
+      <h4>DATA PEMBELI</h4>
       <p>Nama: {selectedPurchase.seller_name}</p>
       <p>Nomor HP: {selectedPurchase.seller_phone || '-'}</p>
 
@@ -2567,14 +2563,14 @@ async function downloadPurchasePDF() {
 <hr />
 
 <div className="purchase-left">
-  <h4>KETENTUAN TRANSAKSI</h4>
-  <ol>
-    <li>Penjual menyatakan HP merupakan miliknya atau berhak menjualnya.</li>
-    <li>Penjual menjamin informasi IMEI dan kondisi perangkat telah disampaikan dengan benar.</li>
-    <li>Penjual menyatakan perangkat bukan hasil tindak kejahatan, tidak dalam sengketa, dan tidak sedang dijaminkan.</li>
-    <li>Setelah transaksi disepakati dan pembayaran diterima, perangkat menjadi milik GixtPhone.</li>
-    <li>Penjual bertanggung jawab atas kebenaran informasi dan keabsahan kepemilikan perangkat.</li>
-  </ol>
+ <h4>KETENTUAN GARANSI</h4>
+<ol>
+  <li>GixtPhone menjamin perangkat yang dijual sesuai dengan informasi kondisi yang telah disampaikan kepada pembeli.</li>
+  <li>Pembeli telah memeriksa dan memahami kondisi perangkat sebelum transaksi.</li>
+  <li>Garansi, apabila ada, mengikuti ketentuan yang disepakati saat pembelian.</li>
+  <li>Setelah pembayaran diterima, perangkat menjadi milik pembeli.</li>
+  <li>Kerusakan akibat kelalaian, benturan, terkena cairan, atau penyalahgunaan setelah transaksi menjadi tanggung jawab pembeli.</li>
+</ol>
 </div>
 
 <div className="receipt-footer">
