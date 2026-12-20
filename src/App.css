@@ -4483,3 +4483,31 @@ form input:focus {
 #purchase-receipt-content .purchase-left ol li::marker {
   font-weight: 600;
 }
+
+/* KETENTUAN GARANSI - NOMOR DAN TEKS SEJAJAR */
+
+#purchase-receipt-content .purchase-left ol {
+  counter-reset: garansi;
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 10px 0 16px !important;
+}
+
+#purchase-receipt-content .purchase-left ol li {
+  counter-increment: garansi;
+  display: grid !important;
+  grid-template-columns: 16px 1fr;
+  column-gap: 5px;
+  align-items: start;
+  margin: 0 0 8px !important;
+  padding: 0 !important;
+  font-size: 8.5px !important;
+  line-height: 1.5 !important;
+  text-align: left !important;
+}
+
+#purchase-receipt-content .purchase-left ol li::before {
+  content: counter(garansi) ".";
+  font-weight: 700;
+  text-align: right;
+}
