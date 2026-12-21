@@ -84,6 +84,21 @@ const [bookkeepingFilter, setBookkeepingFilter] = useState('semua')
 const [bookkeepingPage, setBookkeepingPage] = useState(1)
 const [selectedBookkeeping, setSelectedBookkeeping] = useState(null)
 
+const [bookkeepingMonth, setBookkeepingMonth] = useState('2026-12')
+// PERIODE REKAP BULANAN
+const [bookkeepingYear, bookkeepingMonthNumber] = bookkeepingMonth.split('-')
+
+const monthStart = `${bookkeepingMonth}-01`
+
+const lastDay = new Date(
+  Number(bookkeepingYear),
+  Number(bookkeepingMonthNumber),
+  0
+).getDate()
+
+const monthEnd =
+  `${bookkeepingMonth}-${String(lastDay).padStart(2, '0')}`
+
  
 const emptyServiceForm = {
   customer_name: '',
@@ -287,12 +302,17 @@ function editBookkeeping(item) {
   setShowBookkeepingForm(true)
 }
 
+
 async function returnBookkeeping() {
   const item = returningBookkeeping
   const reason = returnReason.trim()
 
   if (!item || !reason) {
-    alert('Alasan retur wajib diisi.')
+    setNotification({
+      show: true,
+      message: 'Alasan retur wajib diisi.',
+      type: 'error'
+    })
     return
   }
 
@@ -355,14 +375,66 @@ async function returnBookkeeping() {
     setReturnReason('')
     setReturningBookkeeping(null)
 
-    alert('Retur unit berhasil disimpan.')
+   setNotification({
+  show: true,
+  message: 'Retur unit berhasil disimpan.',
+  type: 'success'
+})
   } catch (error) {
-    alert('Gagal menyimpan retur: ' + error.message)
+    setNotification({
+      show: true,
+      message: 'Gagal menyimpan retur: ' + error.message,
+      type: 'error'
+    })
   } finally {
     setSavingReturn(false)
   }
 }
 
+
+function deleteBookkeeping(item) {
+  setDeletingBookkeeping(item)
+  setShowDeleteConfirm(true)
+}
+
+async function confirmDeleteBookkeeping() {
+  if (!deletingBookkeeping) return
+
+  try {
+    const { data, error } = await supabase.functions.invoke(
+      'bookkeeping-sync',
+      {
+        body: {
+          action: 'delete',
+          id: deletingBookkeeping.id
+        }
+      }
+    )
+
+    if (error) throw error
+    if (data?.error) throw new Error(data.error)
+
+    setBookkeepingData(prev =>
+      prev.filter(data => data.id !== deletingBookkeeping.id)
+    )
+
+    setShowDeleteConfirm(false)
+    setDeletingBookkeeping(null)
+
+    setNotification({
+      show: true,
+      message: 'Data berhasil dihapus.',
+      type: 'success'
+    })
+
+  } catch (error) {
+    setNotification({
+      show: true,
+      message: 'Gagal menghapus data: ' + error.message,
+      type: 'error'
+    })
+  }
+}
 
 function deleteBookkeeping(item) {
   setDeletingBookkeeping(item)
@@ -440,8 +512,13 @@ async function saveBookkeeping() {
 }
   setSavingBookkeeping(true)
 
-  try {
+ try {
+    const existingBookkeeping = bookkeepingData.find(
+      item => item.id === editingBookkeepingId
+    )
+
     const payload = {
+      return_history: existingBookkeeping?.return_history || [],
       purchase_date: bookkeepingForm.purchase_date,
       sale_date: bookkeepingForm.sale_date || null,
       name: bookkeepingForm.name.trim(),
@@ -451,8 +528,8 @@ async function saveBookkeeping() {
       serial_number: bookkeepingForm.serial_number,
       distributor:
         bookkeepingForm.distributor === 'Inter'
-    ? `Inter ${bookkeepingForm.inter_type}`
-    : 'iBox',
+          ? `Inter ${bookkeepingForm.inter_type}`
+          : 'iBox',
 
 purchase_price: bookkeepingForm.purchase_price
   ? Number(bookkeepingForm.purchase_price)
@@ -473,9 +550,7 @@ battery_health: bookkeepingForm.battery_health
         ? Number(bookkeepingForm.profit_yheni)
         : null,
      notes: bookkeepingForm.notes,
-        ...(bookkeepingData.find(
-  item => item.id === editingBookkeepingId
-)?.is_returned
+        ...(existingBookkeeping?.is_returned
   ? (
       bookkeepingForm.sale_date
         ? {
@@ -492,7 +567,7 @@ battery_health: bookkeepingForm.battery_health
       return_date: null,
       return_reason: null
     })
-    }
+  }
 
     const action = editingBookkeepingId ? 'update' : 'insert'
     console.log('DEBUG BOOKKEEPING:', {
@@ -550,8 +625,175 @@ setNotification({
 }
 }
 
+// PERIODE REKAP BULANAN
+// MENGHITUNG STATUS UNIT PADA AKHIR BULAN
+function getMonthlyUnitStatus(item) {
+  const history = Array.isArray(item.return_history)
+    ? item.return_history
+    : []
 
-const filteredBookkeeping = bookkeepingData.filter((item) => {
+  const events = []
+
+  const purchaseDate = String(item.purchase_date || '').slice(0, 10)
+
+  if (purchaseDate) {
+    events.push({ date: purchaseDate, type: 'purchase' })
+  }
+
+  history.forEach(entry => {
+    const saleDate = String(entry.sale_date || '').slice(0, 10)
+    const returnDate = String(entry.return_date || '').slice(0, 10)
+
+    if (saleDate) {
+      events.push({ date: saleDate, type: 'sale' })
+    }
+
+    if (returnDate) {
+      events.push({ date: returnDate, type: 'return' })
+    }
+  })
+
+  const currentSaleDate = String(item.sale_date || '').slice(0, 10)
+  const currentReturnDate = String(item.return_date || '').slice(0, 10)
+
+  if (currentSaleDate) {
+    events.push({ date: currentSaleDate, type: 'sale' })
+  }
+
+  const returnAlreadyRecorded = currentReturnDate && history.some(entry =>
+    String(entry.return_date || '').slice(0, 10) === currentReturnDate
+  )
+
+  if (item.is_returned && currentReturnDate && !returnAlreadyRecorded) {
+    events.push({ date: currentReturnDate, type: 'return' })
+  }
+
+  // Urutkan seluruh riwayat berdasarkan tanggal
+  events.sort((a, b) => a.date.localeCompare(b.date))
+
+  let inStockAtMonthEnd = false
+  let latestInStock = false
+  let activeDuringMonth = false
+  let soldDuringMonth = false
+
+  events.forEach(event => {
+    // Hitung status sampai akhir bulan terpilih
+    if (event.date <= monthEnd) {
+      if (event.type === 'purchase' || event.type === 'return') {
+        inStockAtMonthEnd = true
+      } else if (event.type === 'sale') {
+        inStockAtMonthEnd = false
+      }
+    }
+
+    // Hitung status terkini berdasarkan seluruh riwayat
+    if (event.type === 'purchase' || event.type === 'return') {
+      latestInStock = true
+    } else if (event.type === 'sale') {
+      latestInStock = false
+    }
+
+    // Aktivitas pada bulan terpilih
+    if (event.date >= monthStart && event.date <= monthEnd) {
+      activeDuringMonth = true
+
+      if (event.type === 'sale') {
+        soldDuringMonth = true
+      }
+    }
+  })
+
+  // Jika status terkini sudah terjual setelah bulan terpilih,
+  // sembunyikan unit dari daftar aktif bulan sebelumnya.
+  const hasLaterTransaction = events.some(event => event.date > monthEnd)
+
+  if (hasLaterTransaction && !latestInStock) {
+    activeDuringMonth = false
+  }
+
+  if (inStockAtMonthEnd && latestInStock) {
+    activeDuringMonth = true
+  }
+
+  return {
+    activeDuringMonth,
+    inStockAtMonthEnd,
+    soldDuringMonth
+  }
+}
+// DATA UNIT YANG AKTIF DALAM PERIODE BULAN TERPILIH
+const monthlyBookkeepingData = bookkeepingData
+  .filter(item => getMonthlyUnitStatus(item).activeDuringMonth)
+  .sort((a, b) => {
+    const getPriority = (item) => {
+      const status = getMonthlyUnitStatus(item)
+
+      if (status.inStockAtMonthEnd && item.is_returned) return 1
+      if (status.inStockAtMonthEnd) return 0
+      return 2
+    }
+
+    return getPriority(a) - getPriority(b)
+  })
+
+
+// Pilihan bulan dari riwayat data
+const monthOptions = (() => {
+  const dates = bookkeepingData
+    .flatMap(item => [item.purchase_date, item.sale_date])
+    .filter(Boolean)
+    .sort()
+
+  const now = new Date()
+
+  const currentMonth =
+    `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+
+  const firstMonth = dates.length
+    ? dates[0].slice(0, 7)
+    : currentMonth
+
+  const options = []
+  let cursor = new Date(`${firstMonth}-01T00:00:00`)
+  const last = new Date('2030-12-01T00:00:00')
+
+  while (cursor <= last) {
+    options.push(
+      `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}`
+    )
+    cursor.setMonth(cursor.getMonth() + 1)
+  }
+
+  return options
+})()
+
+
+// MENGAMBIL RIWAYAT PENJUALAN DALAM BULAN TERPILIH
+function getSalesInSelectedMonth(item) {
+  const history = Array.isArray(item.return_history)
+    ? item.return_history
+    : []
+
+  const pastSales = history
+    .filter(entry => {
+      const date = String(entry.sale_date || '').slice(0, 10)
+      return date >= monthStart && date <= monthEnd
+    })
+
+  const currentSaleDate = String(item.sale_date || '').slice(0, 10)
+
+  const currentSale =
+    currentSaleDate >= monthStart && currentSaleDate <= monthEnd
+      ? [{
+          sale_date: currentSaleDate,
+          sale_price: item.sale_price
+        }]
+      : []
+
+  return [...pastSales, ...currentSale]
+}
+
+const filteredBookkeeping = monthlyBookkeepingData.filter((item) => {
   const search = bookkeepingSearch.toLowerCase().trim()
 
   const matchesSearch = [
@@ -561,20 +803,21 @@ const filteredBookkeeping = bookkeepingData.filter((item) => {
     item.imei_2,
     item.serial_number,
     item.distributor
-  ].some((value) =>
+  ].some(value =>
     String(value || '').toLowerCase().includes(search)
   )
+const isSold = getSalesInSelectedMonth(item).length > 0
 
-  const isSold = Boolean(item.sale_date && !item.is_returned)
-  const matchesFilter =
-    bookkeepingFilter === 'semua' ||
-    (bookkeepingFilter === 'terjual' && isSold) ||
-    (bookkeepingFilter === 'belum' && !isSold)
+const matchesFilter =
+  bookkeepingFilter === 'semua' ||
+  (bookkeepingFilter === 'terjual' && isSold) ||
+  (bookkeepingFilter === 'belum' && !isSold)
 
-  return matchesSearch && matchesFilter
+return matchesSearch && matchesFilter
 })
 
 const bookkeepingPerPage = 10
+
 const totalBookkeepingPages = Math.ceil(
   filteredBookkeeping.length / bookkeepingPerPage
 )
@@ -1591,65 +1834,99 @@ async function downloadPurchasePDF() {
 </div>
 </div>
 
-
-
 <div className="bookkeeping-summary">
 
   <div className="summary-card">
     <div className="summary-icon">📱</div>
     <div>
       <p>Total Unit</p>
-      <h2>{bookkeepingData.length} Unit</h2>
+      <h2>{monthlyBookkeepingData.length} Unit</h2>
     </div>
   </div>
 
   <div className="summary-card">
-    <div className="summary-icon">🛍️</div>
-    <div>
-      <p>Sudah Terjual</p>
-      <h2>
-        {bookkeepingData.filter(item =>
-          item.sale_date && !item.is_returned
-        ).length} Unit
-      </h2>
-    </div>
-  </div>
+  <div className="summary-icon">🛍️</div>
+  <div>
+    <p>Sudah Terjual</p>
+    <h2>
+      {monthlyBookkeepingData.filter(item => {
+        const status = getMonthlyUnitStatus(item)
 
-  <div className="summary-card">
-    <div className="summary-icon">📦</div>
-    <div>
-      <p>Belum Terjual</p>
-      <h2>
-        {bookkeepingData.filter(item =>
-          !item.sale_date || item.is_returned
-        ).length} Unit
-      </h2>
-    </div>
+        return status.soldDuringMonth && !status.inStockAtMonthEnd
+      }).length} Unit
+    </h2>
   </div>
+</div>
 
-  <div className="summary-card">
-    <div className="summary-icon">💰</div>
-    <div>
-      <p>Total Profit</p>
-      <h2>
-        {new Intl.NumberFormat('id-ID', {
-          style: 'currency',
-          currency: 'IDR',
-          maximumFractionDigits: 0
-        }).format(
-          bookkeepingData.reduce((total, item) =>
-            total + (
-              item.sale_date && !item.is_returned
-                ? Number(item.sale_price || 0) -
-                  Number(item.purchase_price || 0)
-                : 0
-            ), 0
-          )
-        )}
-      </h2>
-    </div>
+ <div className="summary-card">
+  <div className="summary-icon">📦</div>
+  <div>
+    <p>Belum Terjual</p>
+    <h2>
+      {monthlyBookkeepingData.filter(item =>
+        getMonthlyUnitStatus(item).inStockAtMonthEnd
+      ).length} Unit
+    </h2>
   </div>
+</div>
 
+ <div className="summary-card">
+  <div className="summary-icon">💰</div>
+  <div>
+    <p>Total Profit</p>
+    <h2>
+      {new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        maximumFractionDigits: 0
+      }).format(
+        monthlyBookkeepingData.reduce((total, item) => {
+          const saleDate = String(item.sale_date || '').slice(0, 10)
+
+          if (
+            !saleDate ||
+            item.is_returned ||
+            saleDate < monthStart ||
+            saleDate > monthEnd
+          ) {
+            return total
+          }
+
+          const profit =
+            Number(item.sale_price || 0) -
+            Number(item.purchase_price || 0)
+
+          return total + profit
+        }, 0)
+      )}
+    </h2>
+  </div>
+</div>
+
+</div>
+
+
+<div className="bookkeeping-search-bar">
+  <div className="bookkeeping-search-input">
+    <span>📅</span>
+    <select
+      id="bookkeeping-month"
+      value={bookkeepingMonth}
+      onChange={(e) => {
+        setBookkeepingMonth(e.target.value)
+        setBookkeepingPage(1)
+      }}
+    >
+      {monthOptions.map(month => (
+        <option key={month} value={month}>
+          {new Date(`${month}-01T00:00:00`).toLocaleDateString('id-ID', {
+            month: 'long',
+            year: 'numeric'
+          })}
+        </option>
+      ))}
+    </select>
+  </div>
 </div>
 
 
@@ -1690,9 +1967,16 @@ async function downloadPurchasePDF() {
   ) : filteredBookkeeping.length === 0 ? (
     <p>Belum ada data HP.</p>
   ) : (
-    paginatedBookkeeping.map((item) => {
-      const isSold = Boolean(item.sale_date && !item.is_returned)
-      const profit = Number(item.sale_price || 0) - Number(item.purchase_price || 0)
+  paginatedBookkeeping.map((item) => {
+  const monthlyStatus = getMonthlyUnitStatus(item)
+
+  const isSold =
+    monthlyStatus.soldDuringMonth &&
+    !monthlyStatus.inStockAtMonthEnd
+
+  const isInStock = monthlyStatus.inStockAtMonthEnd
+
+  const profit = Number(item.sale_price || 0) - Number(item.purchase_price || 0)
 
       return (
         <div className="bookkeeping-phone-card" key={item.id}>
@@ -1703,29 +1987,39 @@ async function downloadPurchasePDF() {
             <p>▤ No. Seri: {item.serial_number || '-'}</p>
           </div>
 
-          <div className="bookkeeping-phone-finance">
-  <span className={`bookkeeping-status ${isSold ? 'sold' : 'unsold'}`}>
+         <div className="bookkeeping-phone-finance">
+
+  <span className={`bookkeeping-status ${
+    item.is_returned ? 'returned' : isSold ? 'sold' : 'unsold'
+  }`}>
     {item.is_returned
       ? '↩ Diretur'
       : isSold
         ? '✓ Sudah Terjual'
         : 'Belum Terjual'}
   </span>
-            <p>Modal: <strong>Rp{Number(item.purchase_price || 0).toLocaleString('id-ID')}</strong></p>
-            {isSold ? (
-             <p className={`bookkeeping-profit ${
-                profit < 0 ? 'profit-loss' : 'profit-positive'
-              }`}>
-                Profit:{' '}
-                <strong>
-                  {profit > 0 ? '+' : profit < 0 ? '-' : ''}
-                  {' '}Rp{Math.abs(profit).toLocaleString('id-ID')}
-                </strong>
-              </p>
-            ) : (
-              <p className="bookkeeping-not-sold">Belum ada profit</p>
-            )}
-          </div>
+
+  <p>
+    Modal: <strong>Rp{Number(item.purchase_price || 0).toLocaleString('id-ID')}</strong>
+  </p>
+
+  {item.is_returned ? (
+    <p className="bookkeeping-not-sold">Unit sudah diretur</p>
+  ) : isSold ? (
+    <p className={`bookkeeping-profit ${
+      profit < 0 ? 'profit-loss' : 'profit-positive'
+    }`}>
+      Profit:{' '}
+      <strong>
+        {profit > 0 ? '+' : profit < 0 ? '-' : ''}
+        {' '}Rp{Math.abs(profit).toLocaleString('id-ID')}
+      </strong>
+    </p>
+  ) : (
+    <p className="bookkeeping-not-sold">Belum ada profit</p>
+  )}
+
+</div>
 
           <div className="bookkeeping-card-actions">
             <button type="button" className="bookkeeping-action detail" onClick={() => setSelectedBookkeeping(item)}>
@@ -1777,7 +2071,7 @@ async function downloadPurchasePDF() {
           </p>
         </div>
 
-       <span className={`premium-status ${
+   <span className={`premium-status ${
   selectedBookkeeping.is_returned
     ? 'returned'
     : selectedBookkeeping.sale_date
@@ -1890,36 +2184,36 @@ async function downloadPurchasePDF() {
         </div>
       </div>
 
-      {/* PROFIT */}
-      {selectedBookkeeping.sale_date && (
-        <div className="premium-profit-box">
-          <span className="premium-profit-label">TOTAL PROFIT</span>
-          <h2>
-            Rp{(
-              Number(selectedBookkeeping.sale_price || 0) -
-              Number(selectedBookkeeping.purchase_price || 0)
-            ).toLocaleString('id-ID')}
-          </h2>
+     {/* PROFIT */}
+{selectedBookkeeping.sale_date && !selectedBookkeeping.is_returned && (
+  <div className="premium-profit-box">
+    <span className="premium-profit-label">TOTAL PROFIT</span>
+    <h2>
+      Rp{(
+        Number(selectedBookkeeping.sale_price || 0) -
+        Number(selectedBookkeeping.purchase_price || 0)
+      ).toLocaleString('id-ID')}
+    </h2>
 
-          <div className="premium-profit-divider"></div>
+    <div className="premium-profit-divider"></div>
 
-          <div className="premium-profit-split">
-            <div>
-              <span>Profit Gigih</span>
-              <strong>
-                Rp{Number(selectedBookkeeping.profit_gigih || 0).toLocaleString('id-ID')}
-              </strong>
-            </div>
+    <div className="premium-profit-split">
+      <div>
+        <span>Profit Gigih</span>
+        <strong>
+          Rp{Number(selectedBookkeeping.profit_gigih || 0).toLocaleString('id-ID')}
+        </strong>
+      </div>
 
-            <div>
-              <span>Profit Yheni</span>
-              <strong>
-                Rp{Number(selectedBookkeeping.profit_yheni || 0).toLocaleString('id-ID')}
-              </strong>
-            </div>
-          </div>
-        </div>
-      )}
+      <div>
+        <span>Profit Yheni</span>
+        <strong>
+          Rp{Number(selectedBookkeeping.profit_yheni || 0).toLocaleString('id-ID')}
+        </strong>
+      </div>
+    </div>
+  </div>
+)}
 
 {/* INFORMASI RETUR */}
 {selectedBookkeeping.is_returned && (
