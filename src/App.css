@@ -5118,3 +5118,766 @@ form input:focus {
     min-width: 180px;
   }
 }
+
+.purchase-form select {
+  background-color: #ffffff !important;
+  color: #1e293b !important;
+}
+
+.purchase-form select option {
+  background-color: #ffffff !important;
+  color: #1e293b !important;
+}
+
+.purchase-source-options {
+  margin: 24px 0;
+  padding: 20px;
+}
+
+.purchase-source-options h3 {
+  margin-bottom: 20px;
+}
+
+.purchase-source-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.purchase-source-buttons button {
+  min-height: 44px;
+}
+
+@media (max-width: 600px) {
+  .purchase-source-options {
+    padding: 16px;
+    margin: 18px 0;
+  }
+
+  .purchase-source-buttons {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .purchase-source-buttons button {
+    width: 100%;
+    white-space: normal;
+  }
+}
+.purchase-source-options {
+  text-align: center;
+}
+
+.purchase-source-buttons {
+  justify-content: center;
+}
+
+@media (max-width: 600px) {
+
+  /* TOMBOL KEMBALI */
+  .purchase-page-heading {
+    margin-bottom: 8px !important;
+    padding-bottom: 0 !important;
+  }
+
+  .purchase-page-heading .back-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-width: 110px;
+    min-height: 40px;
+    padding: 9px 16px;
+    margin: 8px 0 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.05);
+  }
+
+  .purchase-page-heading .back-button:active {
+    background: #f1f5f9;
+    transform: scale(0.98);
+  }
+
+  /* JARAK PILIH NOTA */
+  .purchase-source-options {
+    margin-top: 8px !important;
+    padding-top: 12px;
+  }
+
+  /* TOMBOL BATAL DAN SIMPAN NOTA */
+  .purchase-form .form-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 5px !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .purchase-form .form-actions button {
+    flex: 0 1 auto !important;
+    width: auto !important;
+    min-width: 90px !important;
+    max-width: 130px !important;
+    white-space: normal !important;
+    text-align: center;
+    padding: 9px 10px;
+    margin: 0 !important;
+  }
+
+  /* TOMBOL BATAL DAN GUNAKAN DATA INI */
+  .rekap-purchase-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: center !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    width: 100%;
+  }
+
+  .rekap-purchase-actions button {
+    display: inline-flex !important;
+    flex: 0 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    white-space: nowrap !important;
+    padding: 9px 8px !important;
+    font-size: 12px !important;
+    margin: 0 !important;
+  }
+}
+
+
+/* =========================================
+   TOMBOL BATAL & GUNAKAN DATA INI
+   GIXTPHONE - FINAL PREMIUM STYLE
+========================================= */
+
+.rekap-purchase-actions {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: center !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 10px !important;
+  width: 100%;
+}
+
+/* TOMBOL BATAL */
+.rekap-purchase-actions button:first-child {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  width: 76px !important;
+  min-width: 76px !important;
+  max-width: 76px !important;
+
+  height: 40px !important;
+  min-height: 40px !important;
+
+  padding: 0 10px !important;
+  margin: 0 !important;
+
+  background: #f8fafc !important;
+  color: #475569 !important;
+
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  font-family: inherit !important;
+
+  white-space: nowrap !important;
+  line-height: 1 !important;
+
+  box-shadow: 0 1px 3px rgba(15,23,42,.05) !important;
+  transition: all .2s ease !important;
+}
+
+/* TOMBOL GUNAKAN DATA INI */
+.rekap-purchase-actions button:last-child {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  width: 150px !important;
+  min-width: 150px !important;
+  max-width: 150px !important;
+
+  height: 40px !important;
+  min-height: 40px !important;
+
+  padding: 0 12px !important;
+  margin: 0 !important;
+
+  background: #2563eb !important;
+  color: #ffffff !important;
+
+  border: 1px solid #2563eb !important;
+  border-radius: 8px !important;
+
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  font-family: inherit !important;
+
+  white-space: nowrap !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  line-height: 1 !important;
+
+  box-shadow: 0 2px 5px rgba(37,99,235,.18) !important;
+  transition: all .2s ease !important;
+}
+
+/* ISI TOMBOL TETAP SEJAJAR */
+.rekap-purchase-actions button:last-child * {
+  display: inline !important;
+  white-space: nowrap !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+}
+
+/* HILANGKAN PEMISAH BARIS */
+.rekap-purchase-actions button:last-child br {
+  display: none !important;
+}
+
+/* HOVER BATAL */
+.rekap-purchase-actions button:first-child:hover {
+  background: #eaf0f7 !important;
+  border-color: #94a3b8 !important;
+  color: #1e293b !important;
+}
+
+/* HOVER GUNAKAN DATA */
+.rekap-purchase-actions button:last-child:hover {
+  background: #1d4ed8 !important;
+  border-color: #1d4ed8 !important;
+  box-shadow: 0 3px 8px rgba(37,99,235,.25) !important;
+}
+
+/* ACTIVE */
+.rekap-purchase-actions button:active {
+  transform: scale(.97);
+}
+
+/* RESPONSIVE HP */
+@media (max-width: 600px) {
+  .rekap-purchase-actions {
+    gap: 10px !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .rekap-purchase-actions button:first-child {
+    width: 76px !important;
+    min-width: 76px !important;
+    max-width: 76px !important;
+  }
+
+  .rekap-purchase-actions button:last-child {
+    width: 150px !important;
+    min-width: 150px !important;
+    max-width: 150px !important;
+    white-space: nowrap !important;
+  }
+}
+
+
+/* REKAP JUAL BELI - HEADER BUTTON */
+
+.bookkeeping-header-actions {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 9px !important;
+}
+
+.bookkeeping-header-actions button:first-child {
+  width: 82px !important;
+  min-width: 82px !important;
+  height: 36px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
+  white-space: nowrap !important;
+}
+
+.bookkeeping-header-actions button:last-child {
+  width: 150px !important;
+  min-width: 150px !important;
+  height: 36px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
+  white-space: nowrap !important;
+}
+
+/* NAIKKAN KARTU STATISTIK NOTA SERVICE */
+
+.service-summary-grid {
+  margin-top: -12px !important;
+  position: relative;
+}
+
+/* RAPATKAN NOTA PEMBELIAN - DESKTOP SAJA */
+
+@media (min-width: 601px) {
+  .purchase-page-heading {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  .purchase-source-options {
+    margin-top: 18px !important;
+    padding-top: 0 !important;
+  }
+
+  .purchase-source-options h3 {
+    margin-top: 0 !important;
+    margin-bottom: 16px !important;
+  }
+}
+
+/* ======================================
+   PREMIUM TABLE - RIWAYAT PEMBELIAN HP
+====================================== */
+
+/* Header tabel */
+.purchase-history-table thead th {
+  background: #eef3fa !important;
+  color: #263b59 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  padding: 15px 12px !important;
+  border-bottom: 1px solid #dce5f0 !important;
+  white-space: nowrap !important;
+}
+
+/* Isi tabel */
+.purchase-history-table tbody td {
+  padding: 15px 12px !important;
+  color: #475569 !important;
+  font-size: 12px !important;
+  border-bottom: 1px solid #edf0f5 !important;
+  transition: background 0.2s ease !important;
+}
+
+/* Hover baris */
+.purchase-history-table tbody tr:hover td {
+  background: #f5f8ff !important;
+}
+
+/* Baris terakhir */
+.purchase-history-table tbody tr:last-child td {
+  border-bottom: none !important;
+}
+
+/* Nomor nota */
+.purchase-history-table tbody td:first-child {
+  color: #334155 !important;
+  font-weight: 600 !important;
+}
+
+/* Harga beli */
+.purchase-history-table tbody td:nth-child(4) {
+  font-weight: 600 !important;
+  color: #1e293b !important;
+}
+
+/* Tombol aksi */
+.purchase-history-table .action-buttons {
+  gap: 7px !important;
+}
+
+.purchase-history-table .action-buttons button {
+  min-height: 30px !important;
+  padding: 6px 11px !important;
+  border-radius: 7px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  transition: all 0.2s ease !important;
+}
+
+/* Efek hover tombol */
+.purchase-history-table .action-buttons button:hover {
+  transform: translateY(-1px);
+  filter: brightness(0.97);
+}
+
+/* Efek tekan */
+.purchase-history-table .action-buttons button:active {
+  transform: scale(0.97);
+}
+
+/* Fokus keyboard */
+.purchase-history-table .action-buttons button:focus-visible {
+  outline: 2px solid #93c5fd !important;
+  outline-offset: 2px !important;
+}
+
+/* RAPATKAN JARAK RIWAYAT PEMBELIAN - DESKTOP */
+
+@media (min-width: 601px) {
+  .purchase-source-options ~ .stock-section {
+    margin-top: -15px !important;
+  }
+}
+
+/* =================================
+   INPUT PASSWORD - WHITE PREMIUM
+================================= */
+
+.delete-modal .password-field input {
+  width: 100% !important;
+  height: 42px !important;
+
+  background: #ffffff !important;
+  color: #1e293b !important;
+
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+
+  padding: 0 12px !important;
+  font-size: 13px !important;
+  font-family: inherit !important;
+
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Placeholder */
+.delete-modal .password-field input::placeholder {
+  color: #94a3b8 !important;
+  opacity: 1 !important;
+}
+
+/* Saat diklik */
+.delete-modal .password-field input:focus {
+  background: #ffffff !important;
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10) !important;
+}
+
+/* Autofill browser */
+.delete-modal .password-field input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #1e293b !important;
+}
+
+
+/* ==========================================
+   GIXTPHONE - PREMIUM BOOKKEEPING SUMMARY
+========================================== */
+
+.bookkeeping-summary {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  margin-top: 12px !important;
+  margin-bottom: 16px !important;
+  align-items: stretch !important;
+}
+
+.bookkeeping-summary .summary-card {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+
+  min-width: 0 !important;
+  min-height: 78px !important;
+  padding: 14px 15px !important;
+
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.035) !important;
+
+  transition: all 0.2s ease !important;
+}
+
+.bookkeeping-summary .summary-card:hover {
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 5px 14px rgba(15, 23, 42, 0.07) !important;
+  transform: translateY(-2px);
+}
+
+/* ICON */
+.bookkeeping-summary .summary-icon {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  flex-shrink: 0 !important;
+  width: 38px !important;
+  height: 38px !important;
+
+  background: #f1f5f9 !important;
+  border-radius: 10px !important;
+
+  font-size: 19px !important;
+}
+
+/* LABEL */
+.bookkeeping-summary .summary-card p {
+  margin: 0 0 5px !important;
+  color: #64748b !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+}
+
+/* VALUE */
+.bookkeeping-summary .summary-card h2 {
+  margin: 0 !important;
+  color: #172b4d !important;
+  font-size: 16px !important;
+  font-weight: 750 !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+}
+
+/* PROFIT */
+.bookkeeping-summary .summary-card:last-child h2 {
+  color: #16a34a !important;
+}
+
+/* TABLET */
+@media (max-width: 900px) {
+  .bookkeeping-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* MOBILE */
+@media (max-width: 480px) {
+  .bookkeeping-summary {
+    gap: 9px !important;
+  }
+
+  .bookkeeping-summary .summary-card {
+    min-height: 70px !important;
+    padding: 10px !important;
+    gap: 9px !important;
+  }
+
+  .bookkeeping-summary .summary-icon {
+    width: 32px !important;
+    height: 32px !important;
+    font-size: 16px !important;
+  }
+
+  .bookkeeping-summary .summary-card p {
+    font-size: 10px !important;
+  }
+
+  .bookkeeping-summary .summary-card h2 {
+    font-size: 13px !important;
+  }
+}
+
+
+/* ===== POLISH HALAMAN NOTA SERVICE ===== */
+
+.service-page-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+/* Kartu statistik */
+.service-summary-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  gap: 12px;
+  margin: 16px 0 20px;
+}
+
+.service-summary-grid .summary-card {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 17px 18px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.service-summary-grid .summary-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.06);
+}
+
+.service-summary-grid .summary-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 10px;
+  background: #f1f5f9;
+  font-size: 20px;
+}
+
+.service-summary-grid .summary-card p {
+  margin: 0 0 5px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.service-summary-grid .summary-card h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #172b4d;
+}
+
+/* Riwayat nota */
+.service-history-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.service-history-table th,
+.service-history-table td {
+  padding: 15px 12px;
+  vertical-align: middle;
+}
+
+.service-history-table tbody tr {
+  transition: background 0.2s ease;
+}
+
+.service-history-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+/* Jarak bagian riwayat */
+.stock-section {
+  margin-top: 16px;
+}
+
+/* Tampilan tablet */
+@media (max-width: 768px) {
+  .service-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .service-page-actions {
+    flex-wrap: wrap;
+  }
+}
+
+/* Tampilan HP */
+@media (max-width: 480px) {
+  .service-summary-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .service-page-actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .service-page-actions button {
+    flex: 1;
+  }
+
+  .service-summary-grid .summary-card {
+    padding: 14px;
+  }
+
+  .stock-table-wrap {
+    overflow-x: auto;
+  }
+
+  .service-history-table {
+    min-width: 700px;
+  }
+}
+
+
+
+
+/* ===== STATISTIK SERVICE MINI ===== */
+
+.bookkeeping-summary.service-summary-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 7px !important;
+  width: 100% !important;
+  margin: 10px 0 14px !important;
+}
+
+.bookkeeping-summary.service-summary-grid .summary-card {
+  min-height: 48px !important;
+  padding: 6px 9px !important;
+  gap: 7px !important;
+  border-radius: 8px !important;
+}
+
+.service-summary-grid .summary-icon {
+  width: 24px !important;
+  height: 24px !important;
+  font-size: 12px !important;
+  border-radius: 6px !important;
+}
+
+.service-summary-grid .summary-card p {
+  font-size: 9px !important;
+  margin: 0 0 2px !important;
+}
+
+.service-summary-grid .summary-card h2 {
+  font-size: 12px !important;
+  margin: 0 !important;
+}
+
+/* Tampilan HP */
+@media (max-width: 480px) {
+  .bookkeeping-summary.service-summary-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+  }
+
+  .bookkeeping-summary.service-summary-grid .summary-card {
+    min-height: 58px !important;
+    padding: 6px 2px !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 3px !important;
+    text-align: center !important;
+  }
+
+  .service-summary-grid .summary-icon {
+    width: 21px !important;
+    height: 21px !important;
+    font-size: 11px !important;
+  }
+
+  .service-summary-grid .summary-card p {
+    font-size: 8px !important;
+  }
+
+  .service-summary-grid .summary-card h2 {
+    font-size: 11px !important;
+  }
+}

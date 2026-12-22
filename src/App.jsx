@@ -82,6 +82,8 @@ const emptyBookkeepingForm = {
 
 const [bookkeepingForm, setBookkeepingForm] = useState(emptyBookkeepingForm)
 const [bookkeepingData, setBookkeepingData] = useState([])
+const [purchaseSource, setPurchaseSource] = useState('')
+const [selectedBookkeepingId, setSelectedBookkeepingId] = useState('')
 const [showBookkeepingForm, setShowBookkeepingForm] = useState(false)
 const [editingBookkeepingId, setEditingBookkeepingId] = useState(null)
 const [loadingBookkeeping, setLoadingBookkeeping] = useState(false)
@@ -148,6 +150,7 @@ const emptyPurchaseForm = {
   inter_type: '',
   phone_condition: '',
   completeness: '',
+  minus: '',
   purchase_price: '',
   payment_method: 'Tunai',
   notes: ''
@@ -835,25 +838,26 @@ const paginatedBookkeeping = filteredBookkeeping.slice(
 )
 
 function editPurchase(item) {
-  setPurchaseForm({
-    category: item.category || 'iPhone',
-    seller_name: item.seller_name || '',
-    seller_phone: item.seller_phone || '',
-    brand: item.brand || 'Apple',
-    model: item.model || '',
-    color: item.color || '',
-    imei: item.imei || '',
-    imei2: item.imei2 || '',
-    serial_number: item.serial_number || '',
-    battery_health: item.battery_health ?? '',
-    distribution: item.distribution || 'iBox',
-    inter_type: item.inter_type || '',
-    phone_condition: item.phone_condition || '',
-    completeness: item.completeness || '',
-    purchase_price: item.purchase_price ?? '',
-    payment_method: item.payment_method || 'Tunai',
-    notes: item.notes || ''
-  })
+ setPurchaseForm({
+  category: item.category || 'iPhone',
+  seller_name: item.seller_name || '',
+  seller_phone: item.seller_phone || '',
+  brand: item.brand || 'Apple',
+  model: item.model || '',
+  color: item.color || '',
+  imei: item.imei || '',
+  imei2: item.imei2 || '',
+  serial_number: item.serial_number || '',
+  battery_health: item.battery_health ?? '',
+  distribution: item.distribution || 'iBox',
+  inter_type: item.inter_type || '',
+  phone_condition: item.phone_condition || '',
+  completeness: '',
+  minus: item.minus || '',
+  purchase_price: item.purchase_price ?? '',
+  payment_method: item.payment_method || 'Tunai',
+  notes: item.notes || ''
+})
 
   setEditingPurchaseId(item.id)
   setShowPurchaseDetail(false)
@@ -2389,17 +2393,127 @@ async function downloadPurchasePDF() {
           ← Kembali
         </button>
 
-        <button
-          className="primary-button"
-          onClick={() => {
-            setPurchaseForm(emptyPurchaseForm)
-            setShowPurchaseForm(true)
-          }}
-        >
-          + Buat Nota Pembelian
-        </button>
       </div>
     </div>
+
+    {!showPurchaseForm && (
+  <div className="purchase-source-options">
+    <h3>Pilih Cara Membuat Nota</h3>
+
+   <div className="purchase-source-buttons">
+  <button
+    className="primary-button"
+    onClick={async () => {
+      await loadBookkeeping()
+      setPurchaseSource('rekap')
+    }}
+  >
+    📋 Ambil dari Rekap Jual Beli
+  </button>
+
+  <button
+    className="secondary-button"
+    onClick={() => {
+      setPurchaseSource('manual')
+      setPurchaseForm(emptyPurchaseForm)
+      setEditingPurchaseId(null)
+      setShowPurchaseForm(true)
+    }}
+  >
+    ✍️ Buat Nota Manual
+  </button>
+</div>
+  </div>
+)}
+
+{purchaseSource === 'rekap' && !showPurchaseForm && (
+  <div className="stock-form purchase-form">
+    <h3>📋 Pilih HP dari Rekap Jual Beli</h3>
+
+    {bookkeepingData.length === 0 ? (
+      <p className="empty-state">
+        Belum ada data HP di Rekap Jual Beli.
+      </p>
+    ) : (
+      <div className="form-grid">
+        <div className="full-width">
+          <label>Pilih HP</label>
+          <select
+            value={selectedBookkeepingId}
+            onChange={e => setSelectedBookkeepingId(e.target.value)}
+          >
+            <option value="">Pilih data HP</option>
+
+            {bookkeepingData.map(item => (
+              <option key={item.id} value={item.id}>
+                {item.name} - {item.color || '-'} - IMEI: {item.imei_1 || '-'}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+    )}
+
+    <div className="form-actions rekap-purchase-actions">
+      <button
+        type="button"
+        className="btn-secondary"
+        onClick={() => {
+          setShowPurchaseForm(false)
+          setEditingPurchaseId(null)
+          setPurchaseForm(emptyPurchaseForm)
+          setSelectedBookkeepingId('')
+          setPurchaseSource('')
+        }}
+      >
+        Batal
+      </button>
+
+      <button
+        type="button"
+        className="btn-primary"
+        disabled={!selectedBookkeepingId}
+        onClick={() => {
+          const item = bookkeepingData.find(
+            data => String(data.id) === String(selectedBookkeepingId)
+          )
+
+          if (!item) return
+
+          const isIPhone = /iphone/i.test(item.name || '')
+
+         setPurchaseForm({
+  ...emptyPurchaseForm,
+  category: isIPhone ? 'iPhone' : 'Android',
+  seller_name: '',
+  seller_phone: '',
+  brand: isIPhone ? 'Apple' : 'Samsung',
+  model: item.name || '',
+  color: item.color || '',
+  imei: item.imei_1 || '',
+  imei2: item.imei_2 || '',
+  serial_number: item.serial_number || '',
+  battery_health: item.battery_health || '',
+  distribution: item.distributor || 'iBox',
+  inter_type: item.inter_type || '',
+  phone_condition: item.phone_condition || '',
+  completeness: '',
+  minus: item.minus || '',
+  purchase_price: item.sale_price || '',
+  payment_method: 'Tunai',
+  notes: item.notes || ''
+})
+
+          setEditingPurchaseId(null)
+          setShowPurchaseForm(true)
+          setPurchaseSource('rekap')
+        }}
+      >
+        Gunakan Data Ini
+      </button>
+    </div>
+  </div>
+)}
 
     {showPurchaseForm && (
      <div className="stock-form purchase-form">
@@ -2585,28 +2699,40 @@ async function downloadPurchasePDF() {
             </>
           )}
           <div>
-            <label>Kondisi HP</label>
-            <input
-              value={purchaseForm.phone_condition}
-              onChange={e => setPurchaseForm({
-                ...purchaseForm,
-                phone_condition: e.target.value
-              })}
-              placeholder="Contoh: Normal, minus..."
-            />
-          </div>
+  <label>Kondisi HP</label>
+  <input
+    value={purchaseForm.phone_condition}
+    onChange={e => setPurchaseForm({
+      ...purchaseForm,
+      phone_condition: e.target.value
+    })}
+    placeholder="Contoh: Normal"
+  />
+</div>
 
-          <div>
-            <label>Kelengkapan</label>
-            <input
-              value={purchaseForm.completeness}
-              onChange={e => setPurchaseForm({
-                ...purchaseForm,
-                completeness: e.target.value
-              })}
-              placeholder="Fullset / Unit only"
-            />
-          </div>
+<div>
+  <label>Kelengkapan</label>
+  <input
+    value={purchaseForm.completeness}
+    onChange={e => setPurchaseForm({
+      ...purchaseForm,
+      completeness: e.target.value
+    })}
+    placeholder="Fullset / Unit only"
+  />
+</div>
+
+<div>
+  <label>Minus</label>
+  <input
+    value={purchaseForm.minus}
+    onChange={e => setPurchaseForm({
+      ...purchaseForm,
+      minus: e.target.value
+    })}
+    placeholder="Contoh: Lecet, Face ID rusak"
+  />
+</div>
 
           <div>
             <div>
@@ -2858,6 +2984,9 @@ async function downloadPurchasePDF() {
   <div className="purchase-detail-row">
     <span>Kelengkapan</span><span>:</span><span>{selectedPurchase.completeness || '-'}</span>
   </div>
+  <div className="purchase-detail-row">
+  <span>Minus</span><span>:</span><span>{selectedPurchase.minus || '-'}</span>
+</div>
 </div>
 
 <hr />
