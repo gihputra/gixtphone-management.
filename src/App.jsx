@@ -51,6 +51,13 @@ useEffect(() => {
 
   return () => clearTimeout(timer)
 }, [notification.show, notification.message])
+
+// OTOMATIS MUAT RIWAYAT NOTA SERVICE
+useEffect(() => {
+  if (page === 'service' && user) {
+    loadServices()
+  }
+}, [page, user])
   
 
 const emptyBookkeepingForm = {
@@ -1043,8 +1050,15 @@ async function saveService() {
     return
   }
 
-  const total = Number(serviceForm.total_amount || 0)
-  const dp = Number(serviceForm.down_payment || 0)
+ const total = serviceItems
+  .filter(item => item.description?.trim())
+  .reduce((sum, item) => {
+    return sum +
+      (Number(item.quantity) || 1) *
+      (Number(item.unit_price) || 0)
+  }, 0)
+
+const dp = Number(serviceForm.down_payment || 0)
 
   if (dp > total) {
     setNotification({
@@ -2689,11 +2703,11 @@ async function downloadPurchasePDF() {
     <p className="empty-state">Belum ada nota pembelian.</p>
   ) : (
     <div className="stock-table-wrap">
-      <table className="stock-table">
+      <table className="stock-table purchase-history-table">
         <thead>
           <tr>
             <th>No. Nota</th>
-            <th>Penjual</th>
+            <th>Pembeli</th>
             <th>Perangkat</th>
             <th>Harga Beli</th>
             <th>Aksi</th>
@@ -3164,38 +3178,53 @@ async function downloadPurchasePDF() {
               />
             </div>
 
-            <div className="full-width">
-              <strong>
-                Subtotal: Rp{(
-                  (Number(item.quantity) || 1) *
-                  (Number(item.unit_price) || 0)
-                ).toLocaleString('id-ID')}
-              </strong>
-              {serviceItems.length > 1 && (
-                <button
-                  type="button"
-                  className="delete-button"
-                  onClick={() => setServiceItems(
-                    serviceItems.filter((_, i) => i !== index)
-                  )}
-                >
-                  Hapus rincian
-                </button>
-              )}
-            </div>
+            <div className="full-width service-item-subtotal">
+  <strong>
+    Subtotal: Rp{(
+      (Number(item.quantity) || 1) *
+      (Number(item.unit_price) || 0)
+    ).toLocaleString('id-ID')}
+  </strong>
+
+  {serviceItems.length > 1 && (
+    <button
+      type="button"
+      className="delete-button"
+      onClick={() => setServiceItems(
+        serviceItems.filter((_, i) => i !== index)
+      )}
+    >
+      Hapus rincian
+    </button>
+  )}
+</div>
           </div>
         ))}
-
-        <button
-          type="button"
-          className="secondary-button"
-          onClick={() => setServiceItems([
-            ...serviceItems,
-            { description: '', part_number: '', quantity: 1, unit_price: 0 }
-          ])}
-        >
-          + Tambah Rincian
-        </button>
+<div
+  style={{
+    width: '100%',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    margin: '16px 0 22px'
+  }}
+>
+  <button
+    type="button"
+    className="secondary-button"
+    style={{
+      display: 'block',
+      margin: '0 auto',
+      float: 'none'
+    }}
+    onClick={() => setServiceItems([
+      ...serviceItems,
+      { description: '', part_number: '', quantity: 1, unit_price: 0 }
+    ])}
+  >
+    + Tambah Rincian
+  </button>
+</div>
 
         <div className="form-grid">
           <div>
@@ -3276,7 +3305,7 @@ async function downloadPurchasePDF() {
         <p className="empty-state">Belum ada nota service.</p>
       ) : (
         <div className="stock-table-wrap">
-          <table className="stock-table">
+          <table className="stock-table service-history-table">
            <thead>
   <tr>
     <th>No. Nota</th>
@@ -3294,7 +3323,11 @@ async function downloadPurchasePDF() {
                   <td>{item.customer_name}</td>
                   <td>{item.phone_brand} {item.phone_model}</td>
                   <td>Rp{Number(item.total_amount).toLocaleString('id-ID')}</td>
-                  <td>{item.service_status}</td>
+                  <td>
+  <span className={`service-status-pill ${(item.service_status || '').toLowerCase()}`}>
+    {item.service_status}
+  </span>
+</td>
 <td>
   <div className="action-buttons">
     <button

@@ -4868,3 +4868,253 @@ form input:focus {
 }
 }
 
+/* Tata letak subtotal dan tombol hapus rincian */
+.service-item-subtotal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 5px;
+}
+
+.service-item-subtotal .delete-button {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.service-add-item-button {
+  display: block !important;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 12px 0 18px !important;
+}
+
+/* Tombol Tambah Rincian Service */
+.service-add-item-button {
+  display: block !important;
+  width: fit-content !important;
+  margin: 16px auto 22px !important;
+  float: none !important;
+  position: static !important;
+}
+
+/* TABEL RIWAYAT NOTA SERVICE */
+.service-history-table {
+  min-width: 850px;
+  table-layout: fixed;
+}
+
+.service-history-table th,
+.service-history-table td {
+  vertical-align: middle;
+}
+
+.service-history-table th:nth-child(1),
+.service-history-table td:nth-child(1) {
+  width: 20%;
+  text-align: left;
+}
+
+.service-history-table th:nth-child(2),
+.service-history-table td:nth-child(2) {
+  width: 17%;
+  text-align: left;
+}
+
+.service-history-table th:nth-child(3),
+.service-history-table td:nth-child(3) {
+  width: 17%;
+  text-align: left;
+}
+
+.service-history-table th:nth-child(4),
+.service-history-table td:nth-child(4) {
+  width: 16%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.service-history-table th:nth-child(5),
+.service-history-table td:nth-child(5) {
+  width: 13%;
+  text-align: center;
+}
+
+.service-history-table th:nth-child(6),
+.service-history-table td:nth-child(6) {
+  width: 22%;
+  text-align: center;
+}
+
+.service-history-table .action-buttons {
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* BADGE STATUS SERVICE */
+.service-status-pill {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.service-status-pill.menunggu {
+  color: #d97706;
+  background: #fef3c7;
+}
+
+.service-status-pill.proses {
+  color: #2563eb;
+  background: #dbeafe;
+}
+
+.service-status-pill.selesai {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+.service-status-pill.diambil {
+  color: #047857;
+  background: #d1fae5;
+}
+
+.service-status-pill.batal {
+  color: #dc2626;
+  background: #fee2e2;
+}
+
+/* Tombol aksi tabel Nota Service */
+.service-history-table .action-buttons {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+  white-space: nowrap !important;
+}
+
+.service-history-table .action-buttons button {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 48px;
+  padding: 7px 10px !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+}
+@media (max-width: 600px) {
+  .service-history-table {
+    min-width: 850px;
+  }
+
+  .service-history-table .action-buttons {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: center !important;
+    gap: 5px !important;
+  }
+
+  .service-history-table .action-buttons button {
+    min-width: 45px !important;
+    padding: 6px 8px !important;
+    font-size: 10px !important;
+    white-space: nowrap !important;
+  }
+
+  .stock-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* TABEL RIWAYAT NOTA PEMBELIAN */
+.purchase-history-table {
+  min-width: 800px;
+  table-layout: fixed;
+}
+
+.purchase-history-table th,
+.purchase-history-table td {
+  vertical-align: middle;
+}
+
+.purchase-history-table th:nth-child(1),
+.purchase-history-table td:nth-child(1) {
+  width: 22%;
+  text-align: left;
+}
+
+.purchase-history-table th:nth-child(2),
+.purchase-history-table td:nth-child(2) {
+  width: 18%;
+  text-align: left;
+}
+
+.purchase-history-table th:nth-child(3),
+.purchase-history-table td:nth-child(3) {
+  width: 20%;
+  text-align: left;
+}
+
+.purchase-history-table th:nth-child(4),
+.purchase-history-table td:nth-child(4) {
+  width: 16%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.purchase-history-table th:nth-child(5),
+.purchase-history-table td:nth-child(5) {
+  width: 24%;
+  text-align: center;
+}
+
+.purchase-history-table .action-buttons {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+.purchase-history-table .action-buttons button {
+  flex: 0 0 auto !important;
+  min-width: 48px;
+  width: auto !important;
+  padding: 7px 10px !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* TAMPILAN HP */
+@media (max-width: 600px) {
+  .purchase-history-table {
+    min-width: 800px;
+  }
+
+  .purchase-history-table .action-buttons {
+    flex-wrap: nowrap !important;
+    gap: 5px !important;
+  }
+
+  .purchase-history-table .action-buttons button {
+    min-width: 45px !important;
+    padding: 6px 8px !important;
+    font-size: 10px !important;
+  }
+}
+@media (max-width: 600px) {
+  .purchase-history-table td:nth-child(3),
+  .service-history-table td:nth-child(3) {
+    white-space: nowrap !important;
+    min-width: 180px;
+  }
+}
