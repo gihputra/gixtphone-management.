@@ -619,11 +619,16 @@ setNotification({
   type: 'success'
 })
 
-    setShowBookkeepingForm(false)
-    setEditingBookkeepingId(null)
-    setBookkeepingForm(emptyBookkeepingForm)
+   setShowBookkeepingForm(false)
+setEditingBookkeepingId(null)
+setBookkeepingForm(emptyBookkeepingForm)
 
-   await loadBookkeeping()
+await loadBookkeeping()
+
+window.scrollTo({
+  top: 0,
+  behavior: 'smooth'
+})
 } catch (error) {
   setNotification({
     show: true,
@@ -1808,6 +1813,11 @@ async function downloadPurchasePDF() {
     onClick={() => {
       setShowBookkeepingForm(false)
       setEditingBookkeepingId(null)
+
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      })
     }}
   >
     Batal
