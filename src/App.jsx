@@ -2824,8 +2824,9 @@ async function downloadPurchasePDF() {
 </div>
 )}
 
-   <section className="stock-section">
-  <h3>Riwayat Pembelian HP</h3>
+ {!showPurchaseForm && (
+  <section className="stock-section">
+    <h3>Riwayat Pembelian HP</h3>
 
   <button
     className="secondary-button"
@@ -2892,7 +2893,8 @@ async function downloadPurchasePDF() {
           </table>
     </div>
   )}
-</section>
+  </section>
+)}
 
 {showPurchaseDetail && selectedPurchase && (
   <div className="receipt-modal">
@@ -3429,8 +3431,9 @@ async function downloadPurchasePDF() {
       </div>
     )}
 
-    <section className="stock-section">
-      <h3>Riwayat Nota Service</h3>
+   {!showServiceForm && (
+  <section className="stock-section">
+    <h3>Riwayat Nota Service</h3>
 
       <button
         className="secondary-button"
@@ -3497,7 +3500,8 @@ async function downloadPurchasePDF() {
           </table>
         </div>
       )}
-    </section>
+      </section>
+)}
   </>
 )}
 
