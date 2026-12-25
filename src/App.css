@@ -681,14 +681,21 @@ button {
 }
 
 .receipt-modal {
-  background: white;
-  color: #222;
-  width: 100%;
-  max-width: 520px;
-  max-height: 90vh;
-  overflow-y: auto;
-  padding: 25px;
-  border-radius: 12px;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  background: rgba(10, 20, 40, .88);
+  padding: 22px 12px;
+  width: 100vw !important;
+  max-width: none !important;
+  height: 100vh;
+  max-height: none !important;
+  box-sizing: border-box;
+  overflow: auto;
 }
 
 .receipt-header {
@@ -7110,13 +7117,14 @@ form input:focus {
 }
 
 /* ===== CONTACT HEADER ===== */
+/* ===== CONTACT HEADER - LEBIH RAPAT ===== */
 #purchase-receipt-content .pr-contact {
   display: flex !important;
   flex-direction: column !important;
   align-items: flex-start !important;
   text-align: left !important;
-  gap: 6px !important;
-  padding-left: 12px !important;
+  gap: 3px !important;
+  padding-left: 8px !important;
 }
 
 #purchase-receipt-content .pr-contact-address,
@@ -7126,14 +7134,16 @@ form input:focus {
   flex-direction: column !important;
   align-items: flex-start !important;
   text-align: left !important;
+  line-height: 1.25 !important;
 }
 
 #purchase-receipt-content .pr-contact-social {
   display: flex !important;
   flex-direction: row !important;
   justify-content: flex-start !important;
-  gap: 22px !important;
+  gap: 14px !important;
   width: 100% !important;
+  margin-top: 1px !important;
 }
 
 /* ===== TOTAL PEMBAYARAN ===== */
@@ -7159,3 +7169,29 @@ form input:focus {
   white-space: nowrap !important;
 }
 
+/* KHUSUS TAMPILAN HP */
+@media (max-width: 400px) {
+  .receipt-modal {
+    padding: 12px 4px;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .receipt-paper.purchase-receipt-redesign {
+    zoom: 0.47;
+    flex-shrink: 0;
+  }
+}
+
+@media (min-width: 401px) and (max-width: 600px) {
+  .receipt-modal {
+    padding: 12px 4px;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .receipt-paper.purchase-receipt-redesign {
+    zoom: 0.55;
+    flex-shrink: 0;
+  }
+}
