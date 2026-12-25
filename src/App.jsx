@@ -1236,44 +1236,104 @@ async function confirmDeleteService() {
 
 
 async function downloadServicePDF() {
-  await document.fonts.ready
-  const element = document.getElementById('service-receipt-content')
+const element = document.getElementById('service-receipt-content')
 
-  if (!element) {
-    alert('Tampilan nota tidak ditemukan!')
-    return
-  }
-
-  try {
-    const canvas = await html2canvas(element, {
-      scale: 2,
-      useCORS: true,
-      backgroundColor: '#ffffff',
-      scrollY: 0
-    })
-
-    const imageData = canvas.toDataURL('image/jpeg', 0.75)
-
-    const pdfWidth = 110
-    const margin = 3
-    const imageWidth = pdfWidth - margin * 2
-    const imageHeight = canvas.height * imageWidth / canvas.width
-
-    const pdf = new jsPDF({
-      orientation: 'portrait',
-      unit: 'mm',
-      format: [pdfWidth, imageHeight + margin * 2]
-    })
-
-    pdf.addImage(imageData, 'JPEG', margin, margin, imageWidth, imageHeight)
-
-    pdf.save(`Nota-Service-${selectedServiceOrder?.invoice_no || 'GixtPhone'}.pdf`)
-  } catch (error) {
-    console.error('Gagal membuat PDF:', error)
-    alert('Gagal membuat PDF: ' + error.message)
-  }
+if (!element) {
+alert('Tampilan nota tidak ditemukan!')
+return
 }
 
+try {
+if (document.fonts?.ready) {
+await document.fonts.ready
+}
+
+// Tunggu gambar selesai dimuat
+const images = [...element.querySelectorAll('img')]
+await Promise.all(
+  images.map(img => {
+    if (img.complete) return Promise.resolve()
+    return new Promise(resolve => {
+      img.onload = resolve
+      img.onerror = resolve
+    })
+  })
+)
+
+const fullHeight = element.scrollHeight
+
+element.style.setProperty('height', `${fullHeight}px`, 'important')
+element.style.setProperty('max-height', 'none', 'important')
+element.style.setProperty('overflow', 'visible', 'important')
+
+const canvas = await html2canvas(element, {
+  scale: 2,
+  useCORS: true,
+  backgroundColor: '#ffffff',
+  scrollY: 0,
+  windowWidth: element.scrollWidth,
+  windowHeight: fullHeight + 100,
+  height: fullHeight,
+  logging: false,
+
+  onclone: (clonedDocument) => {
+    const clonedElement = clonedDocument.getElementById(
+      'service-receipt-content'
+    )
+
+   if (clonedElement) {
+  clonedElement.style.setProperty('zoom', '1', 'important')
+  clonedElement.style.setProperty('transform', 'none', 'important')
+  clonedElement.style.setProperty('width', '11cm', 'important')
+  clonedElement.style.setProperty('height', 'auto', 'important')
+  clonedElement.style.setProperty('min-height', '0', 'important')
+  clonedElement.style.setProperty('max-height', 'none', 'important')
+  clonedElement.style.setProperty('overflow', 'visible', 'important')
+  clonedElement.style.setProperty('background', '#ffffff', 'important')
+  clonedElement.style.setProperty('display', 'block', 'important')
+  clonedElement.style.setProperty('position', 'static', 'important')
+
+  clonedElement.querySelectorAll('*').forEach(child => {
+    child.style.setProperty('max-height', 'none', 'important')
+    child.style.setProperty('overflow', 'visible', 'important')
+  })
+}
+  }
+})
+
+if (!canvas.width || !canvas.height) {
+  throw new Error('Ukuran nota tidak berhasil dibaca.')
+}
+
+const imageData = canvas.toDataURL('image/jpeg', 0.90)
+
+const pdfWidth = 110
+const margin = 3
+const imageWidth = pdfWidth - margin * 2
+const imageHeight = canvas.height * imageWidth / canvas.width
+
+const pdf = new jsPDF({
+  orientation: 'portrait',
+  unit: 'mm',
+  format: [pdfWidth, imageHeight + margin * 2]
+})
+
+pdf.addImage(
+  imageData,
+  'JPEG',
+  margin,
+  margin,
+  imageWidth,
+  imageHeight
+)
+
+pdf.save(`Nota-Service-${selectedServiceOrder?.invoice_no || 'GixtPhone'}.pdf`)
+
+} catch (error) {
+console.error('Gagal membuat PDF:', error)
+alert('Gagal membuat PDF: ' + error.message)
+}
+}
 
 async function downloadPurchasePDF() {
   const element = document.getElementById('purchase-receipt-content')
@@ -1284,12 +1344,10 @@ async function downloadPurchasePDF() {
   }
 
   try {
-    // Tunggu font selesai dimuat
     if (document.fonts?.ready) {
       await document.fonts.ready
     }
 
-    // Tunggu logo dan gambar selesai dimuat
     const images = [...element.querySelectorAll('img')]
     await Promise.all(
       images.map(img => {
@@ -1306,10 +1364,22 @@ async function downloadPurchasePDF() {
       useCORS: true,
       backgroundColor: '#ffffff',
       scrollY: 0,
-      logging: false
+      logging: false,
+      onclone: (clonedDocument) => {
+        const clonedElement = clonedDocument.getElementById(
+          'purchase-receipt-content'
+        )
+
+        if (clonedElement) {
+          clonedElement.style.setProperty('zoom', '1', 'important')
+          clonedElement.style.setProperty('transform', 'none', 'important')
+          clonedElement.style.setProperty('width', '19cm', 'important')
+          clonedElement.style.setProperty('max-width', 'none', 'important')
+        }
+      }
     })
 
-   const imageData = canvas.toDataURL('image/jpeg', 0.75)
+    const imageData = canvas.toDataURL('image/jpeg', 0.85)
 
     const pdfWidth = 210
     const margin = 4
@@ -1338,7 +1408,6 @@ async function downloadPurchasePDF() {
     alert('Gagal membuat PDF: ' + error.message)
   }
 }
-
 
   if (!user) {
     return (
@@ -3716,7 +3785,7 @@ async function downloadPurchasePDF() {
 
 <div className="receipt-header">
   <div className="receipt-brand">
-    <img src="/logo.jpeg" alt="Logo GixtPhone" />
+    <img src="/logo.png" alt="Logo GixtPhone" />
     <div className="receipt-brand-info">
       <h2>GIXTPHONE</h2>
       <strong>MENERIMA SERVICE HP</strong>
