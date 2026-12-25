@@ -1251,7 +1251,7 @@ async function downloadServicePDF() {
       scrollY: 0
     })
 
-    const imageData = canvas.toDataURL('image/jpeg', 0.98)
+    const imageData = canvas.toDataURL('image/jpeg', 0.75)
 
     const pdfWidth = 110
     const margin = 3
@@ -1308,7 +1308,7 @@ async function downloadPurchasePDF() {
       logging: false
     })
 
-    const imageData = canvas.toDataURL('image/jpeg', 1.0)
+   const imageData = canvas.toDataURL('image/jpeg', 0.75)
 
     const pdfWidth = 210
     const margin = 4
