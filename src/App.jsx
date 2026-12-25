@@ -861,7 +861,8 @@ function editPurchase(item) {
   minus: item.minus || '',
   purchase_price: item.purchase_price ?? '',
   payment_method: item.payment_method || 'Tunai',
-  notes: item.notes || ''
+warranty: item.warranty || 'Tanpa Garansi',
+notes: item.notes || ''
 })
 
   setEditingPurchaseId(item.id)
@@ -2540,6 +2541,7 @@ async function downloadPurchasePDF() {
   minus: item.minus || '',
   purchase_price: item.sale_price || '',
   payment_method: 'Tunai',
+  warranty: 'Tanpa Garansi',
   notes: item.notes || ''
 })
 
@@ -2807,19 +2809,35 @@ async function downloadPurchasePDF() {
             </select>
           </div>
 
-          <div className="full-width">
-            <label>Catatan</label>
-            <textarea
-              rows="3"
-              value={purchaseForm.notes}
-              onChange={e => setPurchaseForm({
-                ...purchaseForm,
-                notes: e.target.value
-              })}
-              placeholder="Catatan tambahan..."
-            />
-          </div>
-        </div>
+         <div className="full-width">
+  <label>Garansi</label>
+  <select
+    value={purchaseForm.warranty || 'Tidak Bergaransi'}
+    onChange={e => setPurchaseForm({
+      ...purchaseForm,
+      warranty: e.target.value
+    })}
+  >
+    <option value="Tidak Bergaransi">Tidak Bergaransi</option>
+    <option value="1x24 Jam">1x24 Jam</option>
+    <option value="3 Hari">3 Hari</option>
+    <option value="7 Hari">7 Hari</option>
+  </select>
+</div>
+
+<div className="full-width">
+  <label>Catatan</label>
+  <textarea
+    rows="3"
+    value={purchaseForm.notes}
+    onChange={e => setPurchaseForm({
+      ...purchaseForm,
+      notes: e.target.value
+    })}
+    placeholder="Catatan tambahan..."
+  />
+</div>
+</div>
 
         
 <div className="form-actions">
@@ -3051,10 +3069,10 @@ async function downloadPurchasePDF() {
     <div className="pr-side">
 
       <div className="pr-warranty">
-        <h3>🛡 Garansi</h3>
-        <strong>Garansi Toko</strong>
-        <p>Berlaku sesuai ketentuan garansi yang disepakati saat transaksi.</p>
-      </div>
+  <h3>🛡 Garansi</h3>
+  <strong>{selectedPurchase.warranty || 'Tanpa Garansi'}</strong>
+  <p>Berlaku sesuai ketentuan garansi yang disepakati saat transaksi.</p>
+</div>
 
       <div className="pr-notes">
         <h3>▤ Catatan</h3>
