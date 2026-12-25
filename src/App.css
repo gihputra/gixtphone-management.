@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap');
 
 /* ===== LOGIN ===== */
 
@@ -6061,3 +6062,1100 @@ form input:focus {
     margin-top: 20px !important;
   }
 }
+
+
+/* ==========================================
+   GIXTPHONE - NOTA PEMBELIAN PREMIUM
+   Khusus PDF Nota Pembelian
+========================================== */
+
+#purchase-receipt-content.purchase-receipt-redesign {
+  width: 19cm !important;
+  min-height: 27cm;
+  height: auto;
+  padding: 10mm !important;
+  margin: 0 auto 20px;
+  background: #fff !important;
+  color: #101b33 !important;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  line-height: 1.4;
+  box-sizing: border-box;
+  box-shadow: 0 8px 30px rgba(0,0,0,.15);
+}
+
+/* HEADER */
+#purchase-receipt-content .pr-header {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 5px 3px 12px;
+  border-bottom: 3px solid #174a91;
+}
+
+#purchase-receipt-content .pr-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+#purchase-receipt-content .pr-brand img {
+  width: 85px;
+  height: 85px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+#purchase-receipt-content .pr-brand h1 {
+  color: #174a91;
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  margin: 0;
+  line-height: 1.1;
+}
+
+#purchase-receipt-content .pr-brand strong {
+  display: block;
+  color: #101b33;
+  font-size: 11px;
+  margin: 5px 0;
+}
+
+#purchase-receipt-content .pr-brand p {
+  color: #174a91;
+  font-size: 12px;
+  font-weight: 700;
+  margin: 0;
+}
+
+#purchase-receipt-content .pr-contact {
+  border-left: 3px solid #174a91;
+  padding-left: 13px;
+}
+
+#purchase-receipt-content .pr-contact div {
+  margin: 5px 0;
+  font-size: 9px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+#purchase-receipt-content .pr-contact b,
+#purchase-receipt-content .pr-contact span {
+  display: block;
+}
+
+/* JUDUL NOTA */
+#purchase-receipt-content .pr-title {
+  margin: 12px 0;
+  padding: 8px;
+  text-align: center;
+  color: white;
+  background: linear-gradient(110deg, #123c79, #0759b5);
+  border-radius: 9px;
+}
+
+#purchase-receipt-content .pr-title h2 {
+  margin: 0;
+  color: white;
+  font-size: 27px;
+  letter-spacing: 1px;
+}
+
+#purchase-receipt-content .pr-title p {
+  margin: 2px 0 0;
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  font-style: italic;
+}
+
+/* INFORMASI TRANSAKSI */
+#purchase-receipt-content .pr-info {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 12px;
+  padding: 10px;
+  background: #eaf2ff;
+  border-radius: 9px;
+  margin-bottom: 10px;
+}
+
+#purchase-receipt-content .pr-info > div + div {
+  border-left: 2px solid #174a91;
+  padding-left: 12px;
+}
+
+#purchase-receipt-content .pr-info p {
+  display: grid;
+  grid-template-columns: 75px 10px 1fr;
+  gap: 3px;
+  margin: 4px 0;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+/* TABEL BARANG */
+#purchase-receipt-content .pr-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border: 1.5px solid #174a91;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  font-size: 11px;
+}
+
+#purchase-receipt-content .pr-table th {
+  background: #123c79;
+  color: white;
+  padding: 9px 6px;
+  text-align: center;
+  border: 1px solid #fff;
+}
+
+#purchase-receipt-content .pr-table td {
+  padding: 8px 7px;
+  color: #101b33;
+  border: 1px solid #d7e0ef;
+}
+
+#purchase-receipt-content .pr-table td:first-child {
+  text-align: center;
+  width: 12%;
+}
+
+#purchase-receipt-content .pr-table td:last-child {
+  text-align: center;
+  width: 30%;
+  font-weight: 700;
+}
+
+/* DETAIL DAN KOLOM SAMPING */
+#purchase-receipt-content .pr-content-grid {
+  display: grid;
+  grid-template-columns: 1.55fr .95fr;
+  gap: 12px;
+  align-items: stretch;
+  margin-bottom: 12px;
+}
+
+#purchase-receipt-content .pr-detail,
+#purchase-receipt-content .pr-warranty,
+#purchase-receipt-content .pr-notes {
+  border: 1.5px solid #174a91;
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+#purchase-receipt-content .pr-detail h3,
+#purchase-receipt-content .pr-warranty h3,
+#purchase-receipt-content .pr-notes h3 {
+  background: #123c79;
+  color: white;
+  padding: 9px 11px;
+  margin: 0;
+  font-size: 15px;
+  text-align: left;
+}
+
+#purchase-receipt-content .pr-detail-row {
+  display: grid;
+  grid-template-columns: 112px 10px minmax(0, 1fr);
+  gap: 3px;
+  padding: 4px 8px;
+  margin: 0;
+  border-bottom: 1px solid #d7e0ef;
+  font-size: 10px;
+  line-height: 1.4;
+  text-align: left;
+}
+
+#purchase-receipt-content .pr-detail-row:last-child {
+  border-bottom: none;
+}
+
+#purchase-receipt-content .pr-detail-row span:last-child {
+  overflow-wrap: anywhere;
+}
+
+#purchase-receipt-content .pr-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#purchase-receipt-content .pr-warranty,
+#purchase-receipt-content .pr-notes {
+  background: #eaf2ff;
+}
+
+#purchase-receipt-content .pr-warranty {
+  text-align: center;
+}
+
+#purchase-receipt-content .pr-warranty strong {
+  display: block;
+  font-size: 24px;
+  color: #123c79;
+  margin: 12px 5px 5px;
+}
+
+#purchase-receipt-content .pr-warranty p,
+#purchase-receipt-content .pr-notes p {
+  font-size: 11px;
+  line-height: 1.5;
+  padding: 8px 10px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+#purchase-receipt-content .pr-notes {
+  flex: 1;
+}
+
+/* TOTAL PEMBAYARAN */
+#purchase-receipt-content .pr-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: #123c79;
+  color: white;
+  border-radius: 9px;
+  padding: 12px 17px;
+  margin: 12px 0;
+}
+
+#purchase-receipt-content .pr-total strong {
+  font-size: 17px;
+}
+
+#purchase-receipt-content .pr-total b {
+  font-size: 25px;
+  text-align: right;
+}
+
+/* KETENTUAN DAN TANDA TANGAN */
+#purchase-receipt-content .pr-bottom {
+  display: grid;
+  grid-template-columns: 1.2fr .8fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+#purchase-receipt-content .pr-terms h3,
+#purchase-receipt-content .pr-sign h3 {
+  color: white;
+  background: #123c79;
+  border-radius: 8px;
+  padding: 9px;
+  margin: 0 0 8px;
+  font-size: 13px;
+  text-align: center;
+}
+
+#purchase-receipt-content .pr-terms ol {
+  padding-left: 19px;
+  margin: 5px 0;
+}
+
+#purchase-receipt-content .pr-terms li {
+  font-size: 9px;
+  line-height: 1.45;
+  margin-bottom: 5px;
+  padding-left: 2px;
+}
+
+#purchase-receipt-content .pr-sign-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  text-align: center;
+}
+
+#purchase-receipt-content .pr-sign-grid > div {
+  font-size: 11px;
+}
+
+#purchase-receipt-content .pr-sign-box {
+  height: 100px;
+  margin-top: 7px;
+  border: 1.5px solid #174a91;
+  border-radius: 9px;
+}
+
+/* FOOTER */
+#purchase-receipt-content .pr-footer {
+  position: relative;
+  overflow: hidden;
+  margin-top: 18px;
+  padding: 20px 10px;
+  text-align: center;
+  color: white;
+  background: linear-gradient(140deg, #0759b5, #123c79);
+  border-radius: 9px;
+}
+
+#purchase-receipt-content .pr-footer::before {
+  content: "";
+  position: absolute;
+  top: -24px;
+  left: -5%;
+  width: 110%;
+  height: 40px;
+  background: white;
+  border-radius: 50%;
+}
+
+/* ===== TEKS FOOTER ===== */
+#purchase-receipt-content .pr-footer p {
+  position: relative;
+  display: inline-block;
+  z-index: 2;
+  padding: 0 75px;
+  margin: 8px 0 5px;
+  color: white !important;
+  font-family: "Segoe Script", "Brush Script MT", cursive !important;
+  font-size: 25px !important;
+  font-style: italic !important;
+  font-weight: 700 !important;
+  text-align: center;
+}
+
+#purchase-receipt-content .pr-footer strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 13px;
+  color: white;
+}
+
+/* MODAL */
+@media (max-width: 700px) {
+  .receipt-modal:has(#purchase-receipt-content) {
+    align-items: flex-start;
+  }
+}
+
+
+/* ==========================================
+   FINAL REFINEMENT - NOTA PEMBELIAN GIXTPHONE
+========================================== */
+
+/* 1. NAIKKAN POSISI HEADER */
+#purchase-receipt-content.purchase-receipt-redesign {
+  padding: 3mm 10mm 8mm !important;
+  min-height: 0 !important;
+}
+
+#purchase-receipt-content .pr-header {
+  align-items: center;
+  padding: 0 3px 9px;
+  margin-top: 0;
+}
+
+#purchase-receipt-content .pr-brand img {
+  width: 110px !important;
+  height: 110px !important;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+#purchase-receipt-content .pr-brand {
+  gap: 10px;
+  align-items: center;
+}
+
+#purchase-receipt-content .pr-brand h1 {
+  font-size: 38px;
+  white-space: nowrap;
+}
+
+#purchase-receipt-content .pr-contact {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* 2. GARIS PEMISAH DETAIL DAN GARANSI */
+#purchase-receipt-content .pr-content-grid {
+  grid-template-columns: 1.55fr .95fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+#purchase-receipt-content .pr-side {
+  border-left: 2px solid #174a91;
+  padding-left: 12px;
+}
+
+/* 3. GARIS PEMISAH KETENTUAN DAN TANDA TANGAN */
+#purchase-receipt-content .pr-bottom {
+  grid-template-columns: 1.2fr .8fr;
+  gap: 14px;
+}
+
+#purchase-receipt-content .pr-sign {
+  border-left: 2px solid #174a91;
+  padding-left: 12px;
+}
+
+/* 4. GARIS TABEL DETAIL */
+#purchase-receipt-content .pr-detail-row {
+  border-bottom: 1px solid #cbd8e9;
+}
+
+#purchase-receipt-content .pr-detail-row span:first-child {
+  padding-right: 4px;
+}
+
+#purchase-receipt-content .pr-detail-row span:last-child {
+  border-left: 1px solid #d7e0ef;
+  padding-left: 7px;
+}
+
+/* 5. GARIS PEMISAH TOTAL PEMBAYARAN */
+#purchase-receipt-content .pr-total {
+  position: relative;
+}
+
+#purchase-receipt-content .pr-total b {
+  border-left: 2px solid rgba(255,255,255,.85);
+  padding-left: 18px;
+}
+
+/* 6. FOOTER LEBIH MENYERUPAI REFERENSI */
+#purchase-receipt-content .pr-footer {
+  border-radius: 0;
+  margin-top: 15px;
+  padding: 25px 10px 18px;
+  background: linear-gradient(145deg, #0877d9, #063477);
+}
+
+#purchase-receipt-content .pr-footer::before {
+  top: -30px;
+  left: -5%;
+  width: 110%;
+  height: 48px;
+  border-radius: 50%;
+}
+
+#purchase-receipt-content .pr-footer p {
+  font-size: 25px;
+  margin-top: 8px;
+}
+
+
+/* ==========================================
+   KOREKSI FINAL NOTA PEMBELIAN GIXTPHONE
+========================================== */
+
+/* TIKTOK DAN INSTAGRAM SEJAJAR */
+#purchase-receipt-content .pr-contact {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 10px;
+  row-gap: 3px;
+}
+
+#purchase-receipt-content .pr-contact div:nth-child(1),
+#purchase-receipt-content .pr-contact div:nth-child(2) {
+  grid-column: 1 / -1;
+}
+
+#purchase-receipt-content .pr-contact div:nth-child(3),
+#purchase-receipt-content .pr-contact div:nth-child(4) {
+  grid-column: auto;
+  margin: 3px 0;
+}
+
+#purchase-receipt-content .pr-contact b,
+#purchase-receipt-content .pr-contact span {
+  display: block;
+}
+
+/* GARIS BAWAH TAGLINE TOKO */
+#purchase-receipt-content .pr-brand p {
+  display: inline-block;
+  padding-bottom: 3px;
+  border-bottom: 2px solid #174a91;
+}
+
+/* GARIS KIRI DAN KANAN JUDUL NOTA */
+#purchase-receipt-content .pr-title h2 {
+  position: relative;
+}
+
+#purchase-receipt-content .pr-title h2::before,
+#purchase-receipt-content .pr-title h2::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 16%;
+  border-top: 2px solid #fff;
+}
+
+#purchase-receipt-content .pr-title h2::before {
+  left: 2%;
+}
+
+#purchase-receipt-content .pr-title h2::after {
+  right: 2%;
+}
+
+/* TOTAL PEMBAYARAN LEBIH RINGKAS */
+#purchase-receipt-content .pr-total {
+  padding: 8px 15px;
+  margin: 9px 0;
+  min-height: 0;
+}
+
+#purchase-receipt-content .pr-total strong {
+  font-size: 16px;
+}
+
+#purchase-receipt-content .pr-total b {
+  font-size: 22px;
+  padding-left: 14px;
+}
+
+/* RAPATKAN BAGIAN BAWAH */
+#purchase-receipt-content .pr-bottom {
+  align-items: start;
+  margin-top: 8px;
+  gap: 14px;
+}
+
+/* GARIS KIRI DAN KANAN FOOTER */
+#purchase-receipt-content .pr-footer p {
+  position: relative;
+  display: inline-block;
+  padding: 0 75px;
+}
+
+#purchase-receipt-content .pr-footer p::before,
+#purchase-receipt-content .pr-footer p::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 55px;
+  border-top: 2px solid white;
+}
+
+#purchase-receipt-content .pr-footer p::before {
+  left: 0;
+}
+
+#purchase-receipt-content .pr-footer p::after {
+  right: 0;
+}
+
+
+/* ==========================================
+   FINISHING NOTA PEMBELIAN
+========================================== */
+
+/* FONT POPPINS */
+#purchase-receipt-content.purchase-receipt-redesign {
+  font-family: 'Poppins', Arial, sans-serif !important;
+}
+
+#purchase-receipt-content * {
+  font-family: 'Poppins', Arial, sans-serif;
+}
+
+/* ORNAMEN LENGKUNG BAGIAN ATAS */
+#purchase-receipt-content .pr-header {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(
+      ellipse 48% 100% at -5% 0%,
+      rgba(30, 126, 218, .20) 0%,
+      rgba(30, 126, 218, .10) 55%,
+      transparent 57%
+    ),
+    radial-gradient(
+      ellipse 45% 110% at 105% 0%,
+      rgba(30, 126, 218, .20) 0%,
+      rgba(30, 126, 218, .10) 55%,
+      transparent 57%
+    );
+}
+
+/* UKURAN DAN KETEBALAN FONT */
+#purchase-receipt-content .pr-brand h1 {
+  font-weight: 900;
+  letter-spacing: .5px;
+}
+
+#purchase-receipt-content .pr-title h2 {
+  font-weight: 800;
+}
+
+#purchase-receipt-content .pr-detail-row,
+#purchase-receipt-content .pr-info p,
+#purchase-receipt-content .pr-table {
+  font-size: 10px;
+}
+
+/* FOOTER DENGAN EFEK GELOMBANG */
+#purchase-receipt-content .pr-footer {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 95px;
+  border-radius: 0 0 9px 9px;
+  background: linear-gradient(130deg, #0879d9, #063477);
+  padding: 27px 10px 15px;
+}
+
+/* GELOMBANG BIRU MUDA */
+#purchase-receipt-content .pr-footer::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -5%;
+  bottom: 0;
+  width: 110%;
+  height: 38%;
+  background: linear-gradient(120deg, #64b5f6, #d9ecff);
+  clip-path: polygon(
+    0 35%, 15% 65%, 32% 75%, 48% 45%,
+    65% 20%, 82% 35%, 100% 5%,
+    100% 100%, 0 100%
+  );
+}
+
+/* GELOMBANG BIRU TUA */
+#purchase-receipt-content .pr-footer p,
+#purchase-receipt-content .pr-footer strong {
+  position: relative;
+  z-index: 2;
+}
+
+#purchase-receipt-content .pr-brand-name {
+  font-family: 'Poppins', Arial, sans-serif !important;
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: -1px;
+  white-space: nowrap;
+}
+
+#purchase-receipt-content .pr-brand-name span:first-child {
+  color: #101b33;
+}
+
+#purchase-receipt-content .pr-brand-name span:last-child {
+  color: #174a91;
+}
+
+/* ===== PERBAIKAN PDF NOTA PEMBELIAN ===== */
+
+/* FONT */
+#purchase-receipt-content,
+#purchase-receipt-content * {
+  font-family: 'Poppins', sans-serif !important;
+}
+
+/* LOGO LEBIH BESAR */
+#purchase-receipt-content .pr-brand img {
+  width: 125px !important;
+  height: 125px !important;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+/* GIXT HITAM - PHONE BIRU */
+#purchase-receipt-content .pr-brand-name {
+  font-size: 34px !important;
+  font-weight: 900 !important;
+  white-space: nowrap;
+  letter-spacing: -1px;
+}
+
+#purchase-receipt-content .pr-brand-name span:first-child {
+  color: #101b33 !important;
+}
+
+#purchase-receipt-content .pr-brand-name span:last-child {
+  color: #0759b5 !important;
+}
+
+
+/* GARIS KIRI DAN KANAN JUDUL */
+#purchase-receipt-content .pr-title {
+  position: relative;
+}
+
+#purchase-receipt-content .pr-title::before,
+#purchase-receipt-content .pr-title::after {
+  content: "";
+  position: absolute;
+  top: 58%;
+  width: 13%;
+  height: 2px;
+  background: white;
+}
+
+#purchase-receipt-content .pr-title::before {
+  left: 25px;
+}
+
+#purchase-receipt-content .pr-title::after {
+  right: 25px;
+}
+
+/* TOTAL PEMBAYARAN */
+#purchase-receipt-content .pr-total {
+  min-height: 58px;
+  padding: 9px 16px;
+}
+
+#purchase-receipt-content .pr-total strong {
+  font-size: 19px !important;
+}
+
+#purchase-receipt-content .pr-total b {
+  font-size: 25px !important;
+}
+
+/* NOMOR KETENTUAN GARANSI */
+#purchase-receipt-content .pr-terms {
+  text-align: left !important;
+}
+
+#purchase-receipt-content .pr-terms ol {
+  padding-left: 30px !important;
+  margin: 7px 0 !important;
+}
+
+#purchase-receipt-content .pr-terms li {
+  padding-left: 7px !important;
+  margin-bottom: 5px;
+  text-align: left;
+  line-height: 1.45;
+}
+
+/* ===== FINAL PENYESUAIAN NOTA PEMBELIAN ===== */
+
+/* HILANGKAN GARIS PEMISAH KOLOM DETAIL */
+#purchase-receipt-content .pr-detail-row {
+  border-left: none !important;
+  border-right: none !important;
+  box-shadow: none !important;
+}
+
+#purchase-receipt-content .pr-detail-row span,
+#purchase-receipt-content .pr-detail-row b {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+/* KECILKAN RUANG KOSONG DI PINGGIR NOTA */
+#purchase-receipt-content.purchase-receipt-redesign {
+  padding: 5mm !important;
+}
+
+/* RAPATKAN JARAK ANTAR BAGIAN */
+#purchase-receipt-content .pr-header {
+  padding-top: 2px;
+  padding-bottom: 7px;
+}
+
+#purchase-receipt-content .pr-title {
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+
+#purchase-receipt-content .pr-info {
+  margin-bottom: 8px;
+}
+
+#purchase-receipt-content .pr-table {
+  margin-bottom: 9px;
+}
+
+#purchase-receipt-content .pr-content-grid {
+  margin-bottom: 8px;
+}
+
+#purchase-receipt-content .pr-total {
+  margin: 8px 0;
+}
+
+#purchase-receipt-content .pr-bottom {
+  margin-top: 8px;
+}
+
+#purchase-receipt-content .pr-footer {
+  margin-top: 10px;
+}
+
+/* ===== NOMOR DAN TEKS KETENTUAN GARANSI ===== */
+
+#purchase-receipt-content .pr-terms ol {
+  list-style: none !important;
+  counter-reset: nomor-garansi;
+  padding: 0 !important;
+  margin: 10px 0 !important;
+}
+
+#purchase-receipt-content .pr-terms li {
+  display: block !important;
+  position: relative;
+  counter-increment: nomor-garansi;
+  padding-left: 25px !important;
+  margin-bottom: 6px !important;
+  font-size: 9px !important;
+  line-height: 1.5 !important;
+  text-align: left !important;
+  white-space: normal !important;
+  overflow-wrap: break-word;
+}
+
+#purchase-receipt-content .pr-terms li::before {
+  content: counter(nomor-garansi) ".";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 20px;
+  text-align: right;
+  font-weight: 600;
+}
+
+
+
+/* =====================================================
+   GIXTPHONE — SIGNATURE WAVE FOOTER
+   Satu aturan final agar tidak saling menimpa CSS footer lama.
+===================================================== */
+
+#purchase-receipt-content .pr-footer {
+  position: relative !important;
+  isolation: isolate !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 0 !important;
+  width: 100% !important;
+  min-height: 132px !important;
+  margin: 10px 0 0 !important;
+  padding: 0 12px 10px !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 0 0 8px 8px !important;
+  background: #05285F !important;
+  color: #fff !important;
+  text-align: center !important;
+  box-sizing: border-box !important;
+}
+
+/* SVG menjadi latar dekorasi; tidak menggeser teks */
+#purchase-receipt-content .pr-footer-art {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  pointer-events: none !important;
+}
+
+/* Ucapan terima kasih */
+#purchase-receipt-content .pr-footer-thanks {
+  position: relative !important;
+  z-index: 2 !important;
+  display: inline-block !important;
+  margin: 0 0 4px !important;
+  padding: 4px 12px !important;
+  color: #FFFFFF !important;
+  background: rgba(2, 20, 55, .9) !important;
+  border: 1px solid rgba(255,255,255,.7) !important;
+  border-radius: 20px !important;
+  font-family: Arial, sans-serif !important;
+  font-size: 8px !important;
+  font-weight: 800 !important;
+  letter-spacing: .65px !important;
+  text-align: center !important;
+  text-shadow: 0 1px 2px #000 !important;
+}
+
+/* Tagline signature */
+#purchase-receipt-content .pr-footer p {
+  position: relative !important;
+  z-index: 2 !important;
+  display: inline-block !important;
+  max-width: 100% !important;
+  margin: 0 0 3px !important;
+  padding: 0 48px !important;
+  color: #fff !important;
+  font-family: "Segoe Script", "Brush Script MT", cursive !important;
+  font-size: 23px !important;
+  font-style: italic !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  text-align: center !important;
+  text-shadow: 0 2px 4px rgba(0, 20, 55, .25) !important;
+}
+
+#purchase-receipt-content .pr-footer p::before,
+#purchase-receipt-content .pr-footer p::after {
+  content: "" !important;
+  position: absolute !important;
+  top: 52% !important;
+  width: 38px !important;
+  border-top: 1.5px solid rgba(255,255,255,.95) !important;
+}
+
+#purchase-receipt-content .pr-footer p::before {
+  left: 0 !important;
+}
+
+#purchase-receipt-content .pr-footer p::after {
+  right: 0 !important;
+}
+
+/* Identitas toko */
+#purchase-receipt-content .pr-footer strong {
+  position: relative !important;
+  z-index: 2 !important;
+  display: block !important;
+  margin: 0 !important;
+  color: #fff !important;
+  font-family: "Poppins", Arial, sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: .5px !important;
+  line-height: 1.2 !important;
+}
+
+#purchase-receipt-content .pr-footer strong span {
+  display: inline-block !important;
+  margin-right: 3px !important;
+  font-size: 14px !important;
+}
+
+@media print {
+  #purchase-receipt-content .pr-footer,
+  #purchase-receipt-content .pr-footer-art {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
+@media (max-width: 520px) {
+  #purchase-receipt-content .pr-footer {
+    min-height: 116px !important;
+    padding: 0 7px 9px !important;
+  }
+
+  #purchase-receipt-content .pr-footer-thanks {
+    font-size: 6px !important;
+    letter-spacing: .7px !important;
+  }
+
+  #purchase-receipt-content .pr-footer p {
+    padding: 0 32px !important;
+    font-size: 18px !important;
+  }
+
+  #purchase-receipt-content .pr-footer p::before,
+  #purchase-receipt-content .pr-footer p::after {
+    width: 24px !important;
+  }
+}
+
+
+/* FINAL POLISH FOOTER GIXTPHONE */
+
+/* Naikkan gelombang agar ruang putih berkurang */
+#purchase-receipt-content .pr-footer::before {
+  top: -48px !important;
+}
+
+#purchase-receipt-content .pr-wave-light {
+  bottom: 12px !important;
+  height: 42px !important;
+}
+
+#purchase-receipt-content .pr-wave-mid {
+  bottom: 0 !important;
+  height: 44px !important;
+}
+
+#purchase-receipt-content .pr-wave-deep {
+  bottom: -12px !important;
+  height: 48px !important;
+}
+
+/* Perjelas tulisan terima kasih */
+#purchase-receipt-content .pr-footer-thanks {
+  color: #FFFFFF !important;
+  font-size: 10px !important;
+  font-weight: 900 !important;
+  letter-spacing: .7px !important;
+  padding: 5px 14px !important;
+  background: #031D4B !important;
+  border: 1px solid #FFFFFF !important;
+  border-radius: 20px !important;
+  text-shadow: 0 1px 3px #000 !important;
+}
+
+/* ===== CONTACT HEADER ===== */
+#purchase-receipt-content .pr-contact {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+  gap: 6px !important;
+  padding-left: 12px !important;
+}
+
+#purchase-receipt-content .pr-contact-address,
+#purchase-receipt-content .pr-contact-wa,
+#purchase-receipt-content .pr-contact-social > div {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+}
+
+#purchase-receipt-content .pr-contact-social {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: flex-start !important;
+  gap: 22px !important;
+  width: 100% !important;
+}
+
+/* ===== TOTAL PEMBAYARAN ===== */
+
+#purchase-receipt-content .pr-total {
+  min-height: 40px !important;
+  padding: 5px 13px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  border-radius: 8px !important;
+}
+
+#purchase-receipt-content .pr-total strong {
+  font-size: 12px !important;
+  font-weight: 800 !important;
+}
+
+#purchase-receipt-content .pr-total b {
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+}
+

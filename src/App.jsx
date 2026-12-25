@@ -1235,6 +1235,7 @@ async function confirmDeleteService() {
 
 
 async function downloadServicePDF() {
+  await document.fonts.ready
   const element = document.getElementById('service-receipt-content')
 
   if (!element) {
@@ -1272,6 +1273,7 @@ async function downloadServicePDF() {
   }
 }
 
+
 async function downloadPurchasePDF() {
   const element = document.getElementById('purchase-receipt-content')
 
@@ -1281,17 +1283,35 @@ async function downloadPurchasePDF() {
   }
 
   try {
+    // Tunggu font selesai dimuat
+    if (document.fonts?.ready) {
+      await document.fonts.ready
+    }
+
+    // Tunggu logo dan gambar selesai dimuat
+    const images = [...element.querySelectorAll('img')]
+    await Promise.all(
+      images.map(img => {
+        if (img.complete) return Promise.resolve()
+        return new Promise(resolve => {
+          img.onload = resolve
+          img.onerror = resolve
+        })
+      })
+    )
+
     const canvas = await html2canvas(element, {
-      scale: 2,
+      scale: 3,
       useCORS: true,
       backgroundColor: '#ffffff',
-      scrollY: 0
+      scrollY: 0,
+      logging: false
     })
 
-    const imageData = canvas.toDataURL('image/jpeg', 0.98)
+    const imageData = canvas.toDataURL('image/jpeg', 1.0)
 
-    const pdfWidth = 110
-    const margin = 3
+    const pdfWidth = 210
+    const margin = 4
     const imageWidth = pdfWidth - margin * 2
     const imageHeight = canvas.height * imageWidth / canvas.width
 
@@ -1301,14 +1321,23 @@ async function downloadPurchasePDF() {
       format: [pdfWidth, imageHeight + margin * 2]
     })
 
-    pdf.addImage(imageData, 'JPEG', margin, margin, imageWidth, imageHeight)
+    pdf.addImage(
+      imageData,
+      'JPEG',
+      margin,
+      margin,
+      imageWidth,
+      imageHeight
+    )
 
     pdf.save(`Nota-Pembelian-${selectedPurchase?.invoice_no || 'GixtPhone'}.pdf`)
+
   } catch (error) {
     console.error('Gagal membuat PDF:', error)
     alert('Gagal membuat PDF: ' + error.message)
   }
 }
+
 
   if (!user) {
     return (
@@ -2915,118 +2944,263 @@ async function downloadPurchasePDF() {
       </button>
     </div>
 
-   <div className="receipt-paper" id="purchase-receipt-content">
-    
+<div className="receipt-paper purchase-receipt-redesign" id="purchase-receipt-content">
 
-<div className="receipt-header">
-  <div className="receipt-brand">
-    <img src="/logo.jpeg" alt="Logo GixtPhone" />
+  {/* HEADER TOKO */}
+  <div className="pr-header">
+    <div className="pr-brand">
+      <img src="/logo.png" alt="Logo GIXTPHONE" />
+      <div>
+       <h1 className="pr-brand-name">
+  <span>GIXT</span><span>PHONE</span>
+</h1>
+        <strong>SMARTPHONE SALES &amp; SERVICE</strong>
+        <p>Jual • Beli • Service • Tukar Tambah</p>
+      </div>
+    </div>
 
-    <div className="receipt-brand-info">
-      <h2>GIXTPHONE</h2>
-      <strong>SMARTPHONE SALES & SERVICE</strong>
+   <div className="pr-contact">
+  <div className="pr-contact-address">
+    <b>📍 Alamat</b>
+    <span>Carat RT 01/RW 06, Trasan, Juwiring, Klaten</span>
+  </div>
 
-      <div className="receipt-contact">
-  <span>📍</span><span>Alamat</span><span>:</span><span>Carat RT 01/RW 06, Trasan, Juwiring, Klaten</span>
+  <div className="pr-contact-wa">
+    <b>🟢 WhatsApp</b>
+    <span>085549033506</span>
+  </div>
+
+  <div className="pr-contact-social">
+    <div>
+      <b>◎ Instagram</b>
+      <span>@gixtphone</span>
+    </div>
+
+    <div>
+      <b>♪ TikTok</b>
+      <span>@gixtphone</span>
+    </div>
+  </div>
 </div>
+  </div>
 
-<div className="receipt-contact">
-  <span>☎</span><span>WhatsApp</span><span>:</span><span>085549033506</span>
-</div>
+  {/* JUDUL NOTA */}
+  <div className="pr-title">
+    <h2>▤ NOTA PEMBELIAN</h2>
+  </div>
 
-<div className="receipt-contact">
-  <span>♪</span><span>TikTok</span><span>:</span><span>@gixtphone</span>
-</div>
-
-<div className="receipt-contact">
-  <span>◎</span><span>Instagram</span><span>:</span><span>@gixtphone</span>
-</div>
+  {/* INFORMASI TRANSAKSI */}
+  <div className="pr-info">
+    <div>
+      <p><b>No. Nota</b><span>:</span>{selectedPurchase.invoice_no}</p>
+      <p><b>Tanggal</b><span>:</span>{selectedPurchase.purchase_date}</p>
+    </div>
+    <div>
+      <p><b>Kasir</b><span>:</span>Admin</p>
+      <p><b>Pelanggan</b><span>:</span>{selectedPurchase.seller_name}</p>
     </div>
   </div>
 
-  <hr />
-  <h3>INVOICE</h3>
-</div>
-      <p><strong>No. Nota:</strong> {selectedPurchase.invoice_no}</p>
-      <p><strong>Tanggal:</strong> {selectedPurchase.purchase_date}</p>
+  {/* TABEL BARANG */}
+  <table className="pr-table">
+    <thead>
+      <tr>
+        <th>No.</th>
+        <th>Nama Barang</th>
+        <th>Harga</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td>{selectedPurchase.model}</td>
+        <td>Rp{Number(selectedPurchase.purchase_price || 0).toLocaleString('id-ID')}</td>
+      </tr>
+    </tbody>
+  </table>
 
-      <hr />
-      <h4>DATA PEMBELI</h4>
-      <p>Nama: {selectedPurchase.seller_name}</p>
-      <p>Nomor HP: {selectedPurchase.seller_phone || '-'}</p>
+  {/* DETAIL DAN GARANSI */}
+  <div className="pr-content-grid">
 
-      <hr />
-  
-<div className="purchase-left">
-  <h4>DETAIL PERANGKAT</h4>
+    <div className="pr-detail">
+      <h3>▣ Detail Perangkat</h3>
 
-  <div className="purchase-detail-row">
-    <span>Kategori</span><span>:</span><span>{selectedPurchase.category || '-'}</span>
-  </div>
-  <div className="purchase-detail-row">
-    <span>Merek</span><span>:</span><span>{selectedPurchase.brand || '-'}</span>
-  </div>
-  <div className="purchase-detail-row">
-    <span>Model</span><span>:</span><span>{selectedPurchase.model || '-'}</span>
-  </div>
-  <div className="purchase-detail-row">
-    <span>Warna</span><span>:</span><span>{selectedPurchase.color || '-'}</span>
-  </div>
-  <div className="purchase-detail-row">
-    <span>IMEI 1</span><span>:</span><span>{selectedPurchase.imei || '-'}</span>
-  </div>
-  <div className="purchase-detail-row">
-    <span>IMEI 2</span><span>:</span><span>{selectedPurchase.imei2 || '-'}</span>
-  </div>
-  <div className="purchase-detail-row">
-    <span>Serial Number</span><span>:</span><span>{selectedPurchase.serial_number || '-'}</span>
-  </div>
-  <div className="purchase-detail-row">
-    <span>Battery Health</span><span>:</span><span>{selectedPurchase.battery_health ? `${selectedPurchase.battery_health}%` : '-'}</span>
-  </div>
-  <div className="purchase-detail-row">
-    <span>Distribusi</span><span>:</span><span>{selectedPurchase.distribution || '-'}</span>
-  </div>
-  <div className="purchase-detail-row">
-    <span>Jenis Inter</span><span>:</span><span>{selectedPurchase.inter_type || '-'}</span>
-  </div>
-  <div className="purchase-detail-row">
-    <span>Kondisi</span><span>:</span><span>{selectedPurchase.phone_condition || '-'}</span>
-  </div>
-  <div className="purchase-detail-row">
-    <span>Kelengkapan</span><span>:</span><span>{selectedPurchase.completeness || '-'}</span>
-  </div>
-  <div className="purchase-detail-row">
-  <span>Minus</span><span>:</span><span>{selectedPurchase.minus || '-'}</span>
-</div>
-</div>
+      {[
+        ['Kategori', selectedPurchase.category],
+        ['Merek', selectedPurchase.brand],
+        ['Model', selectedPurchase.model],
+        ['Warna', selectedPurchase.color],
+        ['IMEI 1', selectedPurchase.imei],
+        ['IMEI 2', selectedPurchase.imei2],
+        ['Serial Number', selectedPurchase.serial_number],
+        ['Battery Health', selectedPurchase.battery_health ? `${selectedPurchase.battery_health}%` : '-'],
+        ['Distribusi', selectedPurchase.distribution],
+        ['Jenis Inter', selectedPurchase.inter_type],
+        ['Kondisi', selectedPurchase.phone_condition],
+        ['Kelengkapan', selectedPurchase.completeness],
+        ['Minus', selectedPurchase.minus]
+      ].map(([label, value]) => (
+        <div className="pr-detail-row" key={label}>
+          <span>{label}</span>
+          <b>:</b>
+          <span>{value || '-'}</span>
+        </div>
+      ))}
+    </div>
 
-<hr />
-<h4>PEMBAYARAN</h4>
-<h3>
-  Rp{Number(selectedPurchase.purchase_price).toLocaleString('id-ID')}
-</h3>
-<p>Metode: {selectedPurchase.payment_method || '-'}</p>
-<p>Catatan: {selectedPurchase.notes || '-'}</p>
+    <div className="pr-side">
 
-<hr />
+      <div className="pr-warranty">
+        <h3>🛡 Garansi</h3>
+        <strong>Garansi Toko</strong>
+        <p>Berlaku sesuai ketentuan garansi yang disepakati saat transaksi.</p>
+      </div>
 
-<div className="purchase-left">
- <h4>KETENTUAN GARANSI</h4>
-<ol>
-  <li>GixtPhone menjamin perangkat yang dijual sesuai dengan informasi kondisi yang telah disampaikan kepada pembeli.</li>
-  <li>Pembeli telah memeriksa dan memahami kondisi perangkat sebelum transaksi.</li>
-  <li>Garansi, apabila ada, mengikuti ketentuan yang disepakati saat pembelian.</li>
-  <li>Setelah pembayaran diterima, perangkat menjadi milik pembeli.</li>
-  <li>Kerusakan akibat kelalaian, benturan, terkena cairan, atau penyalahgunaan setelah transaksi menjadi tanggung jawab pembeli.</li>
-</ol>
-</div>
-
-<div className="receipt-footer">
-  <strong>Terima kasih telah Berbelanja di GIXTPHONE.</strong>
-</div>
+      <div className="pr-notes">
+        <h3>▤ Catatan</h3>
+        <p>{selectedPurchase.notes || 'Terima kasih telah berbelanja di GIXTPHONE. Semoga puas dengan produk dan layanan kami. 😊'}</p>
+      </div>
 
     </div>
+  </div>
+
+ {/* TOTAL PEMBAYARAN */}
+<div className="pr-total">
+  <strong>Total Pembayaran</strong>
+  <b>
+    Rp{Number(
+      selectedPurchase.purchase_price || 0
+    ).toLocaleString('id-ID')}
+  </b>
+</div>
+
+  {/* KETENTUAN DAN TANDA TANGAN */}
+  <div className="pr-bottom">
+
+    <div className="pr-terms">
+      <h3>ⓘ Ketentuan Garansi</h3>
+      <ol>
+        <li>GixtPhone menjamin perangkat yang dijual sesuai dengan informasi kondisi yang telah disampaikan.</li>
+        <li>Pembeli telah memeriksa dan memahami kondisi perangkat sebelum transaksi.</li>
+        <li>Garansi berlaku apabila ada, mengikuti ketentuan yang disepakati saat pembelian.</li>
+        <li>Setelah pembayaran diterima, perangkat menjadi milik pembeli.</li>
+        <li>Kerusakan akibat kelalaian, benturan, terkena cairan, atau penyalahgunaan setelah transaksi menjadi tanggung jawab pembeli.</li>
+      </ol>
+    </div>
+
+    <div className="pr-sign">
+      <h3>✎ Tanda Tangan</h3>
+      <div className="pr-sign-grid">
+        <div>
+          <b>Pembeli</b>
+          <div className="pr-sign-box"></div>
+        </div>
+        <div>
+          <b>Penjual</b>
+          <div className="pr-sign-box"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  {/* FOOTER PEMBELIAN GIXTPHONE */}
+  <div className="pr-footer">
+    <svg
+      className="pr-footer-art"
+      viewBox="0 0 1000 180"
+      preserveAspectRatio="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="prFooterBlue" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#0879D9" />
+          <stop offset="52%" stopColor="#0870D0" />
+          <stop offset="100%" stopColor="#0750A5" />
+        </linearGradient>
+        <linearGradient id="prFooterNavy" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#07377B" />
+          <stop offset="52%" stopColor="#031D4B" />
+          <stop offset="100%" stopColor="#073777" />
+        </linearGradient>
+      </defs>
+
+      {/* Dasar footer */}
+      <rect width="1000" height="180" fill="url(#prFooterNavy)" />
+
+      {/* Bidang putih di atas gelombang */}
+      <path
+        d="M0 0 H1000 V27
+           C910 37 850 66 760 70
+           C640 76 580 43 475 37
+           C350 29 260 73 160 66
+           C92 61 43 38 0 23 Z"
+        fill="#FFFFFF"
+      />
+
+      {/* Gelombang biru muda */}
+      <path
+        d="M0 22
+           C105 53 175 83 278 71
+           C390 58 465 29 570 43
+           C690 59 760 83 865 57
+           C925 42 967 28 1000 25
+           L1000 51
+           C910 65 860 94 760 94
+           C645 94 575 65 470 57
+           C360 49 285 91 175 88
+           C100 85 45 59 0 48 Z"
+        fill="#8CCFFF"
+      />
+
+      {/* Gelombang electric blue */}
+      <path
+        d="M0 48
+           C105 77 178 110 285 94
+           C405 76 470 48 585 63
+           C700 78 770 111 875 81
+           C930 65 970 49 1000 43
+           L1000 91
+           C900 112 835 132 730 118
+           C610 102 550 82 445 103
+           C310 130 220 151 105 112
+           C62 97 28 83 0 76 Z"
+        fill="url(#prFooterBlue)"
+      />
+
+      {/* Garis putih yang memisahkan sapuan gelombang */}
+      <path
+        d="M0 151
+           C105 100 185 72 300 72
+           C425 72 505 102 625 101
+           C765 100 875 61 1000 39"
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth="5"
+      />
+
+      {/* Gelombang navy depan, membentuk bidang teks */}
+      <path
+        d="M0 180
+           L0 151
+           C105 100 185 77 300 78
+           C425 79 510 111 630 110
+           C770 109 880 72 1000 49
+           L1000 180 Z"
+        fill="url(#prFooterNavy)"
+      />
+    </svg>
+
+    <span className="pr-footer-thanks">
+      TERIMA KASIH TELAH BERBELANJA DI GIXTPHONE
+    </span>
+    <p>Kepuasan Anda Prioritas Kami</p>
+    <strong><span aria-hidden="true">☎</span> GIXTPHONE</strong>
+  </div>
+
+</div>
+
     </div>
 )}
 
