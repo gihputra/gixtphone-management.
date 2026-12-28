@@ -1236,122 +1236,52 @@ async function confirmDeleteService() {
 
 
 async function downloadServicePDF() {
-const element = document.getElementById('service-receipt-content')
+  const source = document.getElementById('service-receipt-content')
 
-if (!element) {
-alert('Tampilan nota tidak ditemukan!')
-return
-}
-
-try {
-if (document.fonts?.ready) {
-await document.fonts.ready
-}
-
-// Tunggu gambar selesai dimuat
-const images = [...element.querySelectorAll('img')]
-await Promise.all(
-  images.map(img => {
-    if (img.complete) return Promise.resolve()
-    return new Promise(resolve => {
-      img.onload = resolve
-      img.onerror = resolve
-    })
-  })
-)
-
-const fullHeight = element.scrollHeight
-
-element.style.setProperty('height', `${fullHeight}px`, 'important')
-element.style.setProperty('max-height', 'none', 'important')
-element.style.setProperty('overflow', 'visible', 'important')
-
-const canvas = await html2canvas(element, {
-  scale: 2,
-  useCORS: true,
-  backgroundColor: '#ffffff',
-  scrollY: 0,
-  windowWidth: element.scrollWidth,
-  windowHeight: fullHeight + 100,
-  height: fullHeight,
-  logging: false,
-
-  onclone: (clonedDocument) => {
-    const clonedElement = clonedDocument.getElementById(
-      'service-receipt-content'
-    )
-
-   if (clonedElement) {
-  clonedElement.style.setProperty('zoom', '1', 'important')
-  clonedElement.style.setProperty('transform', 'none', 'important')
-  clonedElement.style.setProperty('width', '11cm', 'important')
-  clonedElement.style.setProperty('height', 'auto', 'important')
-  clonedElement.style.setProperty('min-height', '0', 'important')
-  clonedElement.style.setProperty('max-height', 'none', 'important')
-  clonedElement.style.setProperty('overflow', 'visible', 'important')
-  clonedElement.style.setProperty('background', '#ffffff', 'important')
-  clonedElement.style.setProperty('display', 'block', 'important')
-  clonedElement.style.setProperty('position', 'static', 'important')
-
-  clonedElement.querySelectorAll('*').forEach(child => {
-    child.style.setProperty('max-height', 'none', 'important')
-    child.style.setProperty('overflow', 'visible', 'important')
-  })
-}
-  }
-})
-
-if (!canvas.width || !canvas.height) {
-  throw new Error('Ukuran nota tidak berhasil dibaca.')
-}
-
-const imageData = canvas.toDataURL('image/jpeg', 0.90)
-
-const pdfWidth = 110
-const margin = 3
-const imageWidth = pdfWidth - margin * 2
-const imageHeight = canvas.height * imageWidth / canvas.width
-
-const pdf = new jsPDF({
-  orientation: 'portrait',
-  unit: 'mm',
-  format: [pdfWidth, imageHeight + margin * 2]
-})
-
-pdf.addImage(
-  imageData,
-  'JPEG',
-  margin,
-  margin,
-  imageWidth,
-  imageHeight
-)
-
-pdf.save(`Nota-Service-${selectedServiceOrder?.invoice_no || 'GixtPhone'}.pdf`)
-
-} catch (error) {
-console.error('Gagal membuat PDF:', error)
-alert('Gagal membuat PDF: ' + error.message)
-}
-}
-
-async function downloadPurchasePDF() {
-  const element = document.getElementById('purchase-receipt-content')
-
-  if (!element) {
-    alert('Tampilan nota pembelian tidak ditemukan!')
+  if (!source) {
+    alert('Tampilan nota service tidak ditemukan!')
     return
   }
 
-  try {
-    if (document.fonts?.ready) {
-      await document.fonts.ready
-    }
+  let exportNode
 
-    const images = [...element.querySelectorAll('img')]
+  try {
+    if (document.fonts?.ready) await document.fonts.ready
+
+    // Buat salinan khusus export agar CSS zoom/responsif HP tidak ikut
+    // mengubah ukuran nota yang dirender ke PDF.
+    exportNode = source.cloneNode(true)
+    Object.assign(exportNode.style, {
+      position: 'fixed',
+      left: '-12000px',
+      top: '0',
+      display: 'flex',
+      flexDirection: 'column',
+      width: '718px',
+      minWidth: '718px',
+      maxWidth: '718px',
+      height: 'auto',
+      minHeight: '1020px',
+      maxHeight: 'none',
+      zoom: '1',
+      transform: 'none',
+      margin: '0',
+      boxSizing: 'border-box',
+      overflow: 'visible',
+      background: '#ffffff',
+      boxShadow: 'none'
+    })
+
+    exportNode.style.setProperty('width', '718px', 'important')
+    exportNode.style.setProperty('min-width', '718px', 'important')
+    exportNode.style.setProperty('max-width', '718px', 'important')
+    exportNode.style.setProperty('zoom', '1', 'important')
+    exportNode.style.setProperty('transform', 'none', 'important')
+    document.body.appendChild(exportNode)
+
     await Promise.all(
-      images.map(img => {
-        if (img.complete) return Promise.resolve()
+      [...exportNode.querySelectorAll('img')].map(img => {
+        if (img.complete && img.naturalWidth > 0) return Promise.resolve()
         return new Promise(resolve => {
           img.onload = resolve
           img.onerror = resolve
@@ -1359,55 +1289,162 @@ async function downloadPurchasePDF() {
       })
     )
 
-    const canvas = await html2canvas(element, {
-      scale: 3,
-      useCORS: true,
-      backgroundColor: '#ffffff',
-      scrollY: 0,
-      logging: false,
-      onclone: (clonedDocument) => {
-        const clonedElement = clonedDocument.getElementById(
-          'purchase-receipt-content'
-        )
+    await new Promise(resolve =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve))
+    )
 
-        if (clonedElement) {
-          clonedElement.style.setProperty('zoom', '1', 'important')
-          clonedElement.style.setProperty('transform', 'none', 'important')
-          clonedElement.style.setProperty('width', '19cm', 'important')
-          clonedElement.style.setProperty('max-width', 'none', 'important')
-        }
-      }
+    const canvas = await html2canvas(exportNode, {
+      scale: 2,
+      width: 718,
+      windowWidth: 1200,
+      windowHeight: Math.max(1400, exportNode.scrollHeight + 100),
+      scrollX: 0,
+      scrollY: 0,
+      backgroundColor: '#ffffff',
+      useCORS: true,
+      allowTaint: false,
+      logging: false
     })
 
-    const imageData = canvas.toDataURL('image/jpeg', 0.85)
+    if (!canvas.width || !canvas.height) {
+      throw new Error('Gagal merender nota service.')
+    }
 
-    const pdfWidth = 210
-    const margin = 4
-    const imageWidth = pdfWidth - margin * 2
-    const imageHeight = canvas.height * imageWidth / canvas.width
-
+    const pdfWidth = 190
+    const pdfHeight = (canvas.height / canvas.width) * pdfWidth
     const pdf = new jsPDF({
       orientation: 'portrait',
       unit: 'mm',
-      format: [pdfWidth, imageHeight + margin * 2]
+      format: [pdfWidth, pdfHeight],
+      compress: true
     })
 
     pdf.addImage(
-      imageData,
+      canvas.toDataURL('image/jpeg', 0.95),
       'JPEG',
-      margin,
-      margin,
-      imageWidth,
-      imageHeight
+      0,
+      0,
+      pdfWidth,
+      pdfHeight,
+      undefined,
+      'FAST'
     )
 
-    pdf.save(`Nota-Pembelian-${selectedPurchase?.invoice_no || 'GixtPhone'}.pdf`)
-
+    pdf.save(
+      `Nota-Service-${selectedServiceOrder?.invoice_no || 'GixtPhone'}.pdf`
+    )
   } catch (error) {
-    console.error('Gagal membuat PDF:', error)
-    alert('Gagal membuat PDF: ' + error.message)
+    console.error('Gagal membuat PDF nota service:', error)
+    alert('Gagal membuat PDF nota service: ' + error.message)
+  } finally {
+    if (exportNode?.parentNode) exportNode.parentNode.removeChild(exportNode)
   }
 }
+
+async function downloadPurchasePDF() {
+  const source = document.getElementById('purchase-receipt-content')
+
+  if (!source || !selectedPurchase) {
+    alert('Data nota pembelian tidak ditemukan. Tutup lalu buka kembali Detail.')
+    return
+  }
+
+  let exportNode
+
+  try {
+    if (document.fonts?.ready) await document.fonts.ready
+
+    // Salinan export terpisah: menghapus zoom .47 yang hanya untuk preview HP.
+    exportNode = source.cloneNode(true)
+    Object.assign(exportNode.style, {
+      position: 'fixed',
+      left: '-12000px',
+      top: '0',
+      display: 'block',
+      width: '718px',
+      minWidth: '718px',
+      maxWidth: '718px',
+      height: 'auto',
+      minHeight: '0',
+      maxHeight: 'none',
+      zoom: '1',
+      transform: 'none',
+      margin: '0',
+      boxSizing: 'border-box',
+      overflow: 'visible',
+      background: '#ffffff',
+      boxShadow: 'none'
+    })
+
+    exportNode.style.setProperty('width', '718px', 'important')
+    exportNode.style.setProperty('min-width', '718px', 'important')
+    exportNode.style.setProperty('max-width', '718px', 'important')
+    exportNode.style.setProperty('zoom', '1', 'important')
+    exportNode.style.setProperty('transform', 'none', 'important')
+    document.body.appendChild(exportNode)
+
+    await Promise.all(
+      [...exportNode.querySelectorAll('img')].map(img => {
+        if (img.complete && img.naturalWidth > 0) return Promise.resolve()
+        return new Promise(resolve => {
+          img.onload = resolve
+          img.onerror = resolve
+        })
+      })
+    )
+
+    await new Promise(resolve =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve))
+    )
+
+    const canvas = await html2canvas(exportNode, {
+      scale: 2,
+      width: 718,
+      windowWidth: 1200,
+      windowHeight: Math.max(1600, exportNode.scrollHeight + 100),
+      scrollX: 0,
+      scrollY: 0,
+      backgroundColor: '#ffffff',
+      useCORS: true,
+      allowTaint: false,
+      logging: false
+    })
+
+    if (!canvas.width || !canvas.height) {
+      throw new Error('Gagal merender nota pembelian.')
+    }
+
+    const pdfWidth = 190
+    const pdfHeight = (canvas.height / canvas.width) * pdfWidth
+    const pdf = new jsPDF({
+      orientation: 'portrait',
+      unit: 'mm',
+      format: [pdfWidth, pdfHeight],
+      compress: true
+    })
+
+    pdf.addImage(
+      canvas.toDataURL('image/jpeg', 0.95),
+      'JPEG',
+      0,
+      0,
+      pdfWidth,
+      pdfHeight,
+      undefined,
+      'FAST'
+    )
+
+    pdf.save(
+      `Nota-Pembelian-${selectedPurchase.invoice_no || 'GixtPhone'}.pdf`
+    )
+  } catch (error) {
+    console.error('Gagal membuat PDF nota pembelian:', error)
+    alert('Gagal membuat PDF nota pembelian: ' + error.message)
+  } finally {
+    if (exportNode?.parentNode) exportNode.parentNode.removeChild(exportNode)
+  }
+}
+
 
   if (!user) {
     return (
@@ -3109,31 +3146,35 @@ async function downloadPurchasePDF() {
   {/* DETAIL DAN GARANSI */}
   <div className="pr-content-grid">
 
-    <div className="pr-detail">
-      <h3>▣ Detail Perangkat</h3>
+    
+<div className="pr-detail">
+  <h3>▣ Detail Perangkat</h3>
 
-      {[
-        ['Kategori', selectedPurchase.category],
-        ['Merek', selectedPurchase.brand],
-        ['Model', selectedPurchase.model],
-        ['Warna', selectedPurchase.color],
-        ['IMEI 1', selectedPurchase.imei],
-        ['IMEI 2', selectedPurchase.imei2],
-        ['Serial Number', selectedPurchase.serial_number],
-        ['Battery Health', selectedPurchase.battery_health ? `${selectedPurchase.battery_health}%` : '-'],
-        ['Distribusi', selectedPurchase.distribution],
-        ['Jenis Inter', selectedPurchase.inter_type],
-        ['Kondisi', selectedPurchase.phone_condition],
-        ['Kelengkapan', selectedPurchase.completeness],
-        ['Minus', selectedPurchase.minus]
-      ].map(([label, value]) => (
-        <div className="pr-detail-row" key={label}>
-          <span>{label}</span>
-          <b>:</b>
-          <span>{value || '-'}</span>
-        </div>
-      ))}
+  {[
+    ['Kategori', selectedPurchase.category],
+    ['Merek', selectedPurchase.brand],
+    ['Model', selectedPurchase.model],
+    ['Warna', selectedPurchase.color],
+    ['IMEI 1', selectedPurchase.imei],
+    ['IMEI 2', selectedPurchase.imei2],
+    ['Serial Number', selectedPurchase.serial_number],
+    ['Battery Health', selectedPurchase.battery_health ? `${selectedPurchase.battery_health}%` : '-'],
+    ['Distribusi', selectedPurchase.distribution],
+    ...(selectedPurchase.distribution === 'Inter'
+      ? [['Jenis Inter', selectedPurchase.inter_type]]
+      : []),
+    ['Kondisi', selectedPurchase.phone_condition],
+    ['Kelengkapan', selectedPurchase.completeness],
+    ['Minus', selectedPurchase.minus]
+  ].map(([label, value]) => (
+    <div className="pr-detail-row" key={label}>
+      <span>{label}</span>
+      <b>:</b>
+      <span>{value || '-'}</span>
     </div>
+  ))}
+</div>
+
 
     <div className="pr-side">
 
@@ -3766,8 +3807,10 @@ async function downloadPurchasePDF() {
   </>
 )}
 
-      {showServiceReceipt && selectedServiceOrder && (
-  <div className="receipt-modal">
+    
+{showServiceReceipt && selectedServiceOrder && (
+  <div className="receipt-modal service-modal">
+
     <div className="receipt-actions">
       <button onClick={downloadServicePDF} className="primary-button">
         Download PDF
@@ -3780,142 +3823,292 @@ async function downloadPurchasePDF() {
       </button>
     </div>
 
-    <div id="service-receipt-content" className="receipt-paper">
-      
+    <div
+      id="service-receipt-content"
+      className="receipt-paper service-receipt-redesign"
+    >
 
-<div className="receipt-header">
-  <div className="receipt-brand">
-    <img src="/logo.png" alt="Logo GixtPhone" />
-    <div className="receipt-brand-info">
-      <h2>GIXTPHONE</h2>
-      <strong>MENERIMA SERVICE HP</strong>
-      <p>HP Software & Hardware | Menjual HP Baru dan Second</p>
+      {/* HEADER 3 KOLOM */}
+      <div className="sr-header">
 
-      <div className="receipt-contact">
-        <span className="map-icon">📍</span>
-        <span>Carat RT01/RW06, Trasan, Juwiring, Klaten</span>
-      </div>
+       <div className="sr-logo">
+        <img src="/logo.png" alt="Logo GixtPhone" />
+        </div>
 
-      <div className="receipt-contact">
-        <span className="wa-icon">☎</span>
-        <span>WhatsApp: 085549033506</span>
-      </div>
+        <div className="sr-brand">
+          <h1>GIXTPHONE</h1>
+          <strong>SMARTPHONE SALES &amp; SERVICE</strong>
+          <p>Jual • Beli • Service • Tukar Tambah</p>
+        </div>
+
+<div className="sr-contact">
+
+  <div className="sr-contact-item">
+    <img src="google-maps.png" alt="Google Maps" />
+    <div>
+      <b>Alamat</b>
+      <span>Carat RT 01/RW 06, Trasan, Juwiring, Klaten.</span>
     </div>
   </div>
+
+  <div className="sr-contact-item">
+    <img src="whatsapp.png" alt="WhatsApp" />
+    <div>
+      <b>WhatsApp</b>
+      <span>085549033506</span>
+    </div>
+  </div>
+
+  <div className="sr-contact-item">
+    <img src="tiktok.png" alt="TikTok" />
+    <div>
+      <b>TikTok</b>
+      <span>@gixtphone</span>
+    </div>
+  </div>
+
+  <div className="sr-contact-item">
+    <img src="instagram.png" alt="Instagram" />
+    <div>
+      <b>Instagram</b>
+      <span>@gixtphone</span>
+    </div>
+  </div>
+
 </div>
 
 
-
-      <hr />
-
-      <h3>NOTA SERVICE</h3>
-      <p>No. Nota: {selectedServiceOrder.invoice_no}</p>
-      <p>
-        Tanggal: {new Date(selectedServiceOrder.created_at).toLocaleDateString('id-ID')}
-      </p>
-
-      <h4>DATA PELANGGAN</h4>
-      <p>Nama: {selectedServiceOrder.customer_name}</p>
-      <p>Alamat: {selectedServiceOrder.customer_address || '-'}</p>
-      <p>No. HP: {selectedServiceOrder.customer_phone || '-'}</p>
-
-      
-<h4>DATA PERANGKAT</h4>
-<div className="purchase-left">
-  <div className="purchase-detail-row">
-    <span>Perangkat</span>
-    <span>:</span>
-    <span>{selectedServiceOrder.phone_brand} {selectedServiceOrder.phone_model}</span>
-  </div>
-  <div className="purchase-detail-row">
-    <span>IMEI</span>
-    <span>:</span>
-    <span>{selectedServiceOrder.imei || '-'}</span>
-  </div>
-  <div className="purchase-detail-row">
-    <span>Warna/Casing</span>
-    <span>:</span>
-    <span>{selectedServiceOrder.case_color || '-'}</span>
-  </div>
-  <div className="purchase-detail-row">
-    <span>Kelengkapan</span>
-    <span>:</span>
-    <span>{selectedServiceOrder.accessories || '-'}</span>
-  </div>
-  <div className="purchase-detail-row">
-    <span>Keluhan</span>
-    <span>:</span>
-    <span>{selectedServiceOrder.complaint || '-'}</span>
-  </div>
-</div>
-
-
-      <h4>RINCIAN SERVICE</h4>
-      <table className="receipt-table">
-        <thead>
-          <tr>
-            <th>Deskripsi</th>
-            <th>Qty</th>
-            <th>Harga</th>
-          </tr>
-        </thead>
-        <tbody>
-          {selectedServiceItems.map((item, index) => (
-            <tr key={item.id || index}>
-              <td>{item.description}</td>
-              <td>{item.quantity}</td>
-              <td>Rp {Number(item.unit_price || 0).toLocaleString('id-ID')}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      <div className="receipt-payment">
-        <p>Total: Rp {Number(selectedServiceOrder.total_amount || 0).toLocaleString('id-ID')}</p>
-        <p>DP: Rp {Number(selectedServiceOrder.down_payment || 0).toLocaleString('id-ID')}</p>
-        <strong>
-          Sisa: Rp {Number(selectedServiceOrder.remaining_payment || 0).toLocaleString('id-ID')}
-        </strong>
       </div>
 
-      <p>Status Service: {selectedServiceOrder.service_status || '-'}</p>
-      <p>Status Segel: {selectedServiceOrder.seal_status || '-'}</p>
-      <p>Catatan: {selectedServiceOrder.notes || '-'}</p>
+      <div className="sr-dashed-line"></div>
 
-      <hr />
+      {/* JUDUL */}
+      <div className="sr-title">
+        <span></span>
+        <h2>🔧 NOTA SERVICE</h2>
+        <span></span>
+      </div>
 
-     
-<h4>KETENTUAN GARANSI</h4>
-<ol>
-  <li>Garansi berlaku selama 5 hari kalender sejak perangkat diambil oleh pelanggan setelah perbaikan selesai. Garansi tidak mencakup sparepart yang diganti.</li>
-  <li>Garansi tidak berlaku apabila kerusakan disebabkan oleh perangkat terjatuh, terbentur, terkena air, api, atau kesalahan penggunaan.</li>
-  <li>Garansi tidak berlaku apabila segel service rusak, terlepas, atau hilang.</li>
-  <li>Kerusakan yang tidak berkaitan dengan pekerjaan service yang dilakukan bukan menjadi tanggung jawab GixtPhone.</li>
-  <li>Sparepart lama yang telah diganti tidak dapat diminta kembali, kecuali telah disepakati sebelumnya.</li>
-</ol>
+      {/* INFORMASI PELANGGAN */}
+      <div className="sr-customer">
 
+        <div className="sr-invoice">
+          <div className="sr-icon">▤</div>
+          <div>
+            <span>No. Nota</span>
+            <strong>{selectedServiceOrder.invoice_no}</strong>
+            <p>
+              Tanggal: {new Date(selectedServiceOrder.created_at).toLocaleDateString('id-ID')}
+            </p>
+          </div>
+        </div>
 
-      
-<div className="receipt-signatures">
-  <div className="signature-box">
-    <p>Pelanggan,</p>
-    <div className="signature-space"></div>
-    <strong>(....................)</strong>
+        <div className="sr-customer-info">
+          <div className="sr-customer-icon">●</div>
+          <div>
+            <span>Nama Pelanggan</span>
+            <strong>{selectedServiceOrder.customer_name || '-'}</strong>
+            <span>Alamat/No. HP</span>
+            <strong>
+              {selectedServiceOrder.customer_address || selectedServiceOrder.customer_phone || '-'}
+            </strong>
+            {selectedServiceOrder.customer_address && selectedServiceOrder.customer_phone && (
+              <strong>{selectedServiceOrder.customer_phone}</strong>
+            )}
+          </div>
+        </div>
+
+      </div>
+
+      {/* DETAIL PERANGKAT */}
+      <div className="sr-block">
+
+        <div className="sr-block-title">
+          <span>▣</span>
+          <strong>Detail Perangkat</strong>
+        </div>
+
+        <div className="sr-detail-row">
+          <span>Perangkat</span><b>:</b>
+          <strong>{selectedServiceOrder.phone_brand} {selectedServiceOrder.phone_model}</strong>
+        </div>
+
+        <div className="sr-detail-row">
+          <span>IMEI</span><b>:</b>
+          <strong>{selectedServiceOrder.imei || '-'}</strong>
+        </div>
+
+        <div className="sr-detail-row">
+          <span>Warna/Casing</span><b>:</b>
+          <strong>{selectedServiceOrder.case_color || '-'}</strong>
+        </div>
+
+        <div className="sr-detail-row">
+          <span>Kelengkapan</span><b>:</b>
+          <strong>{selectedServiceOrder.accessories || '-'}</strong>
+        </div>
+
+        <div className="sr-detail-row">
+          <span>Keluhan</span><b>:</b>
+          <strong>{selectedServiceOrder.complaint || '-'}</strong>
+        </div>
+
+      </div>
+
+      {/* RINCIAN SERVICE */}
+      <div className="sr-block sr-service-table">
+
+        <div className="sr-block-title">
+          <span>⚙</span>
+          <strong>Rincian Service</strong>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Deskripsi</th>
+              <th>Qty</th>
+              <th>Harga</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {selectedServiceItems.map((item, index) => (
+              <tr key={item.id || index}>
+                <td>{item.description}</td>
+                <td>{item.quantity}</td>
+                <td>
+                  Rp {Number(item.unit_price || 0).toLocaleString('id-ID')}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+      </div>
+
+      {/* PEMBAYARAN */}
+      <div className="sr-payment">
+
+        <div>
+          <span>Total :</span>
+          <strong>
+            Rp {Number(selectedServiceOrder.total_amount || 0).toLocaleString('id-ID')}
+          </strong>
+        </div>
+
+        <div>
+          <span>DP :</span>
+          <strong>
+            Rp {Number(selectedServiceOrder.down_payment || 0).toLocaleString('id-ID')}
+          </strong>
+        </div>
+
+        <div className="sr-payment-total">
+          <span>Sisa :</span>
+          <strong>
+            Rp {Number(selectedServiceOrder.remaining_payment || 0).toLocaleString('id-ID')}
+          </strong>
+        </div>
+
+      </div>
+
+      {/* GARANSI */}
+      <div className="sr-warranty">
+
+        <div className="sr-warranty-title">
+          <span>🛡</span>
+          <strong>Ketentuan Garansi</strong>
+        </div>
+
+        <ol>
+          <li>Garansi berlaku selama 5 hari kalender sejak perangkat diambil oleh pelanggan setelah perbaikan selesai. Garansi tidak mencakup sparepart yang diganti.</li>
+          <li>Garansi tidak berlaku apabila kerusakan disebabkan oleh perangkat terjatuh, terbentur, terkena air, api, atau kesalahan penggunaan.</li>
+          <li>Garansi tidak berlaku apabila segel service rusak, terlepas, atau hilang.</li>
+          <li>Kerusakan yang tidak berkaitan dengan pekerjaan service yang dilakukan bukan menjadi tanggung jawab GixtPhone.</li>
+          <li>Sparepart lama yang telah diganti tidak dapat diminta kembali, kecuali telah disepakati sebelumnya.</li>
+        </ol>
+
+      </div>
+
+      {/* TANDA TANGAN */}
+      <div className="sr-signatures">
+
+        <div>
+          <p>Pelanggan,</p>
+          <div className="sr-sign-space"></div>
+          <strong>(................................)</strong>
+        </div>
+
+        <div>
+          <p>Teknisi,</p>
+          <div className="sr-sign-space"></div>
+          <strong>(................................)</strong>
+        </div>
+
+      </div>
+
+      {/* FOOTER GELOMBANG */}
+      <div className="sr-footer">
+
+        <svg
+          className="sr-footer-art"
+          viewBox="0 0 1000 180"
+          preserveAspectRatio="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="srFooterBlue" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#0879D9" />
+              <stop offset="52%" stopColor="#0870D0" />
+              <stop offset="100%" stopColor="#0750A5" />
+            </linearGradient>
+
+            <linearGradient id="srFooterNavy" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#07377B" />
+              <stop offset="52%" stopColor="#031D4B" />
+              <stop offset="100%" stopColor="#073777" />
+            </linearGradient>
+          </defs>
+
+          <rect width="1000" height="180" fill="url(#srFooterNavy)" />
+
+          <path
+            d="M0 0 H1000 V27 C910 37 850 66 760 70 C640 76 580 43 475 37 C350 29 260 73 160 66 C92 61 43 38 0 23 Z"
+            fill="#FFFFFF"
+          />
+
+          <path
+            d="M0 22 C105 53 175 83 278 71 C390 58 465 29 570 43 C690 59 760 83 865 57 C925 42 967 28 1000 25 L1000 51 C910 65 860 94 760 94 C645 94 575 65 470 57 C360 49 285 91 175 88 C100 85 45 59 0 48 Z"
+            fill="#8CCFFF"
+          />
+
+          <path
+            d="M0 48 C105 77 178 110 285 94 C405 76 470 48 585 63 C700 78 770 111 875 81 C930 65 970 49 1000 43 L1000 91 C900 112 835 132 730 118 C610 102 550 82 445 103 C310 130 220 151 105 112 C62 97 28 83 0 76 Z"
+            fill="url(#srFooterBlue)"
+          />
+
+          <path
+            d="M0 151 C105 100 185 72 300 72 C425 72 505 102 625 101 C765 100 875 61 1000 39"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth="5"
+          />
+
+          <path
+            d="M0 180 L0 151 C105 100 185 77 300 78 C425 79 510 111 630 110 C770 109 880 72 1000 49 L1000 180 Z"
+            fill="url(#srFooterNavy)"
+          />
+        </svg>
+
+        <p>Kepuasan Anda Prioritas Kami</p>
+        <strong>☎ GIXTPHONE</strong>
+
+      </div>
+
+    </div>
   </div>
-
-  <div className="signature-box">
-    <p>Teknisi,</p>
-    <div className="signature-space"></div>
-    <strong>(....................)</strong>
-  </div>
-</div>
-
-<div className="receipt-footer">
-  <strong>Terima kasih telah mempercayakan service kepada GIXTPHONE.</strong>
-</div>
-
-         </div>
-   </div>
 )}
 {showReturnModal && (
   <div className="return-modal-overlay">
