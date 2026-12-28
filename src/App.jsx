@@ -1248,8 +1248,8 @@ async function downloadServicePDF() {
   try {
     if (document.fonts?.ready) await document.fonts.ready
 
-    // Buat salinan khusus export agar CSS zoom/responsif HP tidak ikut
-    // mengubah ukuran nota yang dirender ke PDF.
+    // Salinan export memakai ukuran asli nota. Semua bagian isi dipertahankan
+    // agar flex tidak mengecilkan/memotong Detail Perangkat dan Rincian Service.
     exportNode = source.cloneNode(true)
     Object.assign(exportNode.style, {
       position: 'fixed',
@@ -1260,9 +1260,6 @@ async function downloadServicePDF() {
       width: '718px',
       minWidth: '718px',
       maxWidth: '718px',
-      height: 'auto',
-      minHeight: '1020px',
-      maxHeight: 'none',
       zoom: '1',
       transform: 'none',
       margin: '0',
@@ -1272,11 +1269,27 @@ async function downloadServicePDF() {
       boxShadow: 'none'
     })
 
+    // Override aturan tinggi halaman yang sebelumnya membuat isi tertekan.
+    exportNode.style.setProperty('height', 'auto', 'important')
+    exportNode.style.setProperty('min-height', '27cm', 'important')
+    exportNode.style.setProperty('max-height', 'none', 'important')
     exportNode.style.setProperty('width', '718px', 'important')
     exportNode.style.setProperty('min-width', '718px', 'important')
     exportNode.style.setProperty('max-width', '718px', 'important')
     exportNode.style.setProperty('zoom', '1', 'important')
     exportNode.style.setProperty('transform', 'none', 'important')
+
+    // Jangan biarkan flex-shrink mengecilkan tabel/detail saat konten panjang.
+    Array.from(exportNode.children).forEach(child => {
+      child.style.setProperty('flex-shrink', '0', 'important')
+    })
+
+    const footer = exportNode.querySelector('.sr-footer')
+    if (footer) {
+      footer.style.setProperty('flex', '0 0 132px', 'important')
+      footer.style.setProperty('flex-shrink', '0', 'important')
+    }
+
     document.body.appendChild(exportNode)
 
     await Promise.all(
@@ -1293,11 +1306,17 @@ async function downloadServicePDF() {
       requestAnimationFrame(() => requestAnimationFrame(resolve))
     )
 
+    const fullHeight = Math.max(
+      exportNode.scrollHeight,
+      exportNode.getBoundingClientRect().height
+    )
+
     const canvas = await html2canvas(exportNode, {
       scale: 2,
       width: 718,
+      height: fullHeight,
       windowWidth: 1200,
-      windowHeight: Math.max(1400, exportNode.scrollHeight + 100),
+      windowHeight: Math.max(1600, fullHeight + 100),
       scrollX: 0,
       scrollY: 0,
       backgroundColor: '#ffffff',
@@ -3072,42 +3091,61 @@ async function downloadPurchasePDF() {
 
   {/* HEADER TOKO */}
   <div className="pr-header">
-    <div className="pr-brand">
-      <img src="/logo.png" alt="Logo GIXTPHONE" />
+
+  <div className="pr-brand">
+
+    <img src="/logo.png" alt="Logo GIXTPHONE" />
+
+    <div className="pr-brand-divider"></div>
+
+    <div className="pr-brand-text">
+      <h1 className="pr-brand-name">
+        <span>GIXT</span><span>PHONE</span>
+      </h1>
+
+      <strong>SMARTPHONE SALES &amp; SERVICE</strong>
+      <p>Jual • Beli • Service • Tukar Tambah</p>
+    </div>
+
+  </div>
+
+  <div className="sr-contact">
+
+    <div className="sr-contact-item">
+      <img src="google-maps.png" alt="Google Maps" />
       <div>
-       <h1 className="pr-brand-name">
-  <span>GIXT</span><span>PHONE</span>
-</h1>
-        <strong>SMARTPHONE SALES &amp; SERVICE</strong>
-        <p>Jual • Beli • Service • Tukar Tambah</p>
+        <b>Alamat</b>
+        <span>Carat RT 01/RW 06, Trasan, Juwiring, Klaten.</span>
       </div>
     </div>
 
-   <div className="pr-contact">
-  <div className="pr-contact-address">
-    <b>📍 Alamat</b>
-    <span>Carat RT 01/RW 06, Trasan, Juwiring, Klaten</span>
-  </div>
-
-  <div className="pr-contact-wa">
-    <b>🟢 WhatsApp</b>
-    <span>085549033506</span>
-  </div>
-
-  <div className="pr-contact-social">
-    <div>
-      <b>◎ Instagram</b>
-      <span>@gixtphone</span>
+    <div className="sr-contact-item">
+      <img src="whatsapp.png" alt="WhatsApp" />
+      <div>
+        <b>WhatsApp</b>
+        <span>085549033506</span>
+      </div>
     </div>
 
-    <div>
-      <b>♪ TikTok</b>
-      <span>@gixtphone</span>
+    <div className="sr-contact-item">
+      <img src="tiktok.png" alt="TikTok" />
+      <div>
+        <b>TikTok</b>
+        <span>@gixtphone</span>
+      </div>
     </div>
+
+    <div className="sr-contact-item">
+      <img src="instagram.png" alt="Instagram" />
+      <div>
+        <b>Instagram</b>
+        <span>@gixtphone</span>
+      </div>
+    </div>
+
   </div>
+
 </div>
-  </div>
-
   {/* JUDUL NOTA */}
   <div className="pr-title">
     <h2>▤ NOTA PEMBELIAN</h2>
