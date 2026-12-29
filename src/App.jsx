@@ -35,6 +35,9 @@ const [deletingService, setDeletingService] = useState(null)
 const [showChangePassword, setShowChangePassword] = useState(false)
 const [newPassword, setNewPassword] = useState('')
 const [confirmPassword, setConfirmPassword] = useState('')
+const [showDeleteDpModal, setShowDeleteDpModal] = useState(false)
+const [deletingDp, setDeletingDp] = useState(null)
+const [deletingDpLoading, setDeletingDpLoading] = useState(false)
 
 
 
@@ -164,6 +167,43 @@ const [showPurchaseForm, setShowPurchaseForm] = useState(false)
 const [savingPurchase, setSavingPurchase] = useState(false)
 const [editingPurchaseId, setEditingPurchaseId] = useState(null)
 const [loadingPurchases, setLoadingPurchases] = useState(false)
+
+
+// ===== NOTA DP HP =====
+
+const emptyDpForm = {
+  invoice_no: '',
+  customer_name: '',
+  customer_phone: '',
+  customer_address: '',
+
+  phone_type: 'Apple',
+  brand: 'Apple',
+  distributor: 'iBox',
+  inter_type: '',
+  model: '',
+  storage: '',
+  color: '',
+  phone_condition: 'Second',
+  battery_health: '',
+  completeness: '',
+  notes: '',
+
+  agreed_price: '',
+  down_payment: '',
+  payment_date: new Date().toLocaleDateString('en-CA')
+}
+
+const [dpForm, setDpForm] = useState(emptyDpForm)
+const [dpReceipts, setDpReceipts] = useState([])
+const [selectedDp, setSelectedDp] = useState(null)
+
+const [showDpForm, setShowDpForm] = useState(false)
+const [showDpDetail, setShowDpDetail] = useState(false)
+
+const [editingDpId, setEditingDpId] = useState(null)
+const [loadingDp, setLoadingDp] = useState(false)
+const [savingDp, setSavingDp] = useState(false)
 
 async function savePurchase() {
   if (!purchaseForm.seller_name.trim() || !purchaseForm.model.trim()) {
@@ -933,6 +973,226 @@ async function loadServices() {
 }
 
 
+// ===== FUNGSI RIWAYAT NOTA DP =====
+
+async function loadDpReceipts() {
+  setLoadingDp(true)
+
+  try {
+    const { data, error } = await supabase
+      .from('dp_receipts')
+      .select('*')
+      .order('created_at', { ascending: false })
+
+    if (error) throw error
+
+    setDpReceipts(data || [])
+  } catch (error) {
+    alert('Gagal mengambil riwayat DP: ' + error.message)
+  } finally {
+    setLoadingDp(false)
+  }
+}
+
+// HITUNG BATAS PENCARIAN 7 HARI
+function getDpDeadline(paymentDate) {
+  if (!paymentDate) return '-'
+
+  const date = new Date(`${paymentDate}T00:00:00`)
+  date.setDate(date.getDate() + 7)
+
+  return date.toLocaleDateString('id-ID', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric'
+  })
+}
+
+// UPDATE STATUS NOTA DP
+async function updateDpStatus(id, newStatus) {
+  try {
+    const { error } = await supabase
+      .from('dp_receipts')
+      .update({ status: newStatus })
+      .eq('id', id)
+
+    if (error) throw error
+
+    const updatedDp = {
+      ...selectedDp,
+      status: newStatus
+    }
+
+    setSelectedDp(updatedDp)
+
+    setDpReceipts(prev =>
+      prev.map(item =>
+        item.id === id ? { ...item, status: newStatus } : item
+      )
+    )
+
+    setNotification({
+      show: true,
+      message: 'Status nota DP berhasil diperbarui!',
+      type: 'success'
+    })
+
+  } catch (error) {
+    setNotification({
+      show: true,
+      message: 'Gagal memperbarui status: ' + error.message,
+      type: 'error'
+    })
+  }
+}
+
+// ===== FUNGSI SIMPAN NOTA DP =====
+
+async function saveDpReceipt() {
+  if (
+    !dpForm.customer_name.trim() ||
+    !dpForm.model.trim()
+  ) {
+    setNotification({
+      show: true,
+      message: 'Nama pelanggan dan model HP wajib diisi!',
+      type: 'error'
+    })
+    return
+  }
+
+  if (!Number(dpForm.down_payment) || Number(dpForm.down_payment) <= 0) {
+    setNotification({
+      show: true,
+      message: 'Nominal DP harus lebih dari 0!',
+      type: 'error'
+    })
+    return
+  }
+
+  if (!user?.id) {
+    setNotification({
+      show: true,
+      message: 'Sesi login tidak ditemukan. Silakan login kembali.',
+      type: 'error'
+    })
+    return
+  }
+
+  setSavingDp(true)
+  const isEditing = Boolean(editingDpId)
+
+  try {
+    const dpData = {
+      ...dpForm,
+      distributor: dpForm.phone_type === 'Apple' ? (dpForm.distributor || 'iBox') : null,
+      inter_type: dpForm.phone_type === 'Apple' && dpForm.distributor === 'Inter'
+        ? (dpForm.inter_type || null)
+        : null,
+      invoice_no: editingDpId
+        ? dpForm.invoice_no
+        : `GX-DP-${Date.now()}`,
+      agreed_price: Number(dpForm.agreed_price || 0),
+      down_payment: Number(dpForm.down_payment || 0),
+      status: isEditing
+        ? (dpReceipts.find(item => item.id === editingDpId)?.status || 'DP Sudah Diterima')
+        : 'DP Sudah Diterima',
+      created_by: user.id
+    }
+
+    let result
+
+    if (editingDpId) {
+      const { error } = await supabase
+        .from('dp_receipts')
+        .update(dpData)
+        .eq('id', editingDpId)
+
+      if (error) throw error
+    } else {
+      const { error } = await supabase
+        .from('dp_receipts')
+        .insert([dpData])
+
+      if (error) throw error
+    }
+
+    await loadDpReceipts()
+
+    setDpForm(emptyDpForm)
+    setEditingDpId(null)
+    setShowDpForm(false)
+
+    setNotification({
+      show: true,
+      message: isEditing
+        ? 'Nota DP berhasil diperbarui!'
+        : 'Nota DP berhasil disimpan!',
+      type: 'success'
+    })
+
+  } catch (error) {
+    console.error('Gagal menyimpan DP:', error)
+
+    setNotification({
+      show: true,
+      message: 'Gagal menyimpan nota DP: ' + error.message,
+      type: 'error'
+    })
+  } finally {
+    setSavingDp(false)
+  }
+}
+
+
+function deleteDpReceipt(item) {
+  setDeletingDp(item)
+  setShowDeleteDpModal(true)
+}
+
+async function confirmDeleteDpReceipt() {
+  if (!deletingDp || deletingDpLoading) return
+
+  setDeletingDpLoading(true)
+
+  try {
+    const { error } = await supabase
+      .from('dp_receipts')
+      .delete()
+      .eq('id', deletingDp.id)
+
+    if (error) throw error
+
+    setDpReceipts(prev =>
+      prev.filter(row => row.id !== deletingDp.id)
+    )
+
+    if (selectedDp?.id === deletingDp.id) {
+      setSelectedDp(null)
+      setShowDpDetail(false)
+    }
+
+    setShowDeleteDpModal(false)
+    setDeletingDp(null)
+
+    setNotification({
+      show: true,
+      message: 'Nota DP berhasil dihapus!',
+      type: 'success'
+    })
+  } catch (error) {
+    setNotification({
+      show: true,
+      message: 'Gagal menghapus nota DP: ' + error.message,
+      type: 'error'
+    })
+  } finally {
+    setDeletingDpLoading(false)
+  }
+}
+
+
+
 // CUKUP SATU useEffect
 useEffect(() => {
   supabase.auth.getSession().then(({ data }) => {
@@ -1250,7 +1510,7 @@ async function downloadServicePDF() {
 
     // Salinan export memakai ukuran asli nota. Semua bagian isi dipertahankan
     // agar flex tidak mengecilkan/memotong Detail Perangkat dan Rincian Service.
-    exportNode = source.cloneNode(true)
+    exportNode.classList.add('dp-pdf-export')
     Object.assign(exportNode.style, {
       position: 'fixed',
       left: '-12000px',
@@ -1459,6 +1719,158 @@ async function downloadPurchasePDF() {
   } catch (error) {
     console.error('Gagal membuat PDF nota pembelian:', error)
     alert('Gagal membuat PDF nota pembelian: ' + error.message)
+  } finally {
+    if (exportNode?.parentNode) exportNode.parentNode.removeChild(exportNode)
+  }
+}
+
+
+async function downloadDpPDF() {
+  const source = document.getElementById('dp-receipt-content')
+
+  if (!source || !selectedDp) {
+    alert('Data nota DP tidak ditemukan. Tutup lalu buka kembali Detail.')
+    return
+  }
+
+  let exportNode
+
+  try {
+    if (document.fonts?.ready) await document.fonts.ready
+
+    // PDF memakai ukuran dan rasio yang sama seperti Nota Pembelian:
+    // 190 x 280 mm. Ukuran ini konsisten dari desktop maupun HP.
+    const exportWidth = 718
+    const exportHeight = 1058
+
+    exportNode = source.cloneNode(true)
+    exportNode.classList.add('dp-pdf-export')
+
+    Object.assign(exportNode.style, {
+      position: 'fixed',
+      left: '-12000px',
+      top: '0',
+      display: 'flex',
+      flexDirection: 'column',
+      width: `${exportWidth}px`,
+      minWidth: `${exportWidth}px`,
+      maxWidth: `${exportWidth}px`,
+      height: `${exportHeight}px`,
+      minHeight: `${exportHeight}px`,
+      maxHeight: `${exportHeight}px`,
+      zoom: '1',
+      transform: 'none',
+      margin: '0',
+      boxSizing: 'border-box',
+      overflow: 'hidden',
+      background: '#ffffff',
+      boxShadow: 'none'
+    })
+
+    exportNode.style.setProperty('width', `${exportWidth}px`, 'important')
+    exportNode.style.setProperty('min-width', `${exportWidth}px`, 'important')
+    exportNode.style.setProperty('max-width', `${exportWidth}px`, 'important')
+    exportNode.style.setProperty('height', `${exportHeight}px`, 'important')
+    exportNode.style.setProperty('min-height', `${exportHeight}px`, 'important')
+    exportNode.style.setProperty('max-height', `${exportHeight}px`, 'important')
+    exportNode.style.setProperty('zoom', '1', 'important')
+    exportNode.style.setProperty('transform', 'none', 'important')
+
+    // Ganti dropdown status dengan teks status aktif agar hasil PDF rapi.
+    const sourceSelects = source.querySelectorAll('select')
+    const exportSelects = exportNode.querySelectorAll('select')
+
+    sourceSelects.forEach((original, index) => {
+      const cloned = exportSelects[index]
+      if (!cloned) return
+
+      const statusText =
+        original.options[original.selectedIndex]?.text || original.value || '-'
+
+      const statusValue = document.createElement('div')
+      statusValue.className = `${original.className} dp-pdf-status-value`
+      statusValue.textContent = statusText
+      statusValue.style.cssText = [
+        'display:flex',
+        'align-items:center',
+        'width:100%',
+        'height:27px',
+        'min-height:27px',
+        'margin:0',
+        'padding:4px 9px',
+        'box-sizing:border-box',
+        'border:1px solid #9bc9aa',
+        'border-radius:6px',
+        'background:#ffffff',
+        'color:#174b33',
+        'font-family:inherit',
+        'font-size:10px',
+        'font-weight:700',
+        'line-height:1.2',
+        'text-align:left'
+      ].join(';')
+
+      cloned.replaceWith(statusValue)
+    })
+
+    document.body.appendChild(exportNode)
+
+    await Promise.all(
+      [...exportNode.querySelectorAll('img')].map(img => {
+        if (img.complete && img.naturalWidth > 0) return Promise.resolve()
+        return new Promise(resolve => {
+          img.onload = resolve
+          img.onerror = resolve
+        })
+      })
+    )
+
+    if (document.fonts?.ready) await document.fonts.ready
+    await new Promise(resolve =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve))
+    )
+
+    const canvas = await html2canvas(exportNode, {
+      scale: 2,
+      width: exportWidth,
+      height: exportHeight,
+      windowWidth: 1200,
+      windowHeight: 1400,
+      scrollX: 0,
+      scrollY: 0,
+      backgroundColor: '#ffffff',
+      useCORS: true,
+      allowTaint: false,
+      logging: false
+    })
+
+    if (!canvas.width || !canvas.height) {
+      throw new Error('Gagal merender nota DP.')
+    }
+
+    // Ukuran halaman sama dengan Nota Pembelian (190 x 280 mm).
+    const pdf = new jsPDF({
+      orientation: 'portrait',
+      unit: 'mm',
+      format: [190, 280],
+      compress: true
+    })
+
+    pdf.addImage(
+      canvas.toDataURL('image/jpeg', 0.97),
+      'JPEG',
+      0,
+      0,
+      190,
+      280,
+      undefined,
+      'FAST'
+    )
+
+    pdf.save(`Nota-DP-${selectedDp.invoice_no || 'GixtPhone'}.pdf`)
+  } catch (error) {
+    console.error('Gagal membuat PDF nota DP:', error)
+    alert('Gagal membuat PDF nota DP: ' + error.message)
   } finally {
     if (exportNode?.parentNode) exportNode.parentNode.removeChild(exportNode)
   }
@@ -1788,7 +2200,7 @@ async function downloadPurchasePDF() {
         <p>Buat dan simpan bukti pembelian HP dari pelanggan.</p>
       </button>
 
-      {/* NOTA SERVICE */}
+            {/* NOTA SERVICE */}
       <button
         className="menu-card"
         onClick={() => setPage('service')}
@@ -1798,7 +2210,23 @@ async function downloadPurchasePDF() {
         <p>Buat dan kelola nota service HP.</p>
       </button>
 
+      {/* NOTA DP HP */}
+      <button
+        className="menu-card"
+        onClick={async () => {
+          setPage('dp')
+          setShowDpForm(false)
+          await loadDpReceipts()
+        }}
+      >
+        <span className="menu-icon">💰</span>
+        <h3>Nota DP HP</h3>
+        <p>Kelola pembayaran DP dan pemesanan pencarian unit HP.</p>
+      </button>
+
     </div>
+
+    
           </>
         )}
 {page === 'bookkeeping' && (
@@ -3408,41 +3836,47 @@ async function downloadPurchasePDF() {
     </button>
   </div>
 </div>
+
 {!showServiceForm && (
   <div className="bookkeeping-summary service-summary-grid">
+
     <div className="summary-card">
       <div className="summary-icon">🧾</div>
-      <div>
+      <div className="summary-info">
         <p>Total Nota</p>
-        <h2>{serviceOrders.length} Nota</h2>
+        <h2>
+          {serviceOrders.length} <span>Nota</span>
+        </h2>
       </div>
     </div>
 
     <div className="summary-card">
       <div className="summary-icon">⏳</div>
-      <div>
+      <div className="summary-info">
         <p>Menunggu</p>
         <h2>
           {serviceOrders.filter(
             item => item.service_status === 'Menunggu'
-          ).length} Nota
+          ).length} <span>Nota</span>
         </h2>
       </div>
     </div>
 
     <div className="summary-card">
       <div className="summary-icon">✅</div>
-      <div>
+      <div className="summary-info">
         <p>Selesai</p>
         <h2>
           {serviceOrders.filter(
             item => item.service_status === 'Selesai'
-          ).length} Nota
+          ).length} <span>Nota</span>
         </h2>
       </div>
     </div>
+
   </div>
 )}
+
     {showServiceForm && (
       <div className="stock-form">
         <h3>{editingServiceId ? 'Edit Nota Service' : 'Buat Nota Service'}</h3>
@@ -4148,6 +4582,682 @@ async function downloadPurchasePDF() {
     </div>
   </div>
 )}
+
+{/* TEMPEL KODE HALAMAN NOTA DP HP DI SINI */}
+
+{page === 'dp' && (
+  <>
+    <div className="page-heading service-page-heading dp-page-heading">
+      <div>
+        <h2>Nota DP HP</h2>
+        <p>Kelola pembayaran DP dan pencarian unit HP pelanggan.</p>
+      </div>
+
+      <div className="service-page-actions">
+        <button
+          className="back-button"
+          onClick={() => {
+            setShowDpForm(false)
+            setShowDpDetail(false)
+            setPage('dashboard')
+          }}
+        >
+          ← Kembali
+        </button>
+
+        <button
+          className="primary-button"
+          onClick={() => {
+            setDpForm(emptyDpForm)
+            setEditingDpId(null)
+            setShowDpDetail(false)
+            setShowDpForm(true)
+          }}
+        >
+          + Buat Nota DP
+        </button>
+      </div>
+    </div>
+
+    {!showDpForm && !showDpDetail && (
+      <>
+        <div className="bookkeeping-summary service-summary-grid">
+                   <div className="summary-card">
+  <div className="summary-icon">📱</div>
+  <div>
+    <p>Total DP Diterima</p>
+    <h2>
+      {dpReceipts.length}
+    </h2>
+  </div>
+</div>
+
+<div className="summary-card">
+  <div className="summary-icon">🧾</div>
+  <div>
+    <p>Nilai Kesepakatan Selesai</p>
+    <h2>
+      {dpReceipts.filter(item =>
+        item.status === 'Selesai'
+      ).length}
+    </h2>
+  </div>
+</div>
+        </div>
+
+        <section className="stock-section">
+          <h3>Riwayat Nota DP</h3>
+
+          <button
+            className="secondary-button"
+            onClick={loadDpReceipts}
+            disabled={loadingDp}
+          >
+            {loadingDp ? 'Memuat...' : 'Muat Riwayat'}
+          </button>
+
+         {dpReceipts.length === 0 ? (
+  <p className="empty-state">Belum ada nota DP.</p>
+) : (
+  <div className="stock-table-wrap">
+    <table className="stock-table dp-history-table">
+      <thead>
+        <tr>
+          <th>No. Nota</th>
+          <th>Pelanggan</th>
+          <th>Unit HP</th>
+          <th>DP Diterima</th>
+          <th>Tanggal DP</th>
+          <th>Batas Pencarian</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+
+                <tbody>
+                  {dpReceipts.map(item => (
+                    <tr key={item.id}>
+                      <td>{item.invoice_no}</td>
+                      <td>{item.customer_name}</td>
+                      <td>{item.brand} {item.model}</td>
+                      <td>
+                        Rp{Number(item.down_payment || 0).toLocaleString('id-ID')}
+                      </td>
+                      <td>
+                        {item.payment_date
+                          ? new Date(item.payment_date + 'T00:00:00').toLocaleDateString('id-ID')
+                          : '-'}
+                      </td>
+                     <td>{getDpDeadline(item.payment_date)}</td>
+
+                      <td>
+                      <span className={`service-status-pill ${(item.status || '').toLowerCase().replace(/\s+/g, '-')}`}>
+                      {item.status}
+                       </span>
+                      </td>
+
+                        <td>
+                              <div className="action-buttons">
+                          <button
+                            className="secondary-button"
+                            onClick={() => {
+                              setSelectedDp(item)
+                              setShowDpDetail(true)
+                            }}
+                          >
+                            Detail
+                          </button>
+
+                          <button
+                            className="edit-button"
+                            onClick={() => {
+                              setDpForm({
+                                ...emptyDpForm,
+                                ...item,
+                                inter_type: item.inter_type === 'All Operator Register' ? 'All Operator' : (item.inter_type || ''),
+                                agreed_price: String(item.agreed_price || ''),
+                                down_payment: String(item.down_payment || '')
+                              })
+                              setEditingDpId(item.id)
+                              setShowDpForm(true)
+                            }}
+                          >
+                            Edit
+                          </button>
+
+                          <button
+                            className="delete-button"
+                            onClick={() => deleteDpReceipt(item)}
+                          >
+                            Hapus
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </>
+    )}
+
+    {showDpForm && (
+      <div className="stock-form">
+        <h3>{editingDpId ? 'Edit Nota DP HP' : 'Buat Nota DP HP'}</h3>
+        <p>Masukkan data pelanggan dan spesifikasi unit HP yang dicari.</p>
+
+        <div className="form-grid">
+          <div>
+            <label>Nama Pelanggan *</label>
+            <input
+              value={dpForm.customer_name}
+              onChange={e => setDpForm({
+                ...dpForm,
+                customer_name: e.target.value
+              })}
+              placeholder="Nama pelanggan"
+            />
+          </div>
+
+          <div>
+            <label>No. WhatsApp</label>
+            <input
+              value={dpForm.customer_phone}
+              onChange={e => setDpForm({
+                ...dpForm,
+                customer_phone: e.target.value
+              })}
+              placeholder="08xxxxxxxxxx"
+            />
+          </div>
+
+          <div className="full-width">
+            <label>Alamat</label>
+            <input
+              value={dpForm.customer_address}
+              onChange={e => setDpForm({
+                ...dpForm,
+                customer_address: e.target.value
+              })}
+              placeholder="Alamat pelanggan"
+            />
+          </div>
+
+          <div>
+            <label>Tipe HP *</label>
+            <select
+              value={dpForm.phone_type}
+              onChange={e => {
+                const phoneType = e.target.value
+                setDpForm({
+                  ...dpForm,
+                  phone_type: phoneType,
+                  brand: phoneType === 'Apple' ? 'Apple' : '',
+                  battery_health: phoneType === 'Apple' ? dpForm.battery_health : '',
+                  distributor: phoneType === 'Apple' ? (dpForm.distributor || 'iBox') : '',
+                  inter_type: phoneType === 'Apple' && dpForm.distributor === 'Inter'
+                    ? dpForm.inter_type
+                    : ''
+                })
+              }}
+            >
+              <option value="Apple">Apple</option>
+              <option value="Android">Android</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Merek HP</label>
+            <input
+              value={dpForm.brand}
+              onChange={e => setDpForm({
+                ...dpForm,
+                brand: e.target.value
+              })}
+              placeholder="Contoh: Apple"
+            />
+          </div>
+
+          {dpForm.phone_type === 'Apple' && (
+            <>
+              <div>
+                <label>Distributor</label>
+                <select
+                  value={dpForm.distributor}
+                  onChange={e => setDpForm({
+                    ...dpForm,
+                    distributor: e.target.value,
+                    inter_type: e.target.value === 'Inter'
+                      ? (dpForm.inter_type || 'All Operator')
+                      : ''
+                  })}
+                >
+                  <option value="iBox">iBox</option>
+                  <option value="Inter">Inter</option>
+                </select>
+              </div>
+
+              {dpForm.distributor === 'Inter' && (
+                <div>
+                  <label>Jenis Inter</label>
+                  <select
+                    value={dpForm.inter_type}
+                    onChange={e => setDpForm({
+                      ...dpForm,
+                      inter_type: e.target.value
+                    })}
+                  >
+                    <option value="All Operator">All Operator</option>
+                    <option value="Register">Register</option>
+                    <option value="Bea Cukai">Bea Cukai</option>
+                  </select>
+                </div>
+              )}
+            </>
+          )}
+
+          <div>
+            <label>Model HP *</label>
+            <input
+              value={dpForm.model}
+              onChange={e => setDpForm({
+                ...dpForm,
+                model: e.target.value
+              })}
+              placeholder="Contoh: iPhone 13 Pro"
+            />
+          </div>
+
+          <div>
+            <label>Kapasitas Penyimpanan</label>
+            <input
+              value={dpForm.storage}
+              onChange={e => setDpForm({
+                ...dpForm,
+                storage: e.target.value
+              })}
+              placeholder="Contoh: 128GB"
+            />
+          </div>
+
+          <div>
+            <label>Warna</label>
+            <input
+              value={dpForm.color}
+              onChange={e => setDpForm({
+                ...dpForm,
+                color: e.target.value
+              })}
+              placeholder="Warna yang diinginkan"
+            />
+          </div>
+
+          <div>
+            <label>Kondisi HP</label>
+            <input
+              value={dpForm.phone_condition}
+              onChange={e => setDpForm({
+                ...dpForm,
+                phone_condition: e.target.value
+              })}
+              placeholder="Contoh: Second / Baru"
+            />
+          </div>
+
+          {dpForm.phone_type === 'Apple' && (
+            <div>
+              <label>Battery Health</label>
+              <input
+                value={dpForm.battery_health}
+                onChange={e => setDpForm({
+                  ...dpForm,
+                  battery_health: e.target.value
+                })}
+                placeholder="Contoh: 85% (opsional)"
+              />
+            </div>
+          )}
+
+          <div>
+            <label>Kelengkapan</label>
+            <input
+              value={dpForm.completeness}
+              onChange={e => setDpForm({
+                ...dpForm,
+                completeness: e.target.value
+              })}
+              placeholder="Contoh: Unit saja / Fullset"
+            />
+          </div>
+
+         <div>
+  <label>Harga Kesepakatan (Rp)</label>
+  <input
+    type="text"
+    inputMode="numeric"
+    value={dpForm.agreed_price ? Number(dpForm.agreed_price).toLocaleString('id-ID') : ''}
+    onChange={e => {
+      const value = e.target.value.replace(/\D/g, '')
+      setDpForm({
+        ...dpForm,
+        agreed_price: value
+      })
+    }}
+    placeholder="Contoh: 1.000.000"
+  />
+</div>
+
+<div>
+  <label>Uang DP Diterima (Rp) *</label>
+  <input
+    type="text"
+    inputMode="numeric"
+    value={dpForm.down_payment ? Number(dpForm.down_payment).toLocaleString('id-ID') : ''}
+    onChange={e => {
+      const value = e.target.value.replace(/\D/g, '')
+      setDpForm({
+        ...dpForm,
+        down_payment: value
+      })
+    }}
+    placeholder="Contoh: 500.000"
+  />
+</div>
+
+          <div>
+            <label>Tanggal Pembayaran DP</label>
+            <input
+              type="date"
+              value={dpForm.payment_date}
+              onChange={e => setDpForm({
+                ...dpForm,
+                payment_date: e.target.value
+              })}
+            />
+          </div>
+
+          <div className="full-width">
+            <label>Catatan Tambahan</label>
+            <textarea
+              rows="3"
+              value={dpForm.notes}
+              onChange={e => setDpForm({
+                ...dpForm,
+                notes: e.target.value
+              })}
+              placeholder="Catatan spesifikasi atau permintaan khusus pelanggan"
+            />
+          </div>
+        </div>
+
+        <div className="form-actions">
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => {
+              setShowDpForm(false)
+              setEditingDpId(null)
+            }}
+          >
+            Batal
+          </button>
+
+          <button
+            type="button"
+            className="primary-button"
+            disabled={savingDp}
+            onClick={saveDpReceipt}
+          >
+            {savingDp
+              ? 'Menyimpan...'
+              : editingDpId
+                ? 'Simpan Perubahan'
+                : 'Simpan Nota DP'}
+          </button>
+        </div>
+      </div>
+    )}
+
+    
+
+{showDpDetail && selectedDp && (
+  <div className="receipt-modal service-modal dp-service-modal">
+    <div className="receipt-actions">
+      <button onClick={downloadDpPDF} className="primary-button">
+        Download PDF
+      </button>
+      <button
+        onClick={() => setShowDpDetail(false)}
+        className="secondary-button"
+      >
+        Tutup
+      </button>
+    </div>
+
+   <div
+  id="dp-receipt-content"
+  className="dp-detail-receipt"
+>
+      <header className="dp-original-header">
+        <div className="dp-original-logo">
+          <img src="/logo.png" alt="Logo GIXTPHONE" />
+        </div>
+
+       <div className="dp-original-brand">
+  <h1 className="dp-brand-name">
+    <span>GIXT</span><span>PHONE</span>
+  </h1>
+
+  <strong>SMARTPHONE SALES & SERVICE</strong>
+  <p>Jual • Beli • Service • Tukar Tambah</p>
+</div>
+
+       <div className="dp-original-contact sr-contact">
+
+  <div className="sr-contact-item">
+    <img src="/google-maps.png" alt="Google Maps" />
+    <div>
+      <b>Alamat</b>
+      <span>Carat RT 01/RW 06, Trasan, Juwiring, Klaten.</span>
+    </div>
+  </div>
+
+  <div className="sr-contact-item">
+    <img src="/whatsapp.png" alt="WhatsApp" />
+    <div>
+      <b>WhatsApp</b>
+      <span>085549033506</span>
+    </div>
+  </div>
+
+  <div className="sr-contact-item">
+    <img src="/tiktok.png" alt="TikTok" />
+    <div>
+      <b>TikTok</b>
+      <span>@gixtphone</span>
+    </div>
+  </div>
+
+  <div className="sr-contact-item">
+    <img src="/instagram.png" alt="Instagram" />
+    <div>
+      <b>Instagram</b>
+      <span>@gixtphone</span>
+    </div>
+  </div>
+
+</div>
+      </header>
+
+      <div className="dp-original-title">
+        <span className="dp-title-lines" aria-hidden="true">━━━━━━</span>
+        <div>
+          <h2>▤ NOTA DP HP</h2>
+          <p>Bukti Pembayaran Uang Muka (DP) untuk Pemesanan Unit HP</p>
+        </div>
+        <span className="dp-title-lines" aria-hidden="true">━━━━━━</span>
+      </div>
+
+      <section className="dp-original-meta">
+        <div>
+          <p><b>No. Nota</b><span>:</span><strong>{selectedDp.invoice_no}</strong></p>
+          <p>
+            <b>Tanggal</b><span>:</span>
+            <strong>
+              {selectedDp.payment_date
+                ? new Date(selectedDp.payment_date + 'T00:00:00').toLocaleDateString('id-ID', {
+                    day: '2-digit',
+                    month: 'long',
+                    year: 'numeric'
+                  })
+                : '-'}
+            </strong>
+          </p>
+        </div>
+        <div>
+          <p><b>Kasir</b><span>:</span><strong>Admin</strong></p>
+        </div>
+      </section>
+
+      <div className="dp-original-columns">
+        <div className="dp-original-left">
+          <section className="dp-original-section">
+            <h3><span>♟</span> Data Pelanggan</h3>
+            <div className="dp-original-table">
+              <div><b>Nama</b><span>{selectedDp.customer_name}</span></div>
+              <div><b>No. HP</b><span>{selectedDp.customer_phone || '-'}</span></div>
+              <div><b>Alamat</b><span>{selectedDp.customer_address || '-'}</span></div>
+            </div>
+          </section>
+
+          <section className="dp-original-section">
+            <h3><span>▣</span> Detail Unit HP</h3>
+            <div className="dp-original-table">
+              <div><b>Jenis HP</b><span>{selectedDp.phone_type || '-'}</span></div>
+              <div><b>Merek</b><span>{selectedDp.brand || '-'}</span></div>
+              {selectedDp.phone_type === 'Apple' && (
+                <>
+                  <div><b>Distributor</b><span>{selectedDp.distributor || '-'}</span></div>
+                  {selectedDp.distributor === 'Inter' && (
+                    <div><b>Jenis Inter</b><span>{selectedDp.inter_type === 'All Operator Register' ? 'All Operator' : (selectedDp.inter_type || '-')}</span></div>
+                  )}
+                </>
+              )}
+              <div><b>Model / Tipe</b><span>{selectedDp.model || '-'}</span></div>
+              <div><b>Kapasitas</b><span>{selectedDp.storage || '-'}</span></div>
+              <div><b>Warna</b><span>{selectedDp.color?.trim() || 'Bebas aja'}</span></div>
+              <div><b>Kondisi</b><span>{selectedDp.phone_condition || '-'}</span></div>
+              {selectedDp.phone_type === 'Apple' && (
+                <div><b>Battery Health</b><span>{selectedDp.battery_health || '-'}</span></div>
+              )}
+              <div><b>Kelengkapan</b><span>{selectedDp.completeness || '-'}</span></div>
+              <div><b>Catatan</b><span>{selectedDp.notes || '-'}</span></div>
+            </div>
+          </section>
+        </div>
+
+        <div className="dp-original-right">
+          <section className="dp-original-status">
+            <h3><span>✓</span> Status DP</h3>
+            <div className="dp-status-content">
+              <div className="dp-status-main">
+                <span className="dp-status-check">✓</span>
+                <strong>
+                  {selectedDp.status === 'Dalam Pencarian'
+                    ? 'Proses Pencarian Unit'
+                    : selectedDp.status === 'Unit Ditemukan'
+                      ? 'Unit Ditemukan'
+                      : selectedDp.status === 'Selesai'
+                        ? 'Transaksi Selesai'
+                        : selectedDp.status === 'DP Dikembalikan'
+                          ? 'DP Dikembalikan'
+                          : selectedDp.status === 'DP Hangus'
+                            ? 'DP Hangus'
+                            : 'DP Sudah Diterima'}
+                </strong>
+              </div>
+              <div className="dp-status-divider" />
+              <p>Batas Pencarian : 7 Hari</p>
+              <small>Terhitung sejak pembayaran DP.</small>
+              <strong className="dp-deadline">{getDpDeadline(new Date().toISOString().slice(0, 10))}</strong>
+              <label className="dp-status-label" htmlFor="dp-status-update">Ubah Status</label>
+              <select
+                id="dp-status-update"
+                className={`dp-status-select ${(selectedDp.status || 'DP Sudah Diterima').toLowerCase().replace(/\s+/g, '-')}`}
+                value={selectedDp.status || 'DP Sudah Diterima'}
+                onChange={e => updateDpStatus(selectedDp.id, e.target.value)}
+              >
+                <option value="DP Sudah Diterima">DP Sudah Diterima</option>
+                <option value="Dalam Pencarian">Dalam Pencarian</option>
+                <option value="Unit Ditemukan">Unit Ditemukan</option>
+                <option value="Selesai">Selesai</option>
+                <option value="DP Dikembalikan">DP Dikembalikan</option>
+                <option value="DP Hangus">DP Hangus</option>
+              </select>
+            </div>
+          </section>
+
+          <section className="dp-original-payment">
+            <h3><span>▣</span> Rincian Pembayaran</h3>
+            <div>
+              <span>Harga Kesepakatan</span>
+              <b>Rp {Number(selectedDp.agreed_price || 0).toLocaleString('id-ID')}</b>
+            </div>
+            <div className="dp-original-highlight">
+              <span>DP Diterima</span>
+              <b>Rp {Number(selectedDp.down_payment || 0).toLocaleString('id-ID')}</b>
+            </div>
+            <div>
+              <span>Sisa Pembayaran</span>
+              <b>
+                Rp {Math.max(
+                  0,
+                  Number(selectedDp.agreed_price || 0) -
+                  Number(selectedDp.down_payment || 0)
+                ).toLocaleString('id-ID')}
+              </b>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <section className="dp-original-terms">
+        <h3><span>▤</span> Ketentuan dan Kesepakatan DP</h3>
+        <ol>
+          <li>Pembayaran DP merupakan tanda jadi pemesanan unit HP sesuai spesifikasi dan kesepakatan pelanggan.</li>
+          <li>GIXTPHONE diberikan waktu maksimal 7 (tujuh) hari kalender sejak pembayaran DP untuk mencarikan unit sesuai permintaan pelanggan.</li>
+          <li>Apabila dalam jangka waktu tersebut unit yang sesuai belum berhasil ditemukan, maka DP akan dikembalikan sepenuhnya kepada pelanggan.</li>
+          <li>Apabila pelanggan membatalkan pemesanan secara sepihak, DP dinyatakan hangus dan tidak dapat dikembalikan.</li>
+          <li>Apabila ditemukan unit yang sesuai, pelanggan akan dihubungi untuk konfirmasi sebelum transaksi dilanjutkan.</li>
+          <li>Spesifikasi unit yang dicantumkan dalam nota menjadi acuan pencarian unit oleh GIXTPHONE.</li>
+          <li>Nota ini merupakan bukti pembayaran DP sekaligus bukti pemesanan pencarian unit HP.</li>
+        </ol>
+      </section>
+
+      <div className="dp-original-agreement">
+        <b>✓</b>
+        <strong>
+          Dengan melakukan pembayaran DP, pelanggan dianggap telah membaca,
+          memahami, dan menyetujui seluruh ketentuan yang tercantum dalam nota ini.
+        </strong>
+      </div>
+
+    <footer className="dp-original-footer">
+  <strong>Terima Kasih Telah Bersama Kami</strong>
+  <h2>Kepuasan Anda Prioritas Kami</h2>
+  <b>▣ GIXTPHONE</b>
+</footer>
+    </div>
+  </div>
+)}
+</>
+)}
+
+
+
+
 {showReturnModal && (
   <div className="return-modal-overlay">
     <div className="return-modal">
@@ -4207,6 +5317,62 @@ async function downloadPurchasePDF() {
     </div>
   </div>
 )}
+
+{showDeleteDpModal && deletingDp && (
+  <div className="delete-dp-overlay">
+    <div className="delete-dp-modal">
+
+      <div className="delete-dp-icon">!</div>
+
+      <h2>Hapus Nota DP?</h2>
+
+      <p className="delete-dp-description">
+        Apakah kamu yakin ingin menghapus nota DP ini?
+      </p>
+
+      <div className="delete-dp-info">
+        <div>
+          <span>No. Nota</span>
+          <strong>{deletingDp.invoice_no}</strong>
+        </div>
+
+        <div>
+          <span>Nama Pelanggan</span>
+          <strong>{deletingDp.customer_name}</strong>
+        </div>
+      </div>
+
+      <p className="delete-dp-warning">
+        Data yang dihapus tidak bisa dikembalikan.
+      </p>
+
+      <div className="delete-dp-actions">
+        <button
+          type="button"
+          className="delete-dp-cancel"
+          onClick={() => {
+            setShowDeleteDpModal(false)
+            setDeletingDp(null)
+          }}
+          disabled={deletingDpLoading}
+        >
+          Batal
+        </button>
+
+        <button
+          type="button"
+          className="delete-dp-confirm"
+          onClick={confirmDeleteDpReceipt}
+          disabled={deletingDpLoading}
+        >
+          {deletingDpLoading ? 'Menghapus...' : 'Ya, Hapus'}
+        </button>
+      </div>
+
+    </div>
+  </div>
+)}
+
            </main>
     </div>
   )}
