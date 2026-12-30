@@ -1750,6 +1750,11 @@ if (shareToWhatsApp) {
 
 pdf.save(fileName)
   } catch (error) {
+    if (error.name === 'AbortError') {
+      console.log('Berbagi nota dibatalkan oleh pengguna.')
+      return
+    }
+
     console.error('Gagal membuat PDF nota pembelian:', error)
     alert('Gagal membuat PDF nota pembelian: ' + error.message)
   } finally {
