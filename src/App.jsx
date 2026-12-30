@@ -1625,7 +1625,7 @@ async function downloadServicePDF() {
   }
 }
 
-async function downloadPurchasePDF() {
+async function downloadPurchasePDF(shareToWhatsApp = false) {
   const source = document.getElementById('purchase-receipt-content')
 
   if (!source || !selectedPurchase) {
@@ -1718,9 +1718,37 @@ async function downloadPurchasePDF() {
       'FAST'
     )
 
-    pdf.save(
-      `Nota-Pembelian-${selectedPurchase.invoice_no || 'GixtPhone'}.pdf`
-    )
+   const fileName = `Nota-Pembelian-${selectedPurchase.invoice_no || 'GixtPhone'}.pdf`
+
+if (shareToWhatsApp) {
+  const file = new File(
+    [pdf.output('blob')],
+    fileName,
+    { type: 'application/pdf' }
+  )
+
+  if (navigator.share && navigator.canShare?.({ files: [file] })) {
+    await navigator.share({
+      files: [file],
+      title: 'Nota Pembelian GixtPhone',
+      text: 'Berikut nota pembelian dari GixtPhone.'
+    })
+    return
+  }
+
+  pdf.save(fileName)
+
+  window.open(
+    'https://wa.me/?text=' +
+      encodeURIComponent(
+        'Berikut nota pembelian dari GixtPhone. Silakan lampirkan PDF nota yang baru diunduh.'
+      ),
+    '_blank'
+  )
+  return
+}
+
+pdf.save(fileName)
   } catch (error) {
     console.error('Gagal membuat PDF nota pembelian:', error)
     alert('Gagal membuat PDF nota pembelian: ' + error.message)
@@ -3533,8 +3561,9 @@ exportNode.style.setProperty(
 {showPurchaseDetail && selectedPurchase && (
   <div className="receipt-modal">
 
-    <div className="receipt-actions">
+    <div className="receipt-actions purchase-receipt-actions">
       <button
+        type="button"
         className="primary-button"
         onClick={downloadPurchasePDF}
       >
@@ -3542,6 +3571,15 @@ exportNode.style.setProperty(
       </button>
 
       <button
+        type="button"
+        className="purchase-whatsapp-button"
+        onClick={() => downloadPurchasePDF(true)}
+      >
+        Bagikan WA
+      </button>
+
+      <button
+        type="button"
         className="secondary-button"
         onClick={() => setShowPurchaseDetail(false)}
       >
@@ -3549,7 +3587,10 @@ exportNode.style.setProperty(
       </button>
     </div>
 
-<div className="receipt-paper purchase-receipt-redesign" id="purchase-receipt-content">
+    <div
+      className="receipt-paper purchase-receipt-redesign"
+      id="purchase-receipt-content"
+    >
 
   {/* HEADER TOKO */}
   <div className="pr-header">

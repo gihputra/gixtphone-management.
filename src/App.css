@@ -15367,3 +15367,82 @@ form input:focus {
   }
 }
 
+/* TOMBOL PREVIEW NOTA PEMBELIAN */
+/* TOOLBAR AKSI NOTA PEMBELIAN */
+.purchase-receipt-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0 auto 18px;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.purchase-receipt-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 130px;
+  width: 130px;
+  min-width: 130px;
+  height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.purchase-receipt-actions button:hover {
+  transform: translateY(-1px);
+}
+
+.purchase-receipt-actions .primary-button {
+  background: #2563eb;
+  color: #fff;
+}
+
+.purchase-receipt-actions .primary-button:hover {
+  background: #1d4ed8;
+}
+
+.purchase-receipt-actions .purchase-whatsapp-button {
+  background: #16a34a;
+  color: #fff;
+}
+
+.purchase-receipt-actions .purchase-whatsapp-button:hover {
+  background: #15803d;
+}
+
+.purchase-receipt-actions .secondary-button {
+  background: #e8edf5;
+  color: #26364d;
+}
+
+.purchase-receipt-actions .secondary-button:hover {
+  background: #d7dfeb;
+}
+
+@media screen and (max-width: 480px) {
+  .purchase-receipt-actions {
+    gap: 6px;
+  }
+
+  .purchase-receipt-actions button {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    height: 42px;
+    padding: 0 5px;
+    font-size: 11px;
+  }
+}
