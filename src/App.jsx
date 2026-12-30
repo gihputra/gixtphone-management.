@@ -38,6 +38,7 @@ const [confirmPassword, setConfirmPassword] = useState('')
 const [showDeleteDpModal, setShowDeleteDpModal] = useState(false)
 const [deletingDp, setDeletingDp] = useState(null)
 const [deletingDpLoading, setDeletingDpLoading] = useState(false)
+const [showDpStatusOptions, setShowDpStatusOptions] = useState(false)
 
 
 
@@ -1779,6 +1780,25 @@ async function downloadDpPDF() {
     exportNode.style.setProperty('max-height', `${exportHeight}px`, 'important')
     exportNode.style.setProperty('zoom', '1', 'important')
     exportNode.style.setProperty('transform', 'none', 'important')
+
+    // Rapatkan margin luar khusus PDF
+exportNode.style.setProperty(
+  'padding',
+  '5px 8px 0px',
+  'important'
+)
+
+exportNode.style.setProperty(
+  'margin',
+  '0',
+  'important'
+)
+
+exportNode.style.setProperty(
+  'box-sizing',
+  'border-box',
+  'important'
+)
 
     // Ganti dropdown status dengan teks status aktif agar hasil PDF rapi.
     const sourceSelects = source.querySelectorAll('select')
@@ -5252,7 +5272,10 @@ async function downloadDpPDF() {
             <div className="dp-original-table">
               <div><b>Nama</b><span>{selectedDp.customer_name}</span></div>
               <div><b>No. HP</b><span>{selectedDp.customer_phone || '-'}</span></div>
-              <div><b>Alamat</b><span>{selectedDp.customer_address || '-'}</span></div>
+             <div className="dp-address-row">
+  <b>Alamat</b>
+  <span>{selectedDp.customer_address || '-'}</span>
+</div>
             </div>
           </section>
 
@@ -5306,20 +5329,70 @@ async function downloadDpPDF() {
               <p>Batas Pencarian : 7 Hari</p>
               <small>Terhitung sejak pembayaran DP.</small>
               <strong className="dp-deadline">{getDpDeadline(new Date().toISOString().slice(0, 10))}</strong>
-              <label className="dp-status-label" htmlFor="dp-status-update">Ubah Status</label>
-              <select
-                id="dp-status-update"
-                className={`dp-status-select ${(selectedDp.status || 'DP Sudah Diterima').toLowerCase().replace(/\s+/g, '-')}`}
-                value={selectedDp.status || 'DP Sudah Diterima'}
-                onChange={e => updateDpStatus(selectedDp.id, e.target.value)}
-              >
-                <option value="DP Sudah Diterima">DP Sudah Diterima</option>
-                <option value="Dalam Pencarian">Dalam Pencarian</option>
-                <option value="Unit Ditemukan">Unit Ditemukan</option>
-                <option value="Selesai">Selesai</option>
-                <option value="DP Dikembalikan">DP Dikembalikan</option>
-                <option value="DP Hangus">DP Hangus</option>
-              </select>
+             <label className="dp-status-label" htmlFor="dp-status-update">
+  Ubah Status
+</label>
+
+<div className="dp-status-custom-wrapper">
+
+  {/* DROPDOWN DESKTOP */}
+  <select
+  id="dp-status-update"
+  className={`dp-status-desktop dp-status-select ${(selectedDp.status || 'DP Sudah Diterima').toLowerCase().replace(/\s+/g, '-')}`}
+  value={selectedDp.status || 'DP Sudah Diterima'}
+  onChange={e => updateDpStatus(selectedDp.id, e.target.value)}
+>
+    <option value="DP Sudah Diterima">DP Sudah Diterima</option>
+    <option value="Dalam Pencarian">Dalam Pencarian</option>
+    <option value="Unit Ditemukan">Unit Ditemukan</option>
+    <option value="Selesai">Selesai</option>
+    <option value="DP Dikembalikan">DP Dikembalikan</option>
+    <option value="DP Hangus">DP Hangus</option>
+  </select>
+
+  {/* DROPDOWN HP */}
+  <div className="dp-status-mobile">
+
+    <button
+      type="button"
+      className="dp-status-mobile-trigger"
+      onClick={() => setShowDpStatusOptions(prev => !prev)}
+    >
+      <span>{selectedDp.status || 'DP Sudah Diterima'}</span>
+      <span>{showDpStatusOptions ? '▲' : '▼'}</span>
+    </button>
+
+    {showDpStatusOptions && (
+      <div className="dp-status-mobile-options">
+        {[
+          'DP Sudah Diterima',
+          'Dalam Pencarian',
+          'Unit Ditemukan',
+          'Selesai',
+          'DP Dikembalikan',
+          'DP Hangus'
+        ].map(status => (
+          <button
+            type="button"
+            key={status}
+            className={
+              (selectedDp.status || 'DP Sudah Diterima') === status
+                ? 'active'
+                : ''
+            }
+            onClick={() => {
+              updateDpStatus(selectedDp.id, status)
+              setShowDpStatusOptions(false)
+            }}
+          >
+            {status}
+          </button>
+        ))}
+      </div>
+    )}
+
+  </div>
+</div>
             </div>
           </section>
 
@@ -5367,8 +5440,10 @@ async function downloadDpPDF() {
           memahami, dan menyetujui seluruh ketentuan yang tercantum dalam nota ini.
         </strong>
       </div>
+<footer className="dp-original-footer">
+  <span className="dp-footer-wave dp-footer-wave-light" />
+<span className="dp-footer-wave dp-footer-wave-white" />
 
-    <footer className="dp-original-footer">
   <strong>Terima Kasih Telah Bersama Kami</strong>
   <h2>Kepuasan Anda Prioritas Kami</h2>
   <b>▣ GIXTPHONE</b>

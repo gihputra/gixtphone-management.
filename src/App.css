@@ -12089,6 +12089,7 @@ form input:focus {
    Layout PDF dikunci seperti tampilan desktop pada semua perangkat.
    Tidak mengubah layout preview responsif di halaman Detail.
    ========================================================= */
+
 .dp-pdf-export {
   width: 718px !important;
   min-width: 718px !important;
@@ -12101,9 +12102,11 @@ form input:focus {
   background: #fff !important;
 }
 
+/* HEADER PDF */
 .dp-pdf-export .dp-original-header {
   display: grid !important;
   grid-template-columns: 20% 48% 32% !important;
+  gap: 0 !important;
   align-items: center !important;
   min-height: 142px !important;
   overflow: visible !important;
@@ -12130,8 +12133,36 @@ form input:focus {
   max-width: 100% !important;
   justify-self: stretch !important;
   padding-left: 10px !important;
+  box-sizing: border-box !important;
 }
 
+/* KONTAK: TIKTOK DAN INSTAGRAM SEJAJAR */
+.dp-pdf-export .dp-original-contact {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+}
+
+.dp-pdf-export .dp-original-contact .sr-contact-item:nth-child(1) {
+  grid-column: 1 / -1 !important;
+  grid-row: 1 !important;
+}
+
+.dp-pdf-export .dp-original-contact .sr-contact-item:nth-child(2) {
+  grid-column: 1 / -1 !important;
+  grid-row: 2 !important;
+}
+
+.dp-pdf-export .dp-original-contact .sr-contact-item:nth-child(3) {
+  grid-column: 1 !important;
+  grid-row: 3 !important;
+}
+
+.dp-pdf-export .dp-original-contact .sr-contact-item:nth-child(4) {
+  grid-column: 2 !important;
+  grid-row: 3 !important;
+}
+
+/* INFORMASI NOTA */
 .dp-pdf-export .dp-original-meta {
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;
@@ -12143,6 +12174,7 @@ form input:focus {
   padding: 0 0 0 20px !important;
 }
 
+/* KOLOM ISI NOTA */
 .dp-pdf-export .dp-original-columns {
   display: grid !important;
   grid-template-columns: 1.5fr 1fr !important;
@@ -12161,11 +12193,13 @@ form input:focus {
   grid-template-columns: 35% 65% !important;
 }
 
+/* SYARAT DAN KETENTUAN */
 .dp-pdf-export .dp-original-terms ol {
   padding: 10px 18px !important;
   font-size: 11px !important;
 }
 
+/* FOOTER */
 .dp-pdf-export .dp-original-footer {
   width: calc(100% + 44px) !important;
   max-width: none !important;
@@ -12177,6 +12211,7 @@ form input:focus {
   border-radius: 0 !important;
   overflow: hidden !important;
 }
+
 
 /* =========================================================
    NOTA DP - PREVIEW SAMA DENGAN NOTA SERVICE
@@ -14500,6 +14535,835 @@ form input:focus {
   .bookkeeping-summary.service-summary-grid strong {
     font-size: 20px !important;
     line-height: 1.2 !important;
+  }
+}
+
+/* =========================================================
+   FINAL OVERRIDE FOOTER NOTA DP HP & PDF
+   Satu aturan akhir agar tidak ditimpa aturan footer lama.
+   Lebar footer mengikuti lebar kertas penuh (718px).
+   ========================================================= */
+#dp-receipt-content .dp-original-footer {
+  position: relative !important;
+  isolation: isolate !important;
+  display: flex !important;
+  flex: 0 0 112px !important;
+  flex-direction: column !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  gap: 2px !important;
+
+  /* Konten nota memiliki padding kiri-kanan 18px.
+     Tambahan 36px membuat footer rata dengan tepi kertas. */
+  width: calc(100% + 36px) !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 112px !important;
+  min-height: 112px !important;
+  max-height: 112px !important;
+  margin: auto -18px 0 !important;
+  padding: 27px 12px 8px !important;
+
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: linear-gradient(165deg, #0876ce 0%, #104780 45%, #073365 100%) !important;
+}
+
+#dp-receipt-content .dp-original-footer::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  z-index: 0 !important;
+  top: -34px !important;
+  left: -8% !important;
+  width: 116% !important;
+  height: 65px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: #fff !important;
+  box-shadow: 0 10px 0 #70b9ed, 0 19px 0 #0b69b7 !important;
+  pointer-events: none !important;
+}
+
+#dp-receipt-content .dp-original-footer::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  z-index: 1 !important;
+  top: -16px !important;
+  left: -10% !important;
+  width: 120% !important;
+  height: 54px !important;
+  border: 0 !important;
+  border-bottom: 2px solid rgba(255,255,255,.9) !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  transform: rotate(-2deg) !important;
+  pointer-events: none !important;
+}
+
+#dp-receipt-content .dp-original-footer > strong,
+#dp-receipt-content .dp-original-footer > h2,
+#dp-receipt-content .dp-original-footer > b {
+  position: relative !important;
+  z-index: 2 !important;
+  flex: 0 0 auto !important;
+}
+
+#dp-receipt-content .dp-original-footer > strong {
+  margin: 0 !important;
+  padding: 5px 18px !important;
+  font-size: 10px !important;
+  line-height: 1.1 !important;
+}
+
+#dp-receipt-content .dp-original-footer > h2 {
+  margin: 2px 0 !important;
+  font-size: 21px !important;
+  line-height: 1.05 !important;
+}
+
+#dp-receipt-content .dp-original-footer > b {
+  font-size: 11px !important;
+  line-height: 1.1 !important;
+}
+
+/* Export PDF menggunakan ukuran dan footer yang sama dengan preview. */
+.dp-pdf-export#dp-receipt-content {
+  width: 718px !important;
+  min-width: 718px !important;
+  max-width: 718px !important;
+  height: 1058px !important;
+  min-height: 1058px !important;
+  max-height: 1058px !important;
+  padding: 12px 18px 0 !important;
+  overflow: hidden !important;
+}
+
+.dp-pdf-export#dp-receipt-content .dp-original-footer {
+  width: calc(100% + 36px) !important;
+  margin-left: -18px !important;
+  margin-right: -18px !important;
+  margin-bottom: 0 !important;
+}
+
+/* =========================================
+   FINAL FIX FOOTER NOTA DP HP
+   PREVIEW = DOWNLOAD PDF
+   ========================================= */
+
+#dp-receipt-content .dp-original-footer,
+.dp-pdf-export#dp-receipt-content .dp-original-footer {
+  position: relative !important;
+  isolation: isolate !important;
+
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+
+  width: calc(100% + 36px) !important;
+  max-width: none !important;
+  height: 112px !important;
+  min-height: 112px !important;
+  max-height: 112px !important;
+
+  margin: auto -18px 0 !important;
+  padding: 27px 12px 8px !important;
+
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+
+  background: linear-gradient(
+    165deg,
+    #0876ce 0%,
+    #104780 45%,
+    #073365 100%
+  ) !important;
+}
+
+/* Gelombang putih */
+#dp-receipt-content .dp-original-footer::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  z-index: 0 !important;
+
+  top: -34px !important;
+  left: -8% !important;
+  width: 116% !important;
+  height: 65px !important;
+
+  border-radius: 50% !important;
+  background: #fff !important;
+
+  box-shadow:
+    0 10px 0 #70b9ed,
+    0 19px 0 #0b69b7 !important;
+
+  pointer-events: none !important;
+}
+
+/* Garis lengkung putih */
+#dp-receipt-content .dp-original-footer::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  z-index: 1 !important;
+
+  top: -16px !important;
+  left: -10% !important;
+  width: 120% !important;
+  height: 54px !important;
+
+  border-bottom: 2px solid rgba(255,255,255,.9) !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+
+  transform: rotate(-2deg) !important;
+  pointer-events: none !important;
+}
+
+/* Tulisan footer */
+#dp-receipt-content .dp-original-footer > strong,
+#dp-receipt-content .dp-original-footer > h2,
+#dp-receipt-content .dp-original-footer > b {
+  position: relative !important;
+  z-index: 2 !important;
+  flex: 0 0 auto !important;
+}
+
+#dp-receipt-content .dp-original-footer > strong {
+  margin: 0 !important;
+  padding: 5px 18px !important;
+  font-size: 10px !important;
+  line-height: 1.1 !important;
+}
+
+#dp-receipt-content .dp-original-footer > h2 {
+  margin: 2px 0 !important;
+  font-size: 21px !important;
+  line-height: 1.05 !important;
+}
+
+#dp-receipt-content .dp-original-footer > b {
+  font-size: 11px !important;
+  line-height: 1.1 !important;
+}
+
+
+
+/* Khusus baris alamat Nota DP HP */
+#dp-receipt-content .dp-original-table > div:has(> b:first-child) > span {
+  text-align: left !important;
+  justify-content: flex-start !important;
+  padding-left: 8px !important;
+}
+
+/* Pastikan teks alamat rata kiri */
+#dp-receipt-content .dp-original-table > div > span {
+  text-align: left !important;
+}
+
+/* =================================
+   GELOMBANG FOOTER NOTA DP HP
+   SATU GELOMBANG SAJA
+   ================================= */
+
+#dp-receipt-content .dp-original-footer {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  background: linear-gradient(
+    165deg,
+    #0876ce 0%,
+    #104780 45%,
+    #073365 100%
+  ) !important;
+}
+
+/* Gelombang biru muda */
+#dp-receipt-content .dp-footer-wave-light {
+  position: absolute !important;
+  z-index: 0 !important;
+  top: -29px !important;
+  left: -8% !important;
+  width: 116% !important;
+  height: 75px !important;
+  border-radius: 50% !important;
+  background: #70b9ed !important;
+  pointer-events: none !important;
+}
+
+/* Gelombang putih */
+#dp-receipt-content .dp-footer-wave-white {
+  display: block !important;
+  position: absolute !important;
+  z-index: 1 !important;
+  top: -41px !important;
+  left: -8% !important;
+  width: 116% !important;
+  height: 75px !important;
+  border-radius: 50% !important;
+  background: #fff !important;
+  pointer-events: none !important;
+}
+
+/* Matikan garis lengkung tambahan */
+#dp-receipt-content .dp-footer-wave-line {
+  display: none !important;
+}
+
+/* Tulisan di atas gelombang */
+#dp-receipt-content .dp-original-footer > strong,
+#dp-receipt-content .dp-original-footer > h2,
+#dp-receipt-content .dp-original-footer > b {
+  position: relative !important;
+  z-index: 3 !important;
+}
+
+#dp-receipt-content .dp-original-header > div:last-child {
+  padding-left: 5px !important;
+  padding-right: 5px !important;
+}
+
+#dp-receipt-content .dp-original-header > div:last-child,
+#dp-receipt-content .dp-original-header > div:last-child * {
+  font-size: 8px !important;
+  line-height: 1.4 !important;
+}
+
+#dp-receipt-content .dp-original-header > div:last-child > div {
+  margin-bottom: 2px !important;
+  gap: 4px !important;
+}
+
+/* Naikkan posisi gelombang footer Nota DP HP */
+#dp-receipt-content .dp-footer-wave-light {
+  top: -50px !important;
+}
+
+#dp-receipt-content .dp-footer-wave-white {
+  top: -50px !important;
+}
+
+#dp-receipt-content .dp-footer-wave-line {
+  top: -50px !important;
+}
+
+/* SAMAKAN GELOMBANG FOOTER PREVIEW DAN PDF NOTA DP */
+#dp-receipt-content .dp-original-footer {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+}
+
+/* Lapisan biru muda */
+#dp-receipt-content .dp-original-footer .dp-footer-wave-light {
+  position: absolute !important;
+  display: block !important;
+  z-index: 1 !important;
+  top: -29px !important;
+  left: -8% !important;
+  width: 116% !important;
+  height: 75px !important;
+  border-radius: 50% !important;
+  background: #70b9ed !important;
+  opacity: 1 !important;
+}
+
+/* Lapisan putih */
+#dp-receipt-content .dp-original-footer .dp-footer-wave-white {
+  position: absolute !important;
+  display: block !important;
+  z-index: 2 !important;
+  top: -41px !important;
+  left: -8% !important;
+  width: 116% !important;
+  height: 75px !important;
+  border-radius: 50% !important;
+  background: #fff !important;
+  opacity: 1 !important;
+}
+
+/* Garis lengkung */
+#dp-receipt-content .dp-original-footer .dp-footer-wave-line {
+  position: absolute !important;
+  display: block !important;
+  z-index: 3 !important;
+  top: -13px !important;
+  left: -10% !important;
+  width: 120% !important;
+  height: 55px !important;
+  background: transparent !important;
+  pointer-events: none !important;
+}
+
+/* Tulisan footer tetap di depan */
+#dp-receipt-content .dp-original-footer > strong,
+#dp-receipt-content .dp-original-footer > h2,
+#dp-receipt-content .dp-original-footer > b {
+  position: relative !important;
+  z-index: 4 !important;
+}
+
+/*
+  FIX HEADER PDF NOTA DP HP
+  Samakan susunan header export Nota DP dengan Nota Pembelian.
+  Tempelkan seluruh isi file ini di PALING BAWAH App.css.
+
+  Fokus:
+  - Kolom header 20% / 48% / 32%
+  - Logo kiri, brand tengah, kontak kanan
+  - Kontak: Alamat satu baris penuh; WhatsApp + TikTok sejajar;
+    Instagram di bawah kiri
+  - Berlaku khusus clone PDF agar preview tidak ikut berubah
+*/
+
+#dp-receipt-content.dp-pdf-export .dp-original-header {
+  display: grid !important;
+  grid-template-columns: 20% 48% 32% !important;
+  grid-template-rows: 110px !important;
+  align-items: center !important;
+  column-gap: 0 !important;
+  row-gap: 0 !important;
+  width: 100% !important;
+  height: 110px !important;
+  min-height: 110px !important;
+  max-height: 110px !important;
+  flex: 0 0 110px !important;
+  margin: 0 !important;
+  padding: 0 0 8px !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+}
+
+/* LOGO KIRI */
+#dp-receipt-content.dp-pdf-export .dp-original-logo {
+  position: relative !important;
+  display: flex !important;
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 100px !important;
+  min-height: 100px !important;
+  margin: 0 !important;
+  padding: 0 8px !important;
+  border: 0 !important;
+  box-sizing: border-box !important;
+}
+
+#dp-receipt-content.dp-pdf-export .dp-original-logo::after {
+  content: "" !important;
+  position: absolute !important;
+  top: 50% !important;
+  right: 0 !important;
+  transform: translateY(-50%) !important;
+  display: block !important;
+  width: 2px !important;
+  height: 65px !important;
+  background: #174a91 !important;
+}
+
+#dp-receipt-content.dp-pdf-export .dp-original-logo img {
+  display: block !important;
+  width: 112px !important;
+  height: 104px !important;
+  max-width: 100% !important;
+  max-height: 104px !important;
+  object-fit: contain !important;
+  margin: 0 !important;
+}
+
+/* NAMA TOKO DI TENGAH */
+#dp-receipt-content.dp-pdf-export .dp-original-brand {
+  display: flex !important;
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 100px !important;
+  min-height: 100px !important;
+  margin: 0 !important;
+  padding: 0 8px !important;
+  border: 0 !important;
+  border-right: 2px solid #174a91 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-align: center !important;
+  box-sizing: border-box !important;
+}
+
+#dp-receipt-content.dp-pdf-export .dp-original-brand .dp-brand-name {
+  display: block !important;
+  margin: 0 0 4px !important;
+  padding: 0 !important;
+  font-family: Poppins, Arial, sans-serif !important;
+  font-size: 34px !important;
+  line-height: 1.1 !important;
+  font-weight: 900 !important;
+  letter-spacing: -1px !important;
+  white-space: nowrap !important;
+}
+
+#dp-receipt-content.dp-pdf-export .dp-original-brand > strong {
+  display: block !important;
+  margin: 0 0 4px !important;
+  font-family: Poppins, Arial, sans-serif !important;
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+}
+
+#dp-receipt-content.dp-pdf-export .dp-original-brand > p {
+  display: block !important;
+  margin: 2px 0 0 !important;
+  padding: 0 0 3px !important;
+  font-family: Poppins, Arial, sans-serif !important;
+  font-size: 12px !important;
+  line-height: 1.2 !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  text-align: center !important;
+}
+
+/* KONTAK DI KANAN */
+#dp-receipt-content.dp-pdf-export .dp-original-contact {
+  position: relative !important;
+  display: grid !important;
+  grid-column: 3 !important;
+  grid-row: 1 !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  grid-template-rows: auto auto auto !important;
+  align-content: center !important;
+  align-items: center !important;
+  justify-content: stretch !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 100px !important;
+  min-height: 100px !important;
+  margin: 0 !important;
+  padding: 0 0 0 10px !important;
+  gap: 2px 6px !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+}
+
+/* Matikan aturan flex/kolom dari style kontak lain pada clone PDF. */
+#dp-receipt-content.dp-pdf-export .dp-original-contact .sr-contact-item {
+  display: grid !important;
+  grid-template-columns: 14px minmax(0, 1fr) !important;
+  align-items: center !important;
+  column-gap: 4px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* Urutan mengikuti Nota Pembelian:
+   Alamat satu baris; WhatsApp kiri dan TikTok kanan;
+   Instagram di baris terakhir sebelah kiri. */
+/* Urutan kontak: alamat, WhatsApp, TikTok + Instagram sejajar */
+
+#dp-receipt-content.dp-pdf-export .dp-original-contact .sr-contact-item:nth-child(1) {
+  grid-column: 1 / -1 !important;
+  grid-row: 1 !important;
+}
+
+#dp-receipt-content.dp-pdf-export .dp-original-contact .sr-contact-item:nth-child(2) {
+  grid-column: 1 / -1 !important;
+  grid-row: 2 !important;
+}
+
+#dp-receipt-content.dp-pdf-export .dp-original-contact .sr-contact-item:nth-child(3) {
+  grid-column: 1 !important;
+  grid-row: 3 !important;
+}
+
+#dp-receipt-content.dp-pdf-export .dp-original-contact .sr-contact-item:nth-child(4) {
+  grid-column: 2 !important;
+  grid-row: 3 !important;
+}
+
+#dp-receipt-content.dp-pdf-export .dp-original-contact .sr-contact-item img {
+  display: block !important;
+  width: 13px !important;
+  height: 13px !important;
+  min-width: 13px !important;
+  max-width: 13px !important;
+  object-fit: contain !important;
+  margin: 0 !important;
+}
+
+#dp-receipt-content.dp-pdf-export .dp-original-contact .sr-contact-item > div {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 1px !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#dp-receipt-content.dp-pdf-export .dp-original-contact .sr-contact-item b {
+  display: block !important;
+  margin: 0 !important;
+  color: #123c79 !important;
+  font-family: Poppins, Arial, sans-serif !important;
+  font-size: 8.5px !important;
+  line-height: 1.1 !important;
+  font-weight: 800 !important;
+}
+
+#dp-receipt-content.dp-pdf-export .dp-original-contact .sr-contact-item span {
+  display: block !important;
+  margin: 0 !important;
+  color: #10264b !important;
+  font-family: Poppins, Arial, sans-serif !important;
+  font-size: 8px !important;
+  line-height: 1.15 !important;
+  font-weight: 500 !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+}
+
+/* TIKTOK DAN INSTAGRAM SEJAJAR
+   BERLAKU UNTUK PREVIEW DAN PDF */
+
+#dp-receipt-content .dp-original-contact {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  grid-template-rows: auto auto auto !important;
+}
+
+#dp-receipt-content .dp-original-contact .sr-contact-item:nth-child(1) {
+  grid-column: 1 / -1 !important;
+  grid-row: 1 !important;
+}
+
+#dp-receipt-content .dp-original-contact .sr-contact-item:nth-child(2) {
+  grid-column: 1 / -1 !important;
+  grid-row: 2 !important;
+}
+
+#dp-receipt-content .dp-original-contact .sr-contact-item:nth-child(3) {
+  grid-column: 1 !important;
+  grid-row: 3 !important;
+}
+
+#dp-receipt-content .dp-original-contact .sr-contact-item:nth-child(4) {
+  grid-column: 2 !important;
+  grid-row: 3 !important;
+}
+
+
+/* =========================================
+   FINAL FIX HEADER PDF NOTA DP
+   SAMAKAN 100% DENGAN PREVIEW WEB
+========================================= */
+
+#dp-receipt-content.dp-pdf-export .dp-original-header {
+  display: grid !important;
+  grid-template-columns: 18% 47% 35% !important;
+  grid-template-rows: 100px !important;
+  align-items: center !important;
+  width: 100% !important;
+  height: 100px !important;
+  min-height: 100px !important;
+  max-height: 100px !important;
+  flex: 0 0 100px !important;
+  gap: 0 !important;
+  padding: 0 0 7px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* LOGO */
+#dp-receipt-content.dp-pdf-export .dp-original-logo {
+  height: 88px !important;
+  min-height: 88px !important;
+  padding: 2px 7px !important;
+}
+
+#dp-receipt-content.dp-pdf-export .dp-original-logo img {
+  width: 82px !important;
+  height: 76px !important;
+  max-width: 100% !important;
+  max-height: 76px !important;
+  object-fit: contain !important;
+}
+
+/* BRAND */
+#dp-receipt-content.dp-pdf-export .dp-original-brand {
+  height: 88px !important;
+  min-height: 88px !important;
+  padding: 3px 7px !important;
+}
+
+#dp-receipt-content.dp-pdf-export .dp-original-brand .dp-brand-name {
+  font-size: 29px !important;
+  line-height: 1.05 !important;
+  letter-spacing: .5px !important;
+}
+
+#dp-receipt-content.dp-pdf-export .dp-original-brand > strong {
+  font-size: 9px !important;
+  line-height: 1.15 !important;
+}
+
+#dp-receipt-content.dp-pdf-export .dp-original-brand > p {
+  font-size: 10px !important;
+  line-height: 1.15 !important;
+  margin: 3px auto 0 !important;
+  padding-bottom: 2px !important;
+}
+
+/* KONTAK */
+#dp-receipt-content.dp-pdf-export .dp-original-contact {
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 5px 0 8px !important;
+  gap: 2px 6px !important;
+  align-content: center !important;
+}
+
+#dp-receipt-content.dp-pdf-export .dp-original-contact .sr-contact-item b,
+#dp-receipt-content.dp-pdf-export .dp-original-contact .sr-contact-item span {
+  font-size: 8px !important;
+  line-height: 1.4 !important;
+}
+
+
+/* CUSTOM STATUS DROPDOWN */
+.dp-status-mobile {
+  display: none;
+}
+
+.dp-status-desktop {
+  display: block;
+  width: 100%;
+}
+
+.dp-status-custom-wrapper {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+@media screen and (max-width: 600px) {
+
+  .dp-status-desktop {
+    display: none !important;
+  }
+
+  #dp-receipt-content .dp-original-right {
+    min-width: 0 !important;
+    overflow: visible !important;
+  }
+
+  #dp-receipt-content .dp-original-status {
+    min-width: 0 !important;
+    overflow: visible !important;
+    position: relative !important;
+    z-index: 60 !important;
+  }
+
+  #dp-receipt-content .dp-status-content {
+    min-width: 0 !important;
+    overflow: visible !important;
+  }
+
+  .dp-status-mobile {
+    display: block !important;
+    position: relative !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    z-index: 100 !important;
+  }
+
+  .dp-status-mobile-trigger {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 34px;
+    padding: 0 9px;
+    border: 1px solid #b7d5c6;
+    border-radius: 7px;
+    background: white;
+    color: #174b38;
+    font-size: 11px;
+    box-sizing: border-box;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .dp-status-mobile-options {
+    position: absolute !important;
+    top: calc(100% + 4px);
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    background: white;
+    border: 1px solid #b7d5c6;
+    border-radius: 7px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.15);
+    z-index: 9999 !important;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  .dp-status-mobile-options button {
+    display: block;
+    width: 100%;
+    padding: 9px;
+    border: none;
+    border-bottom: 1px solid #e5eeee;
+    background: white;
+    color: #174b38;
+    text-align: left;
+    font-size: 11px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .dp-status-mobile-options button.active {
+    background: #dceeff;
+    font-weight: bold;
+  }
+
+  .dp-status-mobile-options button:last-child {
+    border-bottom: none;
   }
 }
 
