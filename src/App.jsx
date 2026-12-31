@@ -1513,8 +1513,8 @@ async function downloadServicePDF(shareToWhatsApp = false) {
     // Buat salinan nota untuk proses export PDF.
     exportNode = source.cloneNode(true)
 
-    // Salinan export memakai ukuran asli nota.
-    exportNode.classList.add('dp-pdf-export')
+   // Class khusus export PDF Nota Service.
+exportNode.classList.add('sr-pdf-export')
 
     Object.assign(exportNode.style, {
       position: 'fixed',
@@ -1523,8 +1523,8 @@ async function downloadServicePDF(shareToWhatsApp = false) {
       display: 'flex',
       flexDirection: 'column',
       width: '718px',
-      minWidth: '718px',
-      maxWidth: '718px',
+minWidth: '718px',
+maxWidth: '718px',
       zoom: '1',
       transform: 'none',
       margin: '0',
@@ -1538,9 +1538,8 @@ async function downloadServicePDF(shareToWhatsApp = false) {
     exportNode.style.setProperty('height', 'auto', 'important')
     exportNode.style.setProperty('min-height', '27cm', 'important')
     exportNode.style.setProperty('max-height', 'none', 'important')
-    exportNode.style.setProperty('width', '718px', 'important')
-    exportNode.style.setProperty('min-width', '718px', 'important')
-    exportNode.style.setProperty('max-width', '718px', 'important')
+exportNode.style.setProperty('min-width', '718px', 'important')
+exportNode.style.setProperty('max-width', '718px', 'important')
     exportNode.style.setProperty('zoom', '1', 'important')
     exportNode.style.setProperty('transform', 'none', 'important')
 
@@ -1594,8 +1593,8 @@ async function downloadServicePDF(shareToWhatsApp = false) {
       throw new Error('Gagal merender nota service.')
     }
 
-    const pdfWidth = 190
-    const pdfHeight = (canvas.height / canvas.width) * pdfWidth
+   const pdfWidth = 200
+const pdfHeight = (canvas.height / canvas.width) * pdfWidth
     const pdf = new jsPDF({
       orientation: 'portrait',
       unit: 'mm',
