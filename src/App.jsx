@@ -3633,7 +3633,7 @@ exportNode.style.setProperty(
       <button
         type="button"
         className="primary-button"
-        onClick={downloadPurchasePDF}
+            onClick={() => downloadPurchasePDF(false)}
       >
         Download PDF
       </button>
