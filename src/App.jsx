@@ -1496,7 +1496,7 @@ async function confirmDeleteService() {
 
 
 
-async function downloadServicePDF() {
+async function downloadServicePDF(shareToWhatsApp = false) {
   const source = document.getElementById('service-receipt-content')
 
   if (!source) {
@@ -1614,10 +1614,41 @@ async function downloadServicePDF() {
       'FAST'
     )
 
-    pdf.save(
-      `Nota-Service-${selectedServiceOrder?.invoice_no || 'GixtPhone'}.pdf`
-    )
+    const fileName = `Nota-Service-${selectedServiceOrder?.invoice_no || 'GixtPhone'}.pdf`
+
+    if (shareToWhatsApp) {
+      const file = new File(
+        [pdf.output('blob')],
+        fileName,
+        { type: 'application/pdf' }
+      )
+
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: 'Nota Service GixtPhone',
+          text: 'Berikut nota service dari GixtPhone.'
+        })
+        return
+      }
+
+      pdf.save(fileName)
+      window.open(
+        'https://wa.me/?text=' + encodeURIComponent(
+          'Berikut nota service dari GixtPhone. Silakan lampirkan PDF nota yang baru diunduh.'
+        ),
+        '_blank'
+      )
+      return
+    }
+
+    pdf.save(fileName)
   } catch (error) {
+    if (error.name === 'AbortError') {
+      console.log('Berbagi nota service dibatalkan oleh pengguna.')
+      return
+    }
+
     console.error('Gagal membuat PDF nota service:', error)
     alert('Gagal membuat PDF nota service: ' + error.message)
   } finally {
@@ -1763,7 +1794,7 @@ pdf.save(fileName)
 }
 
 
-async function downloadDpPDF() {
+async function downloadDpPDF(shareToWhatsApp = false) {
   const source = document.getElementById('dp-receipt-content')
 
   if (!source || !selectedDp) {
@@ -1924,8 +1955,41 @@ exportNode.style.setProperty(
       'FAST'
     )
 
-    pdf.save(`Nota-DP-${selectedDp.invoice_no || 'GixtPhone'}.pdf`)
+    const fileName = `Nota-DP-${selectedDp.invoice_no || 'GixtPhone'}.pdf`
+
+    if (shareToWhatsApp) {
+      const file = new File(
+        [pdf.output('blob')],
+        fileName,
+        { type: 'application/pdf' }
+      )
+
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: 'Nota DP HP GixtPhone',
+          text: 'Berikut nota DP HP dari GixtPhone.'
+        })
+        return
+      }
+
+      pdf.save(fileName)
+      window.open(
+        'https://wa.me/?text=' + encodeURIComponent(
+          'Berikut nota DP HP dari GixtPhone. Silakan lampirkan PDF nota yang baru diunduh.'
+        ),
+        '_blank'
+      )
+      return
+    }
+
+    pdf.save(fileName)
   } catch (error) {
+    if (error.name === 'AbortError') {
+      console.log('Berbagi nota DP dibatalkan oleh pengguna.')
+      return
+    }
+
     console.error('Gagal membuat PDF nota DP:', error)
     alert('Gagal membuat PDF nota DP: ' + error.message)
   } finally {
@@ -4385,11 +4449,23 @@ exportNode.style.setProperty(
 {showServiceReceipt && selectedServiceOrder && (
   <div className="receipt-modal service-modal">
 
-    <div className="receipt-actions">
-      <button onClick={downloadServicePDF} className="primary-button">
+    <div className="receipt-actions purchase-receipt-actions">
+      <button
+        type="button"
+        onClick={() => downloadServicePDF(false)}
+        className="primary-button"
+      >
         Download PDF
       </button>
       <button
+        type="button"
+        onClick={() => downloadServicePDF(true)}
+        className="purchase-whatsapp-button"
+      >
+        Bagikan WA
+      </button>
+      <button
+        type="button"
         onClick={() => setShowServiceReceipt(false)}
         className="secondary-button"
       >
@@ -5214,11 +5290,23 @@ exportNode.style.setProperty(
 
 {showDpDetail && selectedDp && (
   <div className="receipt-modal service-modal dp-service-modal">
-    <div className="receipt-actions">
-      <button onClick={downloadDpPDF} className="primary-button">
+    <div className="receipt-actions purchase-receipt-actions">
+      <button
+        type="button"
+        onClick={() => downloadDpPDF(false)}
+        className="primary-button"
+      >
         Download PDF
       </button>
       <button
+        type="button"
+        onClick={() => downloadDpPDF(true)}
+        className="purchase-whatsapp-button"
+      >
+        Bagikan WA
+      </button>
+      <button
+        type="button"
         onClick={() => setShowDpDetail(false)}
         className="secondary-button"
       >
