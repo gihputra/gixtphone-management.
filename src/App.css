@@ -15910,3 +15910,171 @@ max-height: 110px !important;
   box-shadow: 0 5px 22px rgba(0, 0, 0, 0.22) !important;
   backdrop-filter: blur(12px);
 }
+
+
+/* ==========================================
+   FIX MOBILE NOTA DP
+   Rapikan jarak header + sticky tombol aksi
+   Khusus tampilan HP
+========================================== */
+
+@media screen and (max-width: 600px) {
+
+  /* RAPATKAN JARAK DI BAWAH HEADER */
+  .dashboard .dashboard-main:has(.dp-page-heading) {
+    padding-top: 5px !important;
+  }
+
+  .dashboard .page-heading.dp-page-heading {
+    margin-top: 0 !important;
+    margin-bottom: 12px !important;
+    gap: 8px !important;
+  }
+
+  /* TOMBOL KEMBALI + BUAT NOTA DP */
+  .dashboard .page-heading.dp-page-heading .service-page-actions {
+    position: sticky !important;
+    top: 8px !important;
+    z-index: 10000 !important;
+
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+
+    width: 100% !important;
+    padding: 7px !important;
+    margin: 0 !important;
+
+    background: rgba(255, 255, 255, .97) !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 11px !important;
+
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .12) !important;
+    backdrop-filter: blur(10px);
+    box-sizing: border-box !important;
+  }
+
+  .dashboard .page-heading.dp-page-heading .service-page-actions button {
+    margin: 0 !important;
+  }
+
+}
+
+
+
+/* NOTA SERVICE - MOBILE ACTION BAR */
+
+@media screen and (max-width: 600px) {
+
+  .dashboard .page-heading.service-page-heading {
+    margin-top: 0 !important;
+    margin-bottom: 12px !important;
+    gap: 8px !important;
+  }
+
+  .dashboard .page-heading.service-page-heading
+  .service-page-actions {
+    position: sticky !important;
+    top: 8px !important;
+    z-index: 1000 !important;
+
+    transform: none !important;
+    left: auto !important;
+
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+
+    padding: 7px !important;
+    margin: 0 !important;
+    gap: 8px !important;
+
+    background: rgba(255,255,255,.97) !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 11px !important;
+    box-shadow: 0 4px 16px rgba(0,0,0,.12) !important;
+    backdrop-filter: blur(10px);
+  }
+
+  .dashboard .page-heading.service-page-heading
+  .service-page-actions button {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
+
+}
+
+
+/* REKAP JUAL BELI HP - RAPATKAN ACTION BAR */
+
+@media screen and (max-width: 600px) {
+
+  .dashboard .bookkeeping-header-actions {
+    position: sticky !important;
+    top: 8px !important;
+    z-index: 1000 !important;
+
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+
+    width: 100% !important;
+    box-sizing: border-box !important;
+
+    padding: 5px 7px !important;
+    margin: 4px 0 6px !important;
+    gap: 7px !important;
+
+    background: rgba(255,255,255,.97) !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 3px 10px rgba(0,0,0,.10) !important;
+    backdrop-filter: blur(10px);
+  }
+
+  .dashboard .bookkeeping-header-actions button {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
+
+}
+
+/* =====================================
+   MOBILE - RAPATKAN HEADER REKAP HP
+===================================== */
+@media (max-width: 700px) {
+
+  .dashboard .bookkeeping-page .bookkeeping-header {
+    margin-bottom: 8px !important;
+    padding-bottom: 0 !important;
+    gap: 4px !important;
+    border-bottom: none !important;
+  }
+
+  .bookkeeping-page .bookkeeping-header p {
+    margin-bottom: 0 !important;
+  }
+
+  .bookkeeping-page .bookkeeping-header-actions {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding: 6px 8px !important;
+    gap: 8px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-summary {
+    margin-top: 0 !important;
+  }
+}
+
