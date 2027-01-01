@@ -4,6 +4,10 @@ import { supabase } from './supabase'
 import './App.css'
 import html2canvas from 'html2canvas'
 import { jsPDF } from 'jspdf'
+import Dashboard from './Dashboard'
+import NotaPembelian from './NotaPembelian'
+
+
 
 function App() {
   const [selectedServiceOrder, setSelectedServiceOrder] = useState(null)
@@ -16,6 +20,7 @@ function App() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [page, setPage] = useState('dashboard')
+  const [showMobileMenu, setShowMobileMenu] = useState(false)
   const [showReturnModal, setShowReturnModal] = useState(false)
   const [returnReason, setReturnReason] = useState('')
   const [returningBookkeeping, setReturningBookkeeping] = useState(null)
@@ -39,6 +44,7 @@ const [showDeleteDpModal, setShowDeleteDpModal] = useState(false)
 const [deletingDp, setDeletingDp] = useState(null)
 const [deletingDpLoading, setDeletingDpLoading] = useState(false)
 const [showDpStatusOptions, setShowDpStatusOptions] = useState(false)
+const [purchaseBookkeepingSearch, setPurchaseBookkeepingSearch] = useState('')
 
 
 
@@ -97,7 +103,10 @@ const [bookkeepingFilter, setBookkeepingFilter] = useState('semua')
 const [bookkeepingPage, setBookkeepingPage] = useState(1)
 const [selectedBookkeeping, setSelectedBookkeeping] = useState(null)
 
-const [bookkeepingMonth, setBookkeepingMonth] = useState('2026-12')
+const [bookkeepingMonth, setBookkeepingMonth] = useState(() => {
+  const now = new Date()
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+})
 // PERIODE REKAP BULANAN
 const [bookkeepingYear, bookkeepingMonthNumber] = bookkeepingMonth.split('-')
 
@@ -2064,20 +2073,82 @@ async function downloadDpPDF(shareToWhatsApp = false) {
   }
   return (
     <div className="dashboard">
-      <header className="dashboard-header">
-        <h1>GIXTPHONE</h1>
-        <div className="header-account">
-  <span className="header-user-email">{user.email}</span>
+      
+<header className="dashboard-header">
+  <div
+    className="header-brand"
+    style={{ cursor: 'pointer' }}
+    onClick={() => {
+      setPage('dashboard')
+      setShowMobileMenu(false)
+    }}
+  >
+    <div className="header-logo">G</div>
 
-  <button onClick={() => setShowChangePassword(true)}>
-    Ganti Password
+    <div className="header-brand-text">
+      <h1>GIXTPHONE</h1>
+      <p>Manajemen Stok & Transaksi HP</p>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    className="mobile-menu-toggle"
+    onClick={() => setShowMobileMenu(!showMobileMenu)}
+    aria-label="Menu akun"
+    aria-expanded={showMobileMenu}
+  >
+    {showMobileMenu ? '✕' : '☰'}
   </button>
 
-  <button onClick={handleLogout}>Keluar</button>
-</div>
-      </header>
+  {showMobileMenu && (
+    <div
+      className="menu-backdrop"
+      onClick={() => setShowMobileMenu(false)}
+    />
+  )}
+
+  <div className={`header-account ${showMobileMenu ? 'is-open' : ''}`}>
+    <span className="header-user-email">{user.email}</span>
+
+    <button
+      type="button"
+      className="header-menu-home"
+      onClick={() => {
+        setPage('dashboard')
+        setShowMobileMenu(false)
+      }}
+    >
+      🏠 Menu Utama
+    </button>
+
+    <button
+      type="button"
+      onClick={() => {
+        setShowChangePassword(true)
+        setShowMobileMenu(false)
+      }}
+    >
+      Ganti Password
+    </button>
+
+    <button
+      type="button"
+      onClick={() => {
+        setShowMobileMenu(false)
+        handleLogout()
+      }}
+    >
+      Keluar
+    </button>
+  </div>
+</header>
+
       
-      <main className="dashboard-main">
+      <main
+  key={page}
+  className="dashboard-main page-transition"
+>
 
         {showChangePassword && (
   <div className="delete-modal-overlay">
@@ -2277,73 +2348,27 @@ async function downloadDpPDF(shareToWhatsApp = false) {
   </div>
 )}
 
-  {page === 'dashboard' && (
-    <>
-      <div className="page-heading">
-        <div>
-          <h2>Dashboard</h2>
-          <p>Selamat datang di GixtPhone Management.</p>
-        </div>
-      </div>
+ {page === 'dashboard' && (
+  <Dashboard
+    onOpen={async (target) => {
+      setPage(target)
 
-      <div className="menu-grid">
+      if (target === 'bookkeeping') {
+        await loadBookkeeping()
+      }
 
-      {/* REKAP JUAL BELI HP */}
-      <button
-        className="menu-card"
-        onClick={async () => {
-          setPage('bookkeeping')
-          await loadBookkeeping()
-        }}
-      >
-        <span className="menu-icon">📊</span>
-        <h3>Rekap Jual Beli HP</h3>
-        <p>Kelola data transaksi dan pantau keuntungan penjualan HP.</p>
-      </button>
+      if (target === 'purchase') {
+        setShowPurchaseForm(false)
+        await loadPurchases()
+      }
 
-      {/* NOTA PEMBELIAN HP */}
-      <button
-        className="menu-card"
-        onClick={async () => {
-          setPage('purchase')
-          setShowPurchaseForm(false)
-          await loadPurchases()
-        }}
-      >
-        <span className="menu-icon">＋</span>
-        <h3>Nota Pembelian HP</h3>
-        <p>Buat dan simpan bukti pembelian HP dari pelanggan.</p>
-      </button>
-
-            {/* NOTA SERVICE */}
-      <button
-        className="menu-card"
-        onClick={() => setPage('service')}
-      >
-        <span className="menu-icon">🛠</span>
-        <h3>Nota Service</h3>
-        <p>Buat dan kelola nota service HP.</p>
-      </button>
-
-      {/* NOTA DP HP */}
-      <button
-        className="menu-card"
-        onClick={async () => {
-          setPage('dp')
-          setShowDpForm(false)
-          await loadDpReceipts()
-        }}
-      >
-        <span className="menu-icon">💰</span>
-        <h3>Nota DP HP</h3>
-        <p>Kelola pembayaran DP dan pemesanan pencarian unit HP.</p>
-      </button>
-
-    </div>
-
-    
-          </>
-        )}
+      if (target === 'dp') {
+        setShowDpForm(false)
+        await loadDpReceipts()
+      }
+    }}
+  />
+)}
 {page === 'bookkeeping' && (
   <div className="page-container bookkeeping-page">
    
@@ -2537,27 +2562,27 @@ async function downloadDpPDF(shareToWhatsApp = false) {
 {!showBookkeepingForm && (
   <>
    
-<div className="page-header bookkeeping-header purchase-page-heading">
-  <div>
-    <h2>Rekap Jual Beli HP</h2>
-    <p>Kelola data pembelian dan penjualan HP.</p>
+<div className="rk-hero">
+  <div className="rk-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+      <rect x="6" y="2" width="12" height="20" rx="3" />
+      <path d="M11 18h2" />
+    </svg>
   </div>
 
- <div className="bookkeeping-header-actions purchase-page-actions">
-  <button
-    className="btn-secondary"
-    onClick={() => setPage('dashboard')}
-  >
+  <div className="rk-text">
+    <h2>Rekap Jual Beli HP</h2>
+    <p>Kelola data pembelian dan penjualan HP dengan mudah.</p>
+  </div>
+
+  <button type="button" className="rk-back" onClick={() => setPage('dashboard')}>
     Kembali
   </button>
 
-  <button
-    className="btn-primary"
-    onClick={openBookkeepingForm}
-  >
-    + Tambah Data Rekap
+  <button type="button" className="rk-add" onClick={openBookkeepingForm}>
+    <b>+</b>
+    <span>Tambah<br />Data Rekap</span>
   </button>
-</div>
 </div>
 
 <div className="bookkeeping-summary">
@@ -3087,51 +3112,54 @@ async function downloadDpPDF(shareToWhatsApp = false) {
 )}
 
 {page === 'purchase' && (
-  <><div className="page-heading purchase-page-heading">
-      <div>
-        <h2>Nota Pembelian HP</h2>
-        <p>Bukti pembelian smartphone dari pelanggan.</p>
+  <>
+    {(showPurchaseForm || purchaseSource === 'rekap') && (
+      <div className="page-heading purchase-page-heading">
+        <div>
+          <h2>Nota Pembelian HP</h2>
+          <p>Bukti pembelian smartphone dari pelanggan.</p>
+        </div>
+
+        <div className="purchase-page-actions">
+          <button
+            className="back-button"
+            onClick={() => setPage('dashboard')}
+          >
+            ← Kembali
+          </button>
+        </div>
       </div>
+    )}
 
-     <div className="purchase-page-actions">
-        <button
-          className="back-button"
-          onClick={() => setPage('dashboard')}
-        >
-          ← Kembali
-        </button>
-
-      </div>
-    </div>
-
-    {!showPurchaseForm && (
-  <div className="purchase-source-options">
-    <h3>Pilih Cara Membuat Nota</h3>
-
-   <div className="purchase-source-buttons">
-  <button
-    className="primary-button"
-    onClick={async () => {
+   {!showPurchaseForm && purchaseSource !== 'rekap' && (
+  <NotaPembelian
+    showHeader={false}
+    riwayat={purchaseReceipts.map(item => ({
+      ...item,
+      noNota: item.invoice_no,
+      perangkat: `${item.brand || ''} ${item.model || ''}`.trim(),
+      pembeli: item.seller_name || '-',
+      hargaBeli: Number(item.purchase_price || 0)
+    }))}
+    onKembali={() => setPage('dashboard')}
+    onAmbilRekap={async () => {
       await loadBookkeeping()
       setPurchaseSource('rekap')
     }}
-  >
-    📋 Ambil dari Rekap Jual Beli
-  </button>
-
-  <button
-    className="secondary-button"
-    onClick={() => {
+    onBuatManual={() => {
       setPurchaseSource('manual')
       setPurchaseForm(emptyPurchaseForm)
       setEditingPurchaseId(null)
       setShowPurchaseForm(true)
     }}
-  >
-    ✍️ Buat Nota Manual
-  </button>
-</div>
-  </div>
+    onMuatRiwayat={loadPurchases}
+    onDetail={item => {
+      setSelectedPurchase(item)
+      setShowPurchaseDetail(true)
+    }}
+    onEdit={editPurchase}
+    onHapus={deletePurchase}
+  />
 )}
 
 {purchaseSource === 'rekap' && !showPurchaseForm && (
@@ -3143,23 +3171,91 @@ async function downloadDpPDF(shareToWhatsApp = false) {
         Belum ada data HP di Rekap Jual Beli.
       </p>
     ) : (
-      <div className="form-grid">
-        <div className="full-width">
-          <label>Pilih HP</label>
-          <select
-            value={selectedBookkeepingId}
-            onChange={e => setSelectedBookkeepingId(e.target.value)}
-          >
-            <option value="">Pilih data HP</option>
+     
+<div className="form-grid">
+  <div className="full-width">
+    <label>Cari HP dari Rekap Jual Beli</label>
 
-            {bookkeepingData.map(item => (
-              <option key={item.id} value={item.id}>
-                {item.name} - {item.color || '-'} - IMEI: {item.imei_1 || '-'}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
+    <input
+      type="text"
+      value={purchaseBookkeepingSearch}
+      onChange={e => {
+        setPurchaseBookkeepingSearch(e.target.value)
+        setSelectedBookkeepingId('')
+      }}
+      placeholder="Cari nama HP, IMEI, warna, atau nomor seri..."
+    />
+
+    <div className="bookkeeping-search-results">
+      {bookkeepingData
+        .filter(item => {
+          const keyword = purchaseBookkeepingSearch
+            .toLowerCase()
+            .trim()
+
+          if (!keyword) return true
+
+          return [
+            item.name,
+            item.color,
+            item.imei_1,
+            item.imei_2,
+            item.serial_number
+          ].some(value =>
+            String(value || '')
+              .toLowerCase()
+              .includes(keyword)
+          )
+        })
+        .map(item => (
+          <button
+            key={item.id}
+            type="button"
+            className={`bookkeeping-search-item ${
+              String(selectedBookkeepingId) === String(item.id)
+                ? 'active'
+                : ''
+            }`}
+            onClick={() => setSelectedBookkeepingId(item.id)}
+          >
+            <strong>{item.name}</strong>
+           <small>
+  {item.color || '-'}
+  {' • IMEI: '}
+  {item.imei_1 || '-'}
+  {' • No. Seri: '}
+  {item.serial_number || '-'}
+</small>
+          </button>
+        ))}
+
+      {bookkeepingData.filter(item => {
+        const keyword = purchaseBookkeepingSearch
+          .toLowerCase()
+          .trim()
+
+        if (!keyword) return true
+
+        return [
+          item.name,
+          item.color,
+          item.imei_1,
+          item.imei_2,
+          item.serial_number
+        ].some(value =>
+          String(value || '')
+            .toLowerCase()
+            .includes(keyword)
+        )
+      }).length === 0 && (
+        <p className="empty-state">
+          HP tidak ditemukan.
+        </p>
+      )}
+    </div>
+  </div>
+</div>
+
     )}
 
     <div className="form-actions rekap-purchase-actions">
@@ -3539,9 +3635,8 @@ async function downloadDpPDF(shareToWhatsApp = false) {
 </div>
 )}
 
- {!showPurchaseForm && (
+{!showPurchaseForm && purchaseSource === 'rekap' && (
   <section className="stock-section">
-    <h3>Riwayat Pembelian HP</h3>
 
   <button
     className="secondary-button"

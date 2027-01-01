@@ -16078,3 +16078,2235 @@ max-height: 110px !important;
   }
 }
 
+
+/* ===== PENCARIAN HP REKAP PEMBELIAN ===== */
+
+.bookkeeping-search-results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 250px;
+  overflow-y: auto;
+  margin-top: 10px;
+}
+
+.bookkeeping-search-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  color: #1e293b;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.bookkeeping-search-item:hover {
+  border-color: #2563eb;
+  background: #f0f6ff;
+}
+
+.bookkeeping-search-item.active {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.bookkeeping-search-item strong {
+  font-size: 13px;
+}
+
+.bookkeeping-search-item small {
+  font-size: 11px;
+  color: #64748b;
+}
+
+
+/* ===== PERAPIAN PENCARIAN HP REKAP ===== */
+
+/* Jarak kotak pilihan dari tombol di atas */
+.stock-form.purchase-form {
+  margin-top: 18px !important;
+}
+
+/* Daftar hasil pencarian */
+.bookkeeping-search-results {
+  max-height: 220px !important;
+  overflow-y: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+  margin-top: 8px !important;
+
+  /* Scrollbar */
+  scrollbar-width: thin;
+  scrollbar-color: #93c5fd #f1f5f9;
+}
+
+/* Ukuran setiap pilihan HP */
+.bookkeeping-search-item {
+  width: 100% !important;
+  min-height: unset !important;
+  padding: 8px 12px !important;
+  gap: 3px !important;
+  border-radius: 7px !important;
+  line-height: 1.3 !important;
+}
+
+/* Nama HP */
+.bookkeeping-search-item strong {
+  font-size: 12px !important;
+}
+
+/* Informasi IMEI dan warna */
+.bookkeeping-search-item small {
+  font-size: 10px !important;
+}
+
+/* Scrollbar Chrome */
+.bookkeeping-search-results::-webkit-scrollbar {
+  width: 7px;
+}
+
+.bookkeeping-search-results::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 10px;
+}
+
+.bookkeeping-search-results::-webkit-scrollbar-thumb {
+  background: #93c5fd;
+  border-radius: 10px;
+}
+
+.bookkeeping-search-results::-webkit-scrollbar-thumb:hover {
+  background: #3b82f6;
+}
+
+
+/* ===== HASIL PENCARIAN HP - COMPACT RAPI ===== */
+
+.bookkeeping-search-results {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  max-height: 220px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  margin-top: 8px !important;
+  padding: 2px 8px 2px 0 !important;
+
+  scrollbar-width: thin;
+  scrollbar-color: #93c5fd #f1f5f9;
+}
+
+.bookkeeping-search-results .bookkeeping-search-item {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 46px !important;
+
+  padding: 7px 12px !important;
+  margin: 0 !important;
+  gap: 3px !important;
+
+  line-height: normal !important;
+  white-space: normal !important;
+  overflow: visible !important;
+
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 7px !important;
+  background: #fff !important;
+  color: #1e293b !important;
+  text-align: left !important;
+}
+
+.bookkeeping-search-results .bookkeeping-search-item strong {
+  display: block !important;
+  font-size: 12px !important;
+  line-height: 16px !important;
+  font-weight: 700 !important;
+}
+
+.bookkeeping-search-results .bookkeeping-search-item small {
+  display: block !important;
+  font-size: 9px !important;
+  line-height: 13px !important;
+  color: #64748b !important;
+  white-space: normal !important;
+  letter-spacing: -0.1px !important;
+}
+
+.bookkeeping-search-results .bookkeeping-search-item:hover {
+  background: #f0f6ff !important;
+  border-color: #93c5fd !important;
+}
+
+.bookkeeping-search-results .bookkeeping-search-item.active {
+  background: #eff6ff !important;
+  border-color: #2563eb !important;
+}
+
+/* Scrollbar biru */
+.bookkeeping-search-results::-webkit-scrollbar {
+  width: 7px;
+}
+
+.bookkeeping-search-results::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 10px;
+}
+
+.bookkeeping-search-results::-webkit-scrollbar-thumb {
+  background: #93c5fd;
+  border-radius: 10px;
+}
+
+
+/* =====================================
+   GIXTPHONE - FINAL DASHBOARD POLISH
+===================================== */
+
+/* AREA DASHBOARD */
+.dashboard .dashboard-main {
+  max-width: 1250px;
+  padding: 42px 28px 55px;
+}
+
+/* JUDUL DASHBOARD */
+.dashboard .page-heading {
+  margin-bottom: 28px;
+}
+
+.dashboard .page-heading h2 {
+  margin-bottom: 7px;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: #14213d;
+}
+
+.dashboard .page-heading p {
+  font-size: 13px;
+  color: #718096;
+}
+
+/* GRID MENU */
+.dashboard .menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+/* KARTU MENU */
+.dashboard .menu-card {
+  min-height: 155px;
+  padding: 22px 24px;
+  border: 1px solid #e3eaf5;
+  border-radius: 14px;
+  background: #ffffff;
+  text-align: left;
+  box-shadow: 0 4px 14px rgba(20, 40, 80, 0.045);
+
+  /* Efek hover tetap dipertahankan */
+  transition: all 0.25s ease;
+}
+
+/* EFEK HOVER */
+.dashboard .menu-card:hover {
+  transform: translateY(-5px);
+  border-color: #8eb5ff;
+  box-shadow: 0 12px 26px rgba(37, 99, 235, 0.11);
+}
+
+/* ICON MENU */
+.dashboard .menu-icon {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 16px;
+  border-radius: 11px;
+  background: #eaf1ff;
+  color: #2563eb;
+  font-size: 23px;
+}
+
+/* JUDUL KARTU */
+.dashboard .menu-card h3 {
+  margin: 0 0 7px;
+  font-size: 16px;
+  font-weight: 750;
+  color: #14213d;
+}
+
+/* DESKRIPSI KARTU */
+.dashboard .menu-card p {
+  margin: 0;
+  max-width: 360px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #718096;
+}
+
+/* HEADER AKUN */
+.dashboard .header-account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dashboard .header-account button {
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-size: 12px;
+}
+
+/* TAMPILAN HP */
+@media (max-width: 700px) {
+  .dashboard .dashboard-main {
+    padding: 30px 16px 40px;
+  }
+
+  .dashboard .page-heading {
+    margin-bottom: 22px;
+  }
+
+  .dashboard .page-heading h2 {
+    font-size: 24px;
+  }
+
+  .dashboard .menu-grid {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .dashboard .menu-card {
+    min-height: 90px;
+    padding: 15px;
+  }
+
+  .dashboard .menu-card h3 {
+    font-size: 14px;
+  }
+
+  .dashboard .menu-card p {
+    font-size: 11px;
+  }
+
+  .dashboard .header-account {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .dashboard .header-account .header-user-email {
+    width: 100%;
+    margin: 0;
+    font-size: 11px;
+  }
+}
+
+/* ==========================================
+   GIXTPHONE - REKAP JUAL BELI PREMIUM
+========================================== */
+
+/* AREA UTAMA */
+.dashboard .bookkeeping-section {
+  background: #ffffff;
+  border: 1px solid #e5ebf4;
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 5px 20px rgba(20, 40, 80, 0.045);
+}
+
+/* RINGKASAN STATISTIK */
+.dashboard .bookkeeping-summary {
+  gap: 12px;
+  margin: 18px 0 22px;
+}
+
+.dashboard .bookkeeping-summary > * {
+  border: 1px solid #e5ebf5;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #ffffff, #f7faff);
+  box-shadow: 0 3px 12px rgba(20, 40, 80, 0.035);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.dashboard .bookkeeping-summary > *:hover {
+  border-color: #b8cdf5;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.08);
+}
+
+/* FILTER DAN PENCARIAN */
+.dashboard .bookkeeping-section input,
+.dashboard .bookkeeping-section select {
+  min-height: 40px;
+  border: 1px solid #dce5f1;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #24344d;
+  font-size: 12px;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.dashboard .bookkeeping-section input:focus,
+.dashboard .bookkeeping-section select:focus {
+  outline: none;
+  border-color: #5b8def;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.10);
+}
+
+/* TABEL REKAP */
+.dashboard .bookkeeping-section table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border: 1px solid #e5ebf3;
+  border-radius: 11px;
+  background: #ffffff;
+}
+
+.dashboard .bookkeeping-section th {
+  padding: 13px 12px;
+  background: #f1f5fb;
+  color: #344563;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .25px;
+  white-space: nowrap;
+  border-bottom: 1px solid #e1e8f2;
+}
+
+.dashboard .bookkeeping-section td {
+  padding: 12px;
+  color: #43516a;
+  font-size: 12px;
+  border-bottom: 1px solid #edf1f6;
+  vertical-align: middle;
+}
+
+.dashboard .bookkeeping-section tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.dashboard .bookkeeping-section tbody tr:hover {
+  background: #f7faff;
+}
+
+/* TOMBOL AKSI */
+.dashboard .bookkeeping-section button {
+  border-radius: 8px;
+  font-weight: 650;
+  transition: filter .2s ease, transform .2s ease;
+}
+
+.dashboard .bookkeeping-section button:hover {
+  filter: brightness(.96);
+}
+
+/* AREA TABEL AGAR BISA DIGESER DI HP */
+.dashboard .bookkeeping-section {
+  min-width: 0;
+}
+
+.dashboard .bookkeeping-section table {
+  min-width: 850px;
+}
+
+/* RESPONSIVE HP */
+@media (max-width: 700px) {
+  .dashboard .bookkeeping-section {
+    padding: 13px;
+    border-radius: 12px;
+  }
+
+  .dashboard .bookkeeping-summary {
+    gap: 8px;
+    margin: 13px 0 17px;
+  }
+
+  .dashboard .bookkeeping-section th {
+    padding: 11px 9px;
+    font-size: 10px;
+  }
+
+  .dashboard .bookkeeping-section td {
+    padding: 10px 9px;
+    font-size: 11px;
+  }
+}
+
+
+/* ==========================================
+   GIXTPHONE DASHBOARD - PREMIUM UPGRADE
+   ========================================== */
+
+/* BACKGROUND */
+.dashboard {
+  background:
+    radial-gradient(
+      circle at 50% 15%,
+      rgba(219, 231, 255, 0.45),
+      transparent 38%
+    ),
+    #f4f7fc;
+}
+
+/* HEADER */
+.dashboard .dashboard-header {
+  min-height: 72px;
+  padding: 15px 5%;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 18px rgba(15, 30, 60, 0.12);
+}
+
+.dashboard .dashboard-header h1 {
+  font-size: 23px;
+  font-weight: 850;
+  letter-spacing: 3.5px;
+  text-shadow: 0 2px 8px rgba(255, 255, 255, 0.12);
+}
+
+/* TOMBOL HEADER */
+.dashboard .header-account button {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 9px;
+  font-weight: 650;
+  transition: background .2s ease, color .2s ease;
+}
+
+/* AREA DASHBOARD */
+.dashboard .dashboard-main {
+  max-width: 1240px;
+  padding: 42px 5% 65px;
+}
+
+/* JUDUL */
+.dashboard .page-heading {
+  margin-bottom: 32px;
+}
+
+.dashboard .page-heading h2 {
+  font-size: 29px;
+  font-weight: 850;
+  letter-spacing: -0.7px;
+  color: #14213d;
+  margin-bottom: 8px;
+}
+
+.dashboard .page-heading p {
+  font-size: 13px;
+  color: #7b879b;
+  letter-spacing: 0.15px;
+}
+
+/* GRID MENU */
+.dashboard .menu-grid {
+  gap: 18px;
+}
+
+/* KARTU MENU */
+.dashboard .menu-card {
+  min-height: 158px;
+  padding: 23px 24px;
+  border: 1px solid #e4eaf3;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 4px 15px rgba(25, 45, 80, 0.035),
+    0 1px 3px rgba(25, 45, 80, 0.025);
+}
+
+/* IKON */
+.dashboard .menu-icon {
+  width: 43px;
+  height: 43px;
+  margin-bottom: 15px;
+  border-radius: 12px;
+  font-size: 23px;
+  box-shadow: 0 3px 9px rgba(37, 99, 235, 0.07);
+}
+
+/* JUDUL KARTU */
+.dashboard .menu-card h3 {
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: -0.2px;
+  color: #17243b;
+  margin-bottom: 7px;
+}
+
+/* DESKRIPSI */
+.dashboard .menu-card p {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #778398;
+  max-width: 380px;
+}
+
+/* RESPONSIVE HP */
+@media (max-width: 700px) {
+  .dashboard .dashboard-main {
+    padding: 32px 18px 45px;
+  }
+
+  .dashboard .page-heading {
+    margin-bottom: 25px;
+  }
+
+  .dashboard .page-heading h2 {
+    font-size: 25px;
+  }
+
+  .dashboard .menu-grid {
+    gap: 14px;
+  }
+
+  .dashboard .menu-card {
+    min-height: 145px;
+    padding: 20px;
+  }
+
+  .dashboard .menu-icon {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 13px;
+    font-size: 21px;
+  }
+
+  .dashboard .menu-card h3 {
+    font-size: 15px;
+  }
+
+  .dashboard .menu-card p {
+    font-size: 12px;
+  }
+}
+
+
+
+/* ==================================================
+   GIXTPHONE - REKAP JUAL BELI HP
+   PREMIUM DESKTOP + RESPONSIVE MOBILE
+   Data Rekap dan fungsi lama tetap dipertahankan
+================================================== */
+
+/* BACKGROUND HALAMAN */
+.dashboard .bookkeeping-page {
+  max-width: 1500px !important;
+  padding: 32px 3.8% 45px !important;
+  color: #14213d;
+}
+
+/* HEADER JUDUL */
+.bookkeeping-page .bookkeeping-header {
+  align-items: center !important;
+  gap: 24px !important;
+  margin-bottom: 25px !important;
+}
+
+.bookkeeping-page .bookkeeping-header > div:first-child {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 76px;
+  padding-left: 78px;
+}
+
+.bookkeeping-page .bookkeeping-header > div:first-child::before {
+  content: "📱";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 15px;
+  background: #dceaff;
+  font-size: 27px;
+}
+
+.bookkeeping-page .bookkeeping-header > div:first-child::after {
+  content: "";
+  position: absolute;
+  left: 68px;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  background: #2563eb;
+  border-radius: 5px;
+}
+
+.bookkeeping-page .bookkeeping-header h2 {
+  font-size: 30px !important;
+  font-weight: 850 !important;
+  letter-spacing: -0.8px;
+  color: #10264d !important;
+  margin: 0 0 5px !important;
+}
+
+.bookkeeping-page .bookkeeping-header p {
+  font-size: 14px !important;
+  color: #64748b !important;
+  margin: 0 !important;
+}
+
+/* TOMBOL HEADER */
+.bookkeeping-page .bookkeeping-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bookkeeping-page .bookkeeping-header-actions button {
+  min-height: 46px;
+  padding: 0 20px !important;
+  border-radius: 11px !important;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.bookkeeping-page .bookkeeping-header-actions .btn-primary {
+  background: #1762e8 !important;
+  border: 1px solid #1762e8 !important;
+  box-shadow: 0 5px 13px rgba(37, 99, 235, .15);
+}
+
+.bookkeeping-page .bookkeeping-header-actions .btn-secondary {
+  background: #fff !important;
+  border: 1px solid #cbd8eb !important;
+  color: #23416e !important;
+}
+
+/* STATISTIK - DESKTOP */
+.bookkeeping-page .bookkeeping-summary {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+  margin: 0 0 22px !important;
+}
+
+.bookkeeping-page .bookkeeping-summary .summary-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: 100px !important;
+  padding: 17px !important;
+  gap: 14px !important;
+  border: 1px solid #e1e9f5 !important;
+  border-radius: 15px !important;
+  background: #fff !important;
+  box-shadow: 0 4px 13px rgba(24, 55, 100, .045) !important;
+}
+
+.bookkeeping-page .bookkeeping-summary .summary-card::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 105px;
+  height: 65px;
+  right: -22px;
+  bottom: -28px;
+  border-radius: 50%;
+  transform: rotate(-25deg);
+  background: var(--summary-accent);
+  opacity: .8;
+}
+
+.bookkeeping-page .bookkeeping-summary .summary-card:nth-child(1) {
+  --summary-accent: #dbeafe;
+}
+
+.bookkeeping-page .bookkeeping-summary .summary-card:nth-child(2) {
+  --summary-accent: #d1fae5;
+}
+
+.bookkeeping-page .bookkeeping-summary .summary-card:nth-child(3) {
+  --summary-accent: #ffedd5;
+}
+
+.bookkeeping-page .bookkeeping-summary .summary-card:nth-child(4) {
+  --summary-accent: #ede9fe;
+}
+
+.bookkeeping-page .bookkeeping-summary .summary-icon {
+  width: 55px !important;
+  height: 55px !important;
+  min-width: 55px !important;
+  border-radius: 13px !important;
+  font-size: 25px !important;
+  background: var(--summary-accent) !important;
+}
+
+.bookkeeping-page .bookkeeping-summary .summary-card p {
+  color: #52627b !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  margin-bottom: 5px !important;
+}
+
+.bookkeeping-page .bookkeeping-summary .summary-card h2 {
+  color: #10264d !important;
+  font-size: 23px !important;
+  font-weight: 850 !important;
+}
+
+.bookkeeping-page .bookkeeping-summary .summary-card:last-child h2 {
+  color: #6d28d9 !important;
+}
+
+/* PEMILIH BULAN */
+.bookkeeping-page > .bookkeeping-search-bar:first-of-type {
+  margin-bottom: 12px;
+}
+
+.bookkeeping-page #bookkeeping-month {
+  min-height: 43px;
+  border-radius: 10px !important;
+  background-color: #fff !important;
+  border: 1px solid #dce5f2 !important;
+  font-weight: 600;
+}
+
+/* PENCARIAN DAN FILTER */
+.bookkeeping-page .bookkeeping-search-bar {
+  gap: 12px !important;
+  margin-bottom: 16px;
+}
+
+.bookkeeping-page .bookkeeping-search-input {
+  min-height: 48px;
+  border: 1px solid #dce5f2 !important;
+  border-radius: 11px !important;
+  box-shadow: 0 2px 7px rgba(20, 40, 80, .025);
+}
+
+.bookkeeping-page .bookkeeping-search-input input {
+  font-size: 13px !important;
+}
+
+.bookkeeping-page .bookkeeping-search-bar > select {
+  min-height: 48px;
+  border-radius: 11px !important;
+  border: 1px solid #dce5f2 !important;
+  font-weight: 600;
+}
+
+/* PANEL DATA REKAP
+   Tidak mengubah isi kartu HP */
+.bookkeeping-page .bookkeeping-list-container {
+  margin-top: 18px !important;
+  padding: 20px !important;
+  background: #fff;
+  border: 1px solid #e0e8f4;
+  border-radius: 16px;
+  box-shadow: 0 4px 15px rgba(20, 40, 80, .045);
+}
+
+.bookkeeping-page .bookkeeping-list-header {
+  padding-bottom: 13px;
+  margin-bottom: 13px !important;
+  border-bottom: 1px solid #e6edf6;
+}
+
+.bookkeeping-page .bookkeeping-list-header h3 {
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  color: #10264d !important;
+}
+
+.bookkeeping-page .bookkeeping-list-header span {
+  padding: 6px 12px !important;
+  border-radius: 20px !important;
+  background: #e6f0ff !important;
+  color: #1762d5 !important;
+  font-size: 12px !important;
+  font-weight: 700;
+}
+
+/* PAGINATION */
+.bookkeeping-page .bookkeeping-pagination {
+  margin-top: 18px !important;
+  font-size: 12px !important;
+}
+
+.bookkeeping-page .bookkeeping-pagination-buttons button {
+  min-width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* TABLET */
+@media (max-width: 900px) {
+  .dashboard .bookkeeping-page {
+    padding: 25px 22px 35px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+  .dashboard .bookkeeping-page {
+    padding: 18px 16px 30px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 15px !important;
+    margin-bottom: 20px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-header > div:first-child {
+    min-height: 65px;
+    padding-left: 65px;
+  }
+
+  .bookkeeping-page .bookkeeping-header > div:first-child::before {
+    width: 49px;
+    height: 49px;
+    border-radius: 12px;
+    font-size: 23px;
+  }
+
+  .bookkeeping-page .bookkeeping-header > div:first-child::after {
+    left: 57px;
+    top: 7px;
+    bottom: 7px;
+  }
+
+  .bookkeeping-page .bookkeeping-header h2 {
+    font-size: 22px !important;
+    line-height: 1.25;
+  }
+
+  .bookkeeping-page .bookkeeping-header p {
+    font-size: 11px !important;
+    line-height: 1.5;
+  }
+
+  .bookkeeping-page .bookkeeping-header-actions {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .bookkeeping-page .bookkeeping-header-actions button {
+    min-height: 42px;
+    padding: 0 11px !important;
+    font-size: 11px;
+  }
+
+  .bookkeeping-page .bookkeeping-header-actions .btn-primary {
+    flex: 1;
+  }
+
+  /* Statistik 2 x 2 */
+  .bookkeeping-page .bookkeeping-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    margin-bottom: 17px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-summary .summary-card {
+    min-height: 76px !important;
+    padding: 10px !important;
+    gap: 9px !important;
+    border-radius: 12px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-summary .summary-icon {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    border-radius: 10px !important;
+    font-size: 18px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-summary .summary-card p {
+    font-size: 10px !important;
+    margin-bottom: 4px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-summary .summary-card h2 {
+    font-size: 16px !important;
+  }
+
+  /* Bulan */
+  .bookkeeping-page > .bookkeeping-search-bar:first-of-type {
+    margin-bottom: 10px;
+  }
+
+  .bookkeeping-page #bookkeeping-month {
+    width: 100%;
+    min-height: 43px;
+  }
+
+  /* Pencarian dan filter bertumpuk */
+  .bookkeeping-page .bookkeeping-search-bar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 9px !important;
+    margin-bottom: 13px;
+  }
+
+  .bookkeeping-page .bookkeeping-search-input,
+  .bookkeeping-page .bookkeeping-search-bar > select {
+    width: 100% !important;
+    min-height: 44px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-search-input input {
+    font-size: 12px !important;
+  }
+
+  /* Panel luar saja; isi Data Rekap tidak diubah */
+  .bookkeeping-page .bookkeeping-list-container {
+    margin-top: 13px !important;
+    padding: 12px !important;
+    border-radius: 13px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-list-header {
+    padding-bottom: 10px;
+    margin-bottom: 10px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-list-header h3 {
+    font-size: 15px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-list-header span {
+    font-size: 10px !important;
+    padding: 5px 9px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-pagination {
+    align-items: center;
+    font-size: 10px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-pagination-buttons button {
+    min-width: 33px;
+    height: 33px;
+  }
+}
+
+
+/* ============================================
+   FINAL SPACING CORRECTION - REKAP GIXTPHONE
+============================================ */
+
+/* DESKTOP: NAIKKAN AREA JUDUL */
+@media (min-width: 701px) {
+  .dashboard .bookkeeping-page {
+    padding-top: 14px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-header {
+    margin-bottom: 19px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-header p {
+    margin-bottom: 0 !important;
+  }
+
+  /* Statistik lebih compact */
+  .bookkeeping-page .bookkeeping-summary {
+    gap: 14px !important;
+    margin-top: 0 !important;
+    margin-bottom: 17px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-summary .summary-card {
+    min-height: 82px !important;
+    padding: 12px 15px !important;
+    gap: 12px !important;
+    border-radius: 13px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-summary .summary-icon {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    font-size: 22px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-summary .summary-card h2 {
+    font-size: 21px !important;
+  }
+}
+
+/* BULAN: PANAH DROPDOWN DI SISI KANAN */
+.bookkeeping-page .bookkeeping-search-bar:has(#bookkeeping-month)
+.bookkeeping-search-input {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding-right: 38px !important;
+}
+
+.bookkeeping-page #bookkeeping-month {
+  width: 100% !important;
+  min-width: 0 !important;
+  flex: 1 !important;
+  padding-right: 8px !important;
+}
+
+.bookkeeping-page .bookkeeping-search-bar:has(#bookkeeping-month)
+.bookkeeping-search-input::after {
+  content: "";
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid #64748b;
+  border-bottom: 2px solid #64748b;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+/* MOBILE: LEBIH RAPAT DAN LEBAR */
+@media (max-width: 600px) {
+  .dashboard .bookkeeping-page {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 10px 12px 25px !important;
+    box-sizing: border-box !important;
+  }
+
+  .bookkeeping-page .bookkeeping-header {
+    gap: 10px !important;
+    margin-bottom: 14px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-header > div:first-child {
+    min-height: 54px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-header h2 {
+    font-size: 21px !important;
+    margin-bottom: 3px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-header p {
+    margin-bottom: 0 !important;
+  }
+
+  .bookkeeping-page .bookkeeping-header-actions {
+    margin-top: 0 !important;
+  }
+
+  /* Statistik lebih rapat */
+  .bookkeeping-page .bookkeeping-summary {
+    gap: 8px !important;
+    margin-top: 0 !important;
+    margin-bottom: 13px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-summary .summary-card {
+    min-height: 68px !important;
+    padding: 8px !important;
+    gap: 7px !important;
+    border-radius: 10px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-summary .summary-icon {
+    width: 33px !important;
+    height: 33px !important;
+    min-width: 33px !important;
+    font-size: 16px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-summary .summary-card p {
+    font-size: 9px !important;
+    margin-bottom: 3px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-summary .summary-card h2 {
+    font-size: 14px !important;
+  }
+
+  /* Jarak bulan, pencarian, dan filter */
+  .bookkeeping-page .bookkeeping-search-bar {
+    margin-bottom: 9px !important;
+    gap: 8px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-search-input,
+  .bookkeeping-page .bookkeeping-search-bar > select {
+    min-height: 42px !important;
+  }
+
+  /* Data Rekap tetap dengan isi dan layout lama */
+  .bookkeeping-page .bookkeeping-list-container {
+    margin-top: 11px !important;
+  }
+}
+
+/* =========================================
+   GIXTPHONE - FINAL LAYOUT REKAP
+========================================= */
+
+/* DESKTOP: LEBIH LEBAR DAN RAPAT */
+@media (min-width: 701px) {
+  .dashboard .bookkeeping-page {
+    width: 100% !important;
+    max-width: 1450px !important;
+    margin: 0 auto !important;
+    padding: 3px 2% 30px !important;
+    box-sizing: border-box !important;
+  }
+
+  .bookkeeping-page .bookkeeping-header {
+    margin-top: 0 !important;
+    margin-bottom: 15px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-header p {
+    margin-bottom: 0 !important;
+  }
+
+  .bookkeeping-page .bookkeeping-summary {
+    margin-bottom: 14px !important;
+    gap: 13px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-summary .summary-card {
+    min-height: 76px !important;
+    padding: 10px 13px !important;
+  }
+}
+
+/* MOBILE: FULL WIDTH LAYAR */
+@media (max-width: 700px) {
+  .dashboard .bookkeeping-page {
+    position: relative !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+
+    width: 100vw !important;
+    max-width: 100vw !important;
+    margin: 0 !important;
+    padding: 10px 12px 25px !important;
+
+    box-sizing: border-box !important;
+  }
+
+  /* HEADER LEBIH RAPAT */
+  .bookkeeping-page .bookkeeping-header {
+    margin-top: 0 !important;
+    margin-bottom: 9px !important;
+    gap: 5px !important;
+  }
+
+  .bookkeeping-page .bookkeeping-header p {
+    margin-bottom: 0 !important;
+  }
+
+  /* TOMBOL KEMBALI DAN TAMBAH:
+     HAPUS EFEK STICKY/KOTAK PUTIH LAMA */
+  .dashboard .bookkeeping-header-actions {
+    position: static !important;
+    top: auto !important;
+    z-index: auto !important;
+
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    flex-wrap: nowrap !important;
+
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 0 10px !important;
+    gap: 8px !important;
+
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .dashboard .bookkeeping-header-actions button {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: 38px !important;
+    margin: 0 !important;
+    padding: 0 12px !important;
+    white-space: nowrap !important;
+    border-radius: 8px !important;
+    font-size: 11px !important;
+  }
+
+  .dashboard .bookkeeping-header-actions button:first-child {
+    width: 82px !important;
+  }
+
+  .dashboard .bookkeeping-header-actions button:last-child {
+    width: 150px !important;
+  }
+
+  /* Statistik dan pencarian ikut lebar halaman */
+  .bookkeeping-page .bookkeeping-summary,
+  .bookkeeping-page .bookkeeping-search-bar,
+  .bookkeeping-page .bookkeeping-list-container {
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* =====================================
+   FIX DASHBOARD MENU - MOBILE COMPACT
+   Khusus HP, desktop tidak berubah
+===================================== */
+
+@media (max-width: 700px) {
+
+  .dashboard .menu-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .dashboard .menu-card {
+    display: grid !important;
+    grid-template-columns: 42px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    align-items: start;
+    column-gap: 12px;
+    row-gap: 4px;
+
+    min-height: 92px !important;
+    padding: 14px 15px !important;
+    margin: 0 !important;
+
+    text-align: left;
+  }
+
+  .dashboard .menu-icon {
+    grid-column: 1;
+    grid-row: 1 / 3;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+    margin: 0 !important;
+    font-size: 21px;
+  }
+
+  .dashboard .menu-card h3 {
+    grid-column: 2;
+    grid-row: 1;
+
+    margin: 0 !important;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .dashboard .menu-card p {
+    grid-column: 2;
+    grid-row: 2;
+
+    margin: 0 !important;
+    font-size: 11px;
+    line-height: 1.45;
+    max-width: none;
+  }
+}
+
+
+/* ==================================
+   GIXTPHONE MODERN MOBILE HEADER
+================================== */
+
+.dashboard .dashboard-header {
+  min-height: 82px;
+  padding: 14px 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  background: linear-gradient(120deg, #071b42, #102e62);
+  border: none;
+  box-shadow: 0 4px 15px rgba(0, 20, 60, .18);
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.header-logo {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  background: #2563eb;
+  color: white;
+  font-size: 34px;
+  font-weight: 900;
+}
+
+.header-brand-text h1 {
+  margin: 0;
+  color: white;
+  font-size: 22px;
+  font-weight: 850;
+  letter-spacing: 3px;
+}
+
+.header-brand-text p {
+  margin: 4px 0 0;
+  color: #cbdaf5;
+  font-size: 12px;
+}
+
+.dashboard .header-account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dashboard .header-account button {
+  background: white;
+  color: #10234a;
+  border: none;
+  border-radius: 9px;
+  padding: 10px 15px;
+  font-weight: 650;
+}
+
+.mobile-menu-toggle {
+  display: none;
+}
+
+/* HEADER DAN JUDUL REKAP DI HP */
+
+@media (max-width: 700px) {
+
+  .dashboard .dashboard-header {
+    min-height: 76px;
+    padding: 12px 16px;
+    flex-direction: row;
+    align-items: center;
+    position: relative;
+  }
+
+  .header-logo {
+    width: 43px;
+    height: 43px;
+    font-size: 30px;
+  }
+
+  .header-brand-text h1 {
+    font-size: 19px;
+    letter-spacing: 2px;
+  }
+
+  .header-brand-text p {
+    font-size: 10px;
+  }
+
+  .mobile-menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 11px;
+    background: rgba(255,255,255,.08);
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+  }
+
+  .dashboard .header-account {
+    display: none;
+    position: absolute;
+    z-index: 100;
+    top: calc(100% + 8px);
+    right: 12px;
+    width: 220px;
+    padding: 14px;
+    flex-direction: column;
+    align-items: stretch;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    box-shadow: 0 8px 25px rgba(0,0,0,.16);
+  }
+
+  .dashboard .header-account.is-open {
+    display: flex;
+  }
+
+  .dashboard .header-account .header-user-email {
+    display: block;
+    width: 100%;
+    color: #475569;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+    margin: 0 0 5px;
+  }
+
+  .dashboard .header-account button {
+    width: 100%;
+    padding: 11px;
+  }
+
+  /* JUDUL REKAP DAN TOMBOL SEJAJAR */
+
+  .dashboard .bookkeeping-page .bookkeeping-header {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+  }
+
+  .dashboard .bookkeeping-page .bookkeeping-header > div:first-child {
+    flex: 1;
+    min-width: 0;
+    gap: 4px;
+  }
+
+  .dashboard .bookkeeping-page .bookkeeping-header h2 {
+    font-size: 17px;
+    line-height: 1.3;
+    letter-spacing: -.4px;
+  }
+
+  .dashboard .bookkeeping-page .bookkeeping-header p {
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  .dashboard .bookkeeping-page .bookkeeping-header-actions {
+    width: auto !important;
+    flex: 0 0 auto;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 0 !important;
+  }
+
+  .dashboard .bookkeeping-page .bookkeeping-header-actions .btn-secondary {
+    display: none !important;
+  }
+
+  .dashboard .bookkeeping-page .bookkeeping-header-actions .btn-primary {
+    width: auto !important;
+    padding: 10px 12px !important;
+    font-size: 11px;
+    white-space: nowrap;
+    border-radius: 9px !important;
+  }
+}
+
+
+/* ==========================================
+   GIXTPHONE - PREMIUM MOBILE HEADER
+========================================== */
+
+@media (max-width: 700px) {
+
+  .dashboard .dashboard-header {
+    width: 100%;
+    min-height: 92px !important;
+    height: auto !important;
+    box-sizing: border-box;
+
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+
+    padding: 14px 17px !important;
+    gap: 12px !important;
+
+    background: linear-gradient(
+      115deg,
+      #061b43 0%,
+      #09285b 55%,
+      #103c7b 100%
+    ) !important;
+
+    border: none !important;
+    border-radius: 0 0 17px 17px !important;
+
+    box-shadow: 0 5px 15px rgba(5, 30, 75, .18);
+  }
+
+  .dashboard .header-brand {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 12px !important;
+    min-width: 0;
+  }
+
+  .dashboard .header-logo {
+    width: 49px !important;
+    height: 49px !important;
+    min-width: 49px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    background: #2563eb !important;
+    color: white !important;
+
+    border-radius: 14px !important;
+    font-size: 34px !important;
+    font-weight: 900 !important;
+    line-height: 1 !important;
+  }
+
+  .dashboard .header-brand-text {
+    min-width: 0;
+  }
+
+  .dashboard .header-brand-text h1 {
+    margin: 0 !important;
+    color: #fff !important;
+
+    font-size: 22px !important;
+    font-weight: 850 !important;
+    letter-spacing: 2.5px !important;
+    line-height: 1.25 !important;
+  }
+
+  .dashboard .header-brand-text p {
+    margin: 5px 0 0 !important;
+    color: #d2e1fa !important;
+
+    font-size: 11px !important;
+    font-weight: 400 !important;
+    letter-spacing: 0 !important;
+    line-height: 1.35 !important;
+  }
+
+  .dashboard .mobile-menu-toggle {
+    flex: 0 0 49px !important;
+    width: 49px !important;
+    height: 49px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    background: rgba(255,255,255,.07) !important;
+    color: white !important;
+
+    border: 1.5px solid rgba(255,255,255,.35) !important;
+    border-radius: 13px !important;
+
+    font-size: 27px !important;
+    font-weight: 400 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}
+
+/* =========================================
+   GIXTPHONE - DASHBOARD MOBILE FINAL
+========================================= */
+
+@media (max-width: 700px) {
+
+  /* HEADER */
+  .dashboard .dashboard-header {
+    width: 100% !important;
+    min-height: 92px !important;
+    box-sizing: border-box !important;
+    padding: 14px 17px !important;
+
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+
+    background: linear-gradient(
+      115deg,
+      #061b43,
+      #09285b 60%,
+      #103c7b
+    ) !important;
+
+    border-radius: 0 0 17px 17px !important;
+    box-shadow: 0 5px 16px rgba(5,30,75,.16) !important;
+  }
+
+  .dashboard .header-brand {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+  }
+
+  .dashboard .header-logo {
+    width: 49px !important;
+    height: 49px !important;
+    min-width: 49px !important;
+    border-radius: 14px !important;
+    font-size: 34px !important;
+  }
+
+  .dashboard .header-brand-text h1 {
+    color: white !important;
+    font-size: 22px !important;
+    font-weight: 850 !important;
+    letter-spacing: 2px !important;
+    margin: 0 !important;
+  }
+
+  .dashboard .header-brand-text p {
+    color: #d2e1fa !important;
+    font-size: 11px !important;
+    margin-top: 5px !important;
+  }
+
+  .dashboard .mobile-menu-toggle {
+    width: 49px !important;
+    height: 49px !important;
+    min-width: 49px !important;
+    border-radius: 13px !important;
+    border: 1.5px solid rgba(255,255,255,.4) !important;
+    background: rgba(255,255,255,.08) !important;
+    color: white !important;
+    font-size: 26px !important;
+  }
+
+  /* AREA DASHBOARD */
+  .dashboard .dashboard-main {
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+    padding: 30px 16px 45px !important;
+  }
+
+  /* JUDUL DASHBOARD */
+  .dashboard .page-heading {
+    text-align: center;
+    margin-bottom: 24px !important;
+  }
+
+  .dashboard .page-heading h2 {
+    color: #10264d !important;
+    font-size: 25px !important;
+    font-weight: 850 !important;
+    letter-spacing: -.5px !important;
+    margin-bottom: 7px !important;
+  }
+
+  .dashboard .page-heading p {
+    color: #718096 !important;
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+  }
+
+  /* KARTU MENU */
+  .dashboard .menu-grid {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 13px !important;
+  }
+
+  .dashboard .menu-card {
+    display: grid !important;
+    grid-template-columns: 46px minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    align-items: center !important;
+    align-content: center !important;
+    column-gap: 13px !important;
+    row-gap: 4px !important;
+
+    width: 100% !important;
+    min-height: 100px !important;
+    padding: 16px !important;
+    margin: 0 !important;
+
+    text-align: left !important;
+    background: #fff !important;
+    border: 1px solid #e3eaf5 !important;
+    border-radius: 15px !important;
+
+    box-shadow: 0 4px 14px rgba(20,40,80,.055) !important;
+  }
+
+  .dashboard .menu-icon {
+    grid-column: 1 !important;
+    grid-row: 1 / 3 !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    width: 46px !important;
+    height: 46px !important;
+    margin: 0 !important;
+
+    border-radius: 13px !important;
+    background: #eaf1ff !important;
+    color: #2563eb !important;
+    font-size: 23px !important;
+  }
+
+  .dashboard .menu-card h3 {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    margin: 0 !important;
+
+    color: #14213d !important;
+    font-size: 15px !important;
+    font-weight: 800 !important;
+    line-height: 1.4 !important;
+  }
+
+  .dashboard .menu-card p {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    margin: 0 !important;
+
+    color: #718096 !important;
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+    max-width: none !important;
+  }
+
+  .dashboard .menu-card:hover {
+    transform: none !important;
+    border-color: #b9d0f5 !important;
+  }
+}
+
+/* ==========================================
+   GIXTPHONE - MOBILE FINAL OVERRIDE
+   Target: tampilan referensi iPhone
+========================================== */
+
+@media screen and (max-width: 700px) {
+
+  /* HEADER UTAMA */
+  .dashboard .dashboard-header {
+    width: 100% !important;
+    min-height: 78px !important;
+    height: 78px !important;
+    padding: 10px 17px !important;
+    box-sizing: border-box !important;
+
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+
+    background: linear-gradient(
+      115deg,
+      #061b43 0%,
+      #08285c 65%,
+      #103e80 100%
+    ) !important;
+
+    border-radius: 0 0 17px 17px !important;
+    box-shadow: 0 5px 16px rgba(5,30,75,.15) !important;
+  }
+
+  /* LOGO DAN BRAND */
+  .dashboard .header-brand {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 12px !important;
+    min-width: 0 !important;
+  }
+
+  .dashboard .header-logo {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    border-radius: 14px !important;
+    font-size: 34px !important;
+    font-weight: 900 !important;
+  }
+
+  .dashboard .header-brand-text {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    gap: 3px !important;
+  }
+
+  .dashboard .header-brand-text h1 {
+    color: #fff !important;
+    font-family: Roboto, Arial, sans-serif !important;
+    font-size: 21px !important;
+    font-weight: 850 !important;
+    letter-spacing: 1.5px !important;
+    line-height: 1.2 !important;
+    margin: 0 !important;
+  }
+
+  .dashboard .header-brand-text p {
+    color: #d2e1fa !important;
+    font-size: 11px !important;
+    font-weight: 400 !important;
+    line-height: 1.3 !important;
+    margin: 0 !important;
+  }
+
+  /* HAMBURGER */
+  .dashboard .mobile-menu-toggle {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    padding: 0 !important;
+
+    color: #fff !important;
+    background: rgba(255,255,255,.08) !important;
+    border: 1.5px solid rgba(255,255,255,.4) !important;
+    border-radius: 13px !important;
+
+    font-size: 25px !important;
+  }
+
+  /* AREA KONTEN */
+  .dashboard .dashboard-main {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 20px 14px 35px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* FONT DASAR HALAMAN */
+  .dashboard .bookkeeping-page {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-family: Roboto, Arial, sans-serif !important;
+    color: #10264d !important;
+  }
+
+  /* JUDUL REKAP DAN TOMBOL TAMBAH */
+  .dashboard .bookkeeping-page .bookkeeping-header {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    width: 100% !important;
+    margin: 10px 0 22px !important;
+  }
+
+  .dashboard .bookkeeping-page .bookkeeping-header > div:first-child {
+    flex: 1 !important;
+    min-width: 0 !important;
+  }
+
+  .dashboard .bookkeeping-page .bookkeeping-header h2 {
+    color: #10264d !important;
+    font-size: 23px !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+    letter-spacing: -.5px !important;
+    margin: 0 0 6px !important;
+  }
+
+  .dashboard .bookkeeping-page .bookkeeping-header p {
+    color: #64748b !important;
+    font-size: 12px !important;
+    font-weight: 400 !important;
+    line-height: 1.45 !important;
+    margin: 0 !important;
+  }
+
+  /* TOMBOL TAMBAH DATA */
+  .dashboard .bookkeeping-page .bookkeeping-header-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    gap: 7px !important;
+  }
+
+  .dashboard .bookkeeping-page .bookkeeping-header-actions button {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 125px !important;
+    padding: 11px 12px !important;
+    margin: 0 !important;
+    border-radius: 10px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    line-height: 1.35 !important;
+    white-space: normal !important;
+  }
+
+  /* KARTU RINGKASAN */
+  .dashboard .bookkeeping-page .summary-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .dashboard .bookkeeping-page .summary-card {
+    min-width: 0 !important;
+    padding: 14px !important;
+    border-radius: 15px !important;
+  }
+
+  /* TABEL DAN FORM */
+  .dashboard .bookkeeping-page .bookkeeping-table-container,
+  .dashboard .bookkeeping-page .bookkeeping-form-card {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 14px !important;
+    border-radius: 15px !important;
+  }
+
+  .dashboard .bookkeeping-page .bookkeeping-table-container {
+    overflow-x: auto !important;
+  }
+
+  /* JUDUL FORM */
+  .dashboard .bookkeeping-page .bookkeeping-form-card h3 {
+    font-size: 17px !important;
+    font-weight: 750 !important;
+  }
+
+}
+
+.rk-hero { display: flex; align-items: center; gap: 12px; margin: 4px 0 18px; text-align: left; }
+.rk-icon { flex: 0 0 56px; height: 58px; display: grid; place-items: center; border-radius: 14px; background: #dbe8ff; color: #0b4fd6; }
+.rk-icon svg { width: 32px; height: 32px; }
+.rk-text { flex: 1; min-width: 0; border-left: 2px solid #2563eb; padding-left: 12px; }
+.rk-hero .rk-text h2 { margin: 0 0 4px !important; font-size: 22px !important; font-weight: 800; color: #0b1b4d; }
+.rk-hero .rk-text p { margin: 0 !important; font-size: 13px !important; line-height: 1.4; color: #5b6b8c; }
+.rk-hero button { width: auto !important; margin: 0 !important; flex-shrink: 0; cursor: pointer; }
+.rk-back { padding: 11px 18px !important; background: #fff !important; color: #1e40af !important; border: 1px solid #bfdbfe !important; border-radius: 12px !important; }
+.rk-add { display: flex; align-items: center; gap: 8px; padding: 10px 14px !important; background: #1d5ff0 !important; color: #fff !important; border-radius: 12px !important; font-size: 13px; line-height: 1.3; text-align: left; box-shadow: 0 6px 14px rgba(37, 99, 235, .25); }
+.rk-add b { font-size: 24px; font-weight: 500; }
+
+@media (max-width: 600px) {
+  .rk-back { display: none; }
+  .rk-hero { gap: 8px; }
+  .rk-icon { flex-basis: 46px; height: 50px; }
+  .rk-icon svg { width: 26px; height: 26px; }
+  .rk-text { padding-left: 8px; }
+  .rk-hero .rk-text h2 { font-size: 17px !important; }
+  .rk-hero .rk-text p { font-size: 11px !important; }
+  .rk-add { padding: 9px 10px !important; font-size: 11px; gap: 5px; }
+  .rk-add b { font-size: 20px; }
+}
+
+/* ===== HEADER DROPDOWN MENU ===== */
+
+.dashboard-header {
+  position: relative;
+  z-index: 1000;
+}
+
+.mobile-menu-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px !important;
+  height: 42px;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #17145b;
+  font-size: 23px;
+  cursor: pointer;
+  position: relative;
+  z-index: 1002;
+  transition: 0.2s;
+}
+
+.mobile-menu-toggle:hover {
+  background: #e8eaff;
+  transform: scale(1.04);
+}
+
+.header-account {
+  display: none !important;
+}
+
+.header-account.is-open {
+  display: flex !important;
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 5%;
+  width: 260px;
+  padding: 16px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.18);
+  z-index: 1001;
+}
+
+.header-account.is-open .header-user-email {
+  display: block;
+  color: #666;
+  font-size: 12px;
+  padding: 5px 3px 10px;
+  border-bottom: 1px solid #eee;
+  overflow-wrap: anywhere;
+}
+
+.header-account.is-open button {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 12px 14px !important;
+  border-radius: 9px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.header-account.is-open button:last-child {
+  background: #dc3545;
+  color: #ffffff;
+}
+
+.header-account.is-open button:last-child:hover {
+  background: #bd2130;
+}
+
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: transparent;
+}
+
+/* =====================================
+   ANIMASI PERPINDAHAN SEMUA HALAMAN
+===================================== */
+
+.page-transition {
+  animation: pageFadeSlide 0.3s ease-out both;
+  will-change: opacity, transform;
+}
+
+@keyframes pageFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Hormati pengaturan pengurangan animasi perangkat */
+@media (prefers-reduced-motion: reduce) {
+  .page-transition {
+    animation: none;
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* ===== NOTA PEMBELIAN - SELEBAR LAYAR ===== */
+html, body { overflow-x: clip; }
+
+.dashboard .np-page {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  margin: -42px calc(50% - 50vw) -65px !important;
+}
+
+.dashboard .np-title,
+.dashboard .np-main {
+  max-width: 1200px;
+}
+
+@media (max-width: 700px) {
+  .dashboard .np-page {
+    margin-top: -20px !important;
+    margin-bottom: -35px !important;
+  }
+}
+
+.np-page .np-history-head h2 { white-space: nowrap; }
+.np-page .np-history-head .np-reload {
+  width: auto;
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+/* Header menyatu dengan bagian biru di Nota Pembelian */
+.dashboard:has(.np-page) .dashboard-header {
+  background: #081640 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.dashboard .np-hero {
+  background: linear-gradient(180deg, #081640 0%, #102a6b 55%, #1d4ed8 100%);
+}
+.dashboard .np-orb-a { top: 30px; }
+/* Garis putih kiri-kanan, HP dan desktop */
+.dashboard:has(.np-page)::before,
+.dashboard:has(.np-page)::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #ffffff;
+  z-index: 50;
+  pointer-events: none;
+}
+.dashboard:has(.np-page)::before { left: 0; }
+.dashboard:has(.np-page)::after { right: 0; }

@@ -1,0 +1,124 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
+.np-page {
+  min-height: 100vh;
+  overflow: hidden;
+  background-color: #eef2fc;
+  background-image: radial-gradient(#cdd7ee 1.2px, transparent 1.2px);
+  background-size: 20px 20px;
+  color: #0f1b33;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  text-align: left;
+}
+.np-page *, .np-page *::before, .np-page *::after { box-sizing: border-box; }
+.np-page h1, .np-page h2, .np-page h3, .np-page p { margin: 0; color: inherit; }
+.np-page button {
+  margin: 0;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.np-page button:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 27, 51, 0.16); }
+.np-page button:active { transform: scale(0.97); }
+
+/* Bagian atas */
+.np-hero {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 52px;
+  border-radius: 0 0 32px 32px;
+  background: linear-gradient(145deg, #081640 0%, #102a6b 55%, #1d4ed8 120%);
+  color: #fff;
+}
+.np-orb { position: absolute; border-radius: 50%; pointer-events: none; animation: np-drift 9s ease-in-out infinite; }
+.np-orb-a { width: 220px; height: 220px; right: -70px; top: -50px; background: radial-gradient(circle, rgba(56,189,248,.55), rgba(56,189,248,0) 70%); }
+.np-orb-b { width: 240px; height: 240px; left: -90px; bottom: -90px; animation-delay: -4s; background: radial-gradient(circle, rgba(139,92,246,.55), rgba(139,92,246,0) 70%); }
+
+.np-header, .np-title, .np-main { width: 100%; max-width: 640px; margin-inline: auto; }
+.np-header { position: relative; display: flex; align-items: center; gap: 12px; padding: 16px 20px; }
+.np-logo { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: #2563eb; font-size: 20px; font-weight: 800; }
+.np-brand { flex: 1; display: flex; flex-direction: column; }
+.np-brand strong { font-size: 16px; letter-spacing: 0.08em; }
+.np-brand span { font-size: 11px; color: #b8c5e6; }
+
+.np-page .np-glass {
+  width: 44px; height: 44px; padding: 0; flex: none;
+  display: grid; place-items: center;
+  border: 1px solid #4a66a8; border-radius: 12px;
+  background: rgba(255,255,255,.1); color: #fff;
+}
+.np-title { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 8px 20px 0; }
+.np-title h1 { font-size: 26px; line-height: 1.2; font-weight: 800; }
+.np-title p { font-size: 13px; line-height: 1.5; color: #c9d6f5; }
+
+/* Konten */
+.np-main { position: relative; display: flex; flex-direction: column; gap: 24px; margin-top: -28px; padding: 0 20px 24px; }
+.np-stack { display: flex; flex-direction: column; gap: 12px; }
+
+.np-page .np-choice {
+  position: relative; overflow: hidden;
+  width: 100%; min-height: 80px; padding: 14px 16px;
+  display: flex; align-items: center; gap: 14px; text-align: left;
+  border: 1px solid #dbe1ee; border-radius: 20px;
+  background: #fff; color: #0f1b33;
+  box-shadow: 0 8px 20px rgba(15,27,51,.08);
+}
+.np-page .np-primary {
+  border-color: #60a5fa;
+  background: linear-gradient(120deg, #1d4ed8, #4338ca);
+  color: #fff;
+  box-shadow: 0 12px 26px rgba(29,78,216,.35);
+}
+.np-tile { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 14px; background: #fff1d6; color: #b45309; }
+.np-primary .np-tile { background: rgba(255,255,255,.18); color: #fff; }
+.np-choice-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.np-choice-text strong { font-size: 15px; }
+.np-choice-text small { font-size: 12px; color: #55627d; }
+.np-primary .np-choice-text small { color: #dbe6ff; }
+
+/* Riwayat */
+.np-history-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.np-history-head h2 { font-size: 16px; font-weight: 800; }
+.np-page .np-reload {
+  min-height: 44px; padding: 0 14px;
+  display: flex; align-items: center; gap: 8px;
+  border: 1px solid #dbe1ee; border-radius: 12px;
+  background: #fff; color: #1d4ed8; font-size: 13px; font-weight: 700;
+}
+.np-card { overflow: hidden; border: 1px solid #dbe1ee; border-radius: 20px; background: #fff; box-shadow: 0 10px 24px rgba(15,27,51,.08); }
+.np-card-body { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.np-number { font-size: 12px; font-weight: 600; color: #55627d; overflow-wrap: anywhere; }
+.np-device { display: flex; align-items: center; gap: 12px; }
+.np-device .np-tile { background: #e3ecff; color: #1d4ed8; }
+.np-card:nth-of-type(even) .np-device .np-tile { background: #ede9fe; color: #6d28d9; }
+.np-device h3 { font-size: 16px; font-weight: 700; }
+.np-device span { font-size: 13px; color: #55627d; }
+.np-price { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 12px; border-top: 1px dashed #c9d1e3; }
+.np-price span { font-size: 12px; color: #55627d; }
+.np-price strong { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.np-actions { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid #e6eaf3; }
+.np-page .np-actions button { flex: 1; min-height: 44px; border: 1px solid #dbe1ee; border-radius: 10px; background: #fff; color: #0f1b33; font-size: 13px; font-weight: 700; }
+.np-page .np-actions .np-detail { border-color: #e8eefc; background: #e8eefc; color: #1e40af; }
+.np-page .np-actions .np-delete { flex: 0 0 44px; display: grid; place-items: center; padding: 0; border-color: #f3c9cf; color: #b4233a; }
+
+/* Animasi */
+@keyframes np-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes np-drift { 50% { transform: translate(28px, 18px) scale(1.15); } }
+@keyframes np-shine { 0% { transform: translateX(-140%) skewX(-20deg); } 55%, 100% { transform: translateX(700%) skewX(-20deg); } }
+@keyframes np-nudge { 50% { transform: translateX(5px); } }
+@keyframes np-spin { to { transform: rotate(360deg); } }
+
+.np-rise { animation: np-rise 0.7s cubic-bezier(.2,.8,.2,1) both; }
+.np-d1 { animation-delay: 0.1s; }
+.np-nudge { animation: np-nudge 1.4s ease-in-out infinite; }
+.np-shine { position: absolute; top: 0; bottom: 0; left: 0; width: 60px; background: rgba(255,255,255,.18); pointer-events: none; animation: np-shine 3.6s ease-in-out infinite; }
+.np-reload:hover svg { animation: np-spin 0.8s linear infinite; }
+
+/* Kartu memakai "backwards" supaya efek hover tombol tidak tertahan */
+.np-card.np-rise { animation-fill-mode: backwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .np-page *, .np-page *::before, .np-page *::after { animation: none !important; transition: none !important; }
+  .np-shine { display: none; }
+}
