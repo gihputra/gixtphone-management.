@@ -1513,18 +1513,15 @@ async function downloadServicePDF(shareToWhatsApp = false) {
     // Buat salinan nota untuk proses export PDF.
     exportNode = source.cloneNode(true)
 
-   // Class khusus export PDF Nota Service.
-exportNode.classList.add('sr-pdf-export')
-
     Object.assign(exportNode.style, {
       position: 'fixed',
       left: '-12000px',
       top: '0',
       display: 'flex',
       flexDirection: 'column',
-      width: '718px',
-minWidth: '718px',
-maxWidth: '718px',
+           width: '756px',
+      minWidth: '756px',
+      maxWidth: '756px',
       zoom: '1',
       transform: 'none',
       margin: '0',
@@ -1538,8 +1535,8 @@ maxWidth: '718px',
     exportNode.style.setProperty('height', 'auto', 'important')
     exportNode.style.setProperty('min-height', '27cm', 'important')
     exportNode.style.setProperty('max-height', 'none', 'important')
-exportNode.style.setProperty('min-width', '718px', 'important')
-exportNode.style.setProperty('max-width', '718px', 'important')
+    exportNode.style.setProperty('min-width', '756px', 'important')
+    exportNode.style.setProperty('max-width', '756px', 'important')
     exportNode.style.setProperty('zoom', '1', 'important')
     exportNode.style.setProperty('transform', 'none', 'important')
 
@@ -1577,7 +1574,7 @@ exportNode.style.setProperty('max-width', '718px', 'important')
 
     const canvas = await html2canvas(exportNode, {
       scale: 2,
-      width: 718,
+            width: 756,
       height: fullHeight,
       windowWidth: 1200,
       windowHeight: Math.max(1600, fullHeight + 100),
@@ -1728,8 +1725,13 @@ async function downloadPurchasePDF(shareToWhatsApp = false) {
       throw new Error('Gagal merender nota pembelian.')
     }
 
+        const hasil = document.createElement('canvas')
+    hasil.width = canvas.width
+    hasil.height = canvas.height - 4
+    hasil.getContext('2d').drawImage(canvas, 0, 0)
+
     const pdfWidth = 190
-    const pdfHeight = (canvas.height / canvas.width) * pdfWidth
+    const pdfHeight = (hasil.height / hasil.width) * pdfWidth
     const pdf = new jsPDF({
       orientation: 'portrait',
       unit: 'mm',
@@ -1737,8 +1739,9 @@ async function downloadPurchasePDF(shareToWhatsApp = false) {
       compress: true
     })
 
+
     pdf.addImage(
-      canvas.toDataURL('image/jpeg', 0.95),
+            hasil.toDataURL('image/jpeg', 0.95),
       'JPEG',
       0,
       0,
@@ -1747,6 +1750,9 @@ async function downloadPurchasePDF(shareToWhatsApp = false) {
       undefined,
       'FAST'
     )
+
+        pdf.setFillColor(4, 40, 90)
+        pdf.rect(0, pdfHeight - 0.7, pdfWidth, 1.5, 'F')
 
    const fileName = `Nota-Pembelian-${selectedPurchase.invoice_no || 'GixtPhone'}.pdf`
 
@@ -1844,24 +1850,9 @@ async function downloadDpPDF(shareToWhatsApp = false) {
     exportNode.style.setProperty('zoom', '1', 'important')
     exportNode.style.setProperty('transform', 'none', 'important')
 
-    // Rapatkan margin luar khusus PDF
-exportNode.style.setProperty(
-  'padding',
-  '5px 8px 0px',
-  'important'
-)
+       exportNode.style.setProperty('zoom', '1', 'important')
+    exportNode.style.setProperty('transform', 'none', 'important')
 
-exportNode.style.setProperty(
-  'margin',
-  '0',
-  'important'
-)
-
-exportNode.style.setProperty(
-  'box-sizing',
-  'border-box',
-  'important'
-)
 
     // Ganti dropdown status dengan teks status aktif agar hasil PDF rapi.
     const sourceSelects = source.querySelectorAll('select')
@@ -1877,6 +1868,10 @@ exportNode.style.setProperty(
       const statusValue = document.createElement('div')
       statusValue.className = `${original.className} dp-pdf-status-value`
       statusValue.textContent = statusText
+            const panah = document.createElement('span')
+      panah.textContent = '▼'
+      panah.style.marginLeft = 'auto'
+      statusValue.appendChild(panah)
       statusValue.style.cssText = [
         'display:flex',
         'align-items:center',
@@ -3864,7 +3859,7 @@ exportNode.style.setProperty(
       </defs>
 
       {/* Dasar footer */}
-      <rect width="1000" height="180" fill="url(#prFooterNavy)" />
+      <rect y="20" width="1000" height="160" fill="url(#prFooterNavy)" />
 
       {/* Bidang putih di atas gelombang */}
       <path
@@ -4721,7 +4716,7 @@ exportNode.style.setProperty(
             </linearGradient>
           </defs>
 
-          <rect width="1000" height="180" fill="url(#srFooterNavy)" />
+                    <rect y="20" width="1000" height="160" fill="url(#srFooterNavy)" />
 
           <path
             d="M0 0 H1000 V27 C910 37 850 66 760 70 C640 76 580 43 475 37 C350 29 260 73 160 66 C92 61 43 38 0 23 Z"
@@ -5461,7 +5456,7 @@ exportNode.style.setProperty(
               <div className="dp-status-divider" />
               <p>Batas Pencarian : 7 Hari</p>
               <small>Terhitung sejak pembayaran DP.</small>
-              <strong className="dp-deadline">{getDpDeadline(new Date().toISOString().slice(0, 10))}</strong>
+              <strong className="dp-deadline">{getDpDeadline(selectedDp.payment_date)}</strong>
              <label className="dp-status-label" htmlFor="dp-status-update">
   Ubah Status
 </label>
