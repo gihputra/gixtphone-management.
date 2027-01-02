@@ -1,0 +1,27 @@
+.ns.ns .ns-saring select { flex: 0 1 260px; height: 54px; margin: 0; padding: 0 16px; border: 1px solid #d9e1f5; border-radius: 16px; background: #fff; color: #0f1b3d; font-family: inherit; font-size: 15px; }
+.ns-dp-status-0 { background: #e6edfd; color: #1d4ed8; }
+.ns-dp-status-1 { background: #fff0d4; color: #92400e; }
+.ns-dp-status-2 { background: #eee8fd; color: #6d28d9; }
+.ns-dp-status-3 { background: #dcfce7; color: #15803d; }
+.ns-dp-status--1 { background: #ffe4e6; color: #be123c; }
+.ns-tanggal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 13px; color: #55607d; }
+.ns-tanggal b { color: #0f1b3d; }
+.ns-tanggal .ns-telat, .ns-tanggal .ns-telat b { color: #be123c; }
+
+@media (max-width: 640px) {
+  .ns.ns .ns-saring select { flex: 1 1 100%; height: 40px; font-size: 13px; border-radius: 12px; }
+  .ns.ns-dp .ns-info strong { padding-right: 88px; }
+  .ns-tanggal { font-size: 10.5px; line-height: 1.4; }
+}
+
+/* HP: kartu statistik diperkecil */
+@media (max-width: 640px) {
+  .ns.ns .ns-statistik { gap: 6px; }
+  .ns.ns .ns-stat { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 6px; min-height: 0; height: auto; padding: 8px; border-radius: 14px; text-align: left; }
+  .ns.ns .ns-stat-ikon { flex: none; width: 26px; height: 26px; margin: 0; border-radius: 8px; }
+  .ns.ns .ns-stat-ikon svg { width: 14px; height: 14px; }
+  .ns.ns .ns-stat > div { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+  .ns.ns .ns-stat > div > * { margin: 0; text-align: left; line-height: 1.3; }
+  .ns.ns .ns-stat > div > span { font-size: 9px; }
+  .ns.ns .ns-stat strong { font-size: 13px; }
+}

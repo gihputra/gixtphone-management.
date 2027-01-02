@@ -1,11 +1,14 @@
-
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import './App.css'
 import html2canvas from 'html2canvas'
 import { jsPDF } from 'jspdf'
 import Dashboard from './Dashboard'
+import RekapDesain from './RekapDesain'
 import NotaPembelian from './NotaPembelian'
+import NotaService from "./NotaService";
+import NotaDp from "./NotaDp";
+import { createPortal } from 'react-dom'
 
 
 
@@ -2381,6 +2384,7 @@ async function downloadDpPDF(shareToWhatsApp = false) {
         <p>Isi informasi perangkat dan transaksi jual beli HP.</p>
       </div>
     </div>
+    
 
     <h3>Informasi Perangkat</h3>
 
@@ -2560,235 +2564,32 @@ async function downloadDpPDF(shareToWhatsApp = false) {
 
 
 {!showBookkeepingForm && (
-  <>
-   
-<div className="rk-hero">
-  <div className="rk-icon">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-      <rect x="6" y="2" width="12" height="20" rx="3" />
-      <path d="M11 18h2" />
-    </svg>
-  </div>
+  <RekapDesain
+    monthlyBookkeepingData={monthlyBookkeepingData}
+    filteredBookkeeping={filteredBookkeeping}
+    paginatedBookkeeping={paginatedBookkeeping}
+    loadingBookkeeping={loadingBookkeeping}
+    bookkeepingMonth={bookkeepingMonth}
+    setBookkeepingMonth={setBookkeepingMonth}
+    monthOptions={monthOptions}
+    bookkeepingSearch={bookkeepingSearch}
+    setBookkeepingSearch={setBookkeepingSearch}
+    bookkeepingFilter={bookkeepingFilter}
+    setBookkeepingFilter={setBookkeepingFilter}
+    setBookkeepingPage={setBookkeepingPage}
+    getMonthlyUnitStatus={getMonthlyUnitStatus}
+    getSalesInSelectedMonth={getSalesInSelectedMonth}
+    monthStart={monthStart}
+    monthEnd={monthEnd}
+    onBack={() => setPage('dashboard')}
+    onAdd={openBookkeepingForm}
+    onDetail={setSelectedBookkeeping}
+    onEdit={editBookkeeping}
+    onDelete={deleteBookkeeping}
+  />
+)}
 
-  <div className="rk-text">
-    <h2>Rekap Jual Beli HP</h2>
-    <p>Kelola data pembelian dan penjualan HP dengan mudah.</p>
-  </div>
-
-  <button type="button" className="rk-back" onClick={() => setPage('dashboard')}>
-    Kembali
-  </button>
-
-  <button type="button" className="rk-add" onClick={openBookkeepingForm}>
-    <b>+</b>
-    <span>Tambah<br />Data Rekap</span>
-  </button>
-</div>
-
-<div className="bookkeeping-summary">
-
-  <div className="summary-card">
-    <div className="summary-icon">📱</div>
-    <div>
-      <p>Total Unit</p>
-      <h2>{monthlyBookkeepingData.length} Unit</h2>
-    </div>
-  </div>
-
-  <div className="summary-card">
-  <div className="summary-icon">🛍️</div>
-  <div>
-    <p>Sudah Terjual</p>
-    <h2>
-      {monthlyBookkeepingData.filter(item => {
-        const status = getMonthlyUnitStatus(item)
-
-        return status.soldDuringMonth && !status.inStockAtMonthEnd
-      }).length} Unit
-    </h2>
-  </div>
-</div>
-
- <div className="summary-card">
-  <div className="summary-icon">📦</div>
-  <div>
-    <p>Belum Terjual</p>
-    <h2>
-      {monthlyBookkeepingData.filter(item =>
-        getMonthlyUnitStatus(item).inStockAtMonthEnd
-      ).length} Unit
-    </h2>
-  </div>
-</div>
-
- <div className="summary-card">
-  <div className="summary-icon">💰</div>
-  <div>
-    <p>Total Profit</p>
-    <h2>
-      {new Intl.NumberFormat('id-ID', {
-        style: 'currency',
-        currency: 'IDR',
-        maximumFractionDigits: 0
-      }).format(
-        monthlyBookkeepingData.reduce((total, item) => {
-          const saleDate = String(item.sale_date || '').slice(0, 10)
-
-          if (
-            !saleDate ||
-            item.is_returned ||
-            saleDate < monthStart ||
-            saleDate > monthEnd
-          ) {
-            return total
-          }
-
-          const profit =
-            Number(item.sale_price || 0) -
-            Number(item.purchase_price || 0)
-
-          return total + profit
-        }, 0)
-      )}
-    </h2>
-  </div>
-</div>
-
-</div>
-
-
-<div className="bookkeeping-search-bar">
-  <div className="bookkeeping-search-input">
-    <span>📅</span>
-    <select
-      id="bookkeeping-month"
-      value={bookkeepingMonth}
-      onChange={(e) => {
-        setBookkeepingMonth(e.target.value)
-        setBookkeepingPage(1)
-      }}
-    >
-      {monthOptions.map(month => (
-        <option key={month} value={month}>
-          {new Date(`${month}-01T00:00:00`).toLocaleDateString('id-ID', {
-            month: 'long',
-            year: 'numeric'
-          })}
-        </option>
-      ))}
-    </select>
-  </div>
-</div>
-
-
-<div className="bookkeeping-search-bar">
-  <div className="bookkeeping-search-input">
-    <span>🔍</span>
-    <input
-      type="text"
-      placeholder="Cari nama HP, IMEI, warna, nomor seri..."
-      value={bookkeepingSearch}
-      onChange={(e) => {
-        setBookkeepingSearch(e.target.value)
-        setBookkeepingPage(1)
-      }}
-    />
-  </div>
-
-  <select
-    value={bookkeepingFilter}
-    onChange={(e) => {
-      setBookkeepingFilter(e.target.value)
-      setBookkeepingPage(1)
-    }}
-  >
-    <option value="semua">Semua Status</option>
-    <option value="belum">Belum Terjual</option>
-    <option value="terjual">Terjual</option>
-  </select>
-</div>
-    <div className="bookkeeping-list-container">
-  <div className="bookkeeping-list-header">
-    <h3>📋 Data Rekap</h3>
-    <span>{filteredBookkeeping.length} Data</span>
-  </div>
-
-  {loadingBookkeeping ? (
-    <p>Memuat data...</p>
-  ) : filteredBookkeeping.length === 0 ? (
-    <p>Belum ada data HP.</p>
-  ) : (
-  paginatedBookkeeping.map((item) => {
-  const monthlyStatus = getMonthlyUnitStatus(item)
-
-  const isSold =
-    monthlyStatus.soldDuringMonth &&
-    !monthlyStatus.inStockAtMonthEnd
-
-  const isInStock = monthlyStatus.inStockAtMonthEnd
-
-  const profit = Number(item.sale_price || 0) - Number(item.purchase_price || 0)
-
-      return (
-        <div className="bookkeeping-phone-card" key={item.id}>
-          <div className="bookkeeping-phone-info">
-            <h3>{item.name || '-'}</h3>
-            <p>🎨 {item.color || '-'} • {item.distributor || '-'}</p>
-            <p>📅 Dibeli: {item.purchase_date || '-'}</p>
-            <p>▤ No. Seri: {item.serial_number || '-'}</p>
-          </div>
-
-         <div className="bookkeeping-phone-finance">
-
-  <span className={`bookkeeping-status ${
-    item.is_returned ? 'returned' : isSold ? 'sold' : 'unsold'
-  }`}>
-    {item.is_returned
-      ? '↩ Diretur'
-      : isSold
-        ? '✓ Sudah Terjual'
-        : 'Belum Terjual'}
-  </span>
-
-  <p>
-    Modal: <strong>Rp{Number(item.purchase_price || 0).toLocaleString('id-ID')}</strong>
-  </p>
-
-  {item.is_returned ? (
-    <p className="bookkeeping-not-sold">Unit sudah diretur</p>
-  ) : isSold ? (
-    <p className={`bookkeeping-profit ${
-      profit < 0 ? 'profit-loss' : 'profit-positive'
-    }`}>
-      Profit:{' '}
-      <strong>
-        {profit > 0 ? '+' : profit < 0 ? '-' : ''}
-        {' '}Rp{Math.abs(profit).toLocaleString('id-ID')}
-      </strong>
-    </p>
-  ) : (
-    <p className="bookkeeping-not-sold">Belum ada profit</p>
-  )}
-
-</div>
-
-          <div className="bookkeeping-card-actions">
-            <button type="button" className="bookkeeping-action detail" onClick={() => setSelectedBookkeeping(item)}>
-              👁 <span>Detail</span>
-            </button>
-            <button type="button" className="bookkeeping-action edit" onClick={() => editBookkeeping(item)}>
-              ✎ <span>Edit</span>
-            </button>
-            <button type="button" className="bookkeeping-action delete" onClick={() => deleteBookkeeping(item)}>
-              🗑 <span>Hapus</span>
-            </button>
-          </div>
-        </div>
-      )})
-  )}
-
-
-{selectedBookkeeping && (
+{selectedBookkeeping && createPortal(
   <div className="bookkeeping-detail-overlay">
     <div className="bookkeeping-detail-modal premium-detail">
 
@@ -3069,8 +2870,9 @@ async function downloadDpPDF(shareToWhatsApp = false) {
 </div>
 
 
-    </div>
-  </div>
+        </div>
+  </div>,
+  document.querySelector('.dashboard')
 )}
 
 
@@ -3106,10 +2908,8 @@ async function downloadDpPDF(shareToWhatsApp = false) {
   </div>
 )}
   </div>
-  </>
 )}
-</div>
-)}
+
 
 {page === 'purchase' && (
   <>
@@ -3322,6 +3122,17 @@ async function downloadDpPDF(shareToWhatsApp = false) {
 
     {showPurchaseForm && (
      <div className="stock-form purchase-form">
+      <button
+  type="button"
+  className="nota-kembali"
+  onClick={() => {
+    setShowPurchaseForm(false)
+    setEditingPurchaseId(null)
+    setPurchaseForm(emptyPurchaseForm)
+  }}
+>
+  ← Kembali
+</button>
         <h3>Formulir Pembelian HP</h3>
 
         <div className="form-grid">
@@ -4038,80 +3849,33 @@ async function downloadDpPDF(shareToWhatsApp = false) {
 
 {page === "service" && (
   <>
-   <div className="page-heading service-page-heading">
-  <div>
-    <h2>Nota Service HP</h2>
-    <p>Kelola data pelanggan dan transaksi service.</p>
-  </div>
-
-  <div className="service-page-actions">
-    <button
-  className="back-button"
-  onClick={() => {
-    setShowServiceForm(false)
-    setPage('dashboard')
-  }}
->
-  ← Kembali
-</button>
-
-    <button
-      className="primary-button"
-      onClick={() => {
-        setServiceForm(emptyServiceForm)
-        setServiceItems([
-          { description: '', part_number: '', quantity: 1, unit_price: 0 }
-        ])
-        setShowServiceForm(true)
-      }}
-    >
-      + Buat Nota Service
-    </button>
-  </div>
-</div>
-
-{!showServiceForm && (
-  <div className="bookkeeping-summary service-summary-grid">
-
-    <div className="summary-card">
-      <div className="summary-icon">🧾</div>
-      <div className="summary-info">
-        <p>Total Nota</p>
-        <h2>
-          {serviceOrders.length} <span>Nota</span>
-        </h2>
-      </div>
-    </div>
-
-    <div className="summary-card">
-      <div className="summary-icon">⏳</div>
-      <div className="summary-info">
-        <p>Menunggu</p>
-        <h2>
-          {serviceOrders.filter(
-            item => item.service_status === 'Menunggu'
-          ).length} <span>Nota</span>
-        </h2>
-      </div>
-    </div>
-
-    <div className="summary-card">
-      <div className="summary-icon">✅</div>
-      <div className="summary-info">
-        <p>Selesai</p>
-        <h2>
-          {serviceOrders.filter(
-            item => item.service_status === 'Selesai'
-          ).length} <span>Nota</span>
-        </h2>
-      </div>
-    </div>
-
-  </div>
-)}
+    {!showServiceForm && (
+      <NotaService
+        data={serviceOrders}
+        loading={loadingServices}
+        onKembali={() => setPage('dashboard')}
+        onBuat={() => {
+          setEditingServiceId(null)
+          setServiceForm(emptyServiceForm)
+          setServiceItems([
+            { description: '', part_number: '', quantity: 1, unit_price: 0 }
+          ])
+          setShowServiceForm(true)
+        }}
+        onMuat={loadServices}
+        onDetail={viewService}
+        onEdit={editService}
+        onHapus={deleteService}
+      />
+    )}
 
     {showServiceForm && (
       <div className="stock-form">
+        <button type="button" onClick={() => setShowServiceForm(false)}
+  style={{ position: 'absolute', top: 18, right: 14, zIndex: 99, width: 'auto', margin: 0,
+    padding: '8px 14px', background: '#fff', color: '#10264d', border: 0, borderRadius: 12, fontWeight: 700 }}>
+  ← Kembali
+</button>
         <h3>{editingServiceId ? 'Edit Nota Service' : 'Buat Nota Service'}</h3>
         <p>Formulir data pelanggan dan perangkat.</p>
 
@@ -4438,99 +4202,6 @@ async function downloadDpPDF(shareToWhatsApp = false) {
       </div>
     )}
 
-   {!showServiceForm && (
-  <section className="stock-section">
-    <h3>Riwayat Nota Service</h3>
-
-      <button
-        className="secondary-button"
-        onClick={loadServices}
-        disabled={loadingServices}
-      >
-        {loadingServices ? 'Memuat...' : 'Muat Riwayat'}
-      </button>
-
-      {serviceOrders.length === 0 ? (
-        <p className="empty-state">Belum ada nota service.</p>
-      ) : (
-       
-<>
-  {/* TABEL DESKTOP */}
-  <div className="stock-table-wrap service-desktop-table">
-    <table className="stock-table service-history-table">
-      <thead>
-        <tr>
-          <th>No. Nota</th>
-          <th>Pelanggan</th>
-          <th>Perangkat</th>
-          <th>Total</th>
-          <th>Status</th>
-          <th>Aksi</th>
-        </tr>
-      </thead>
-      <tbody>
-        {serviceOrders.map(item => (
-          <tr key={item.id}>
-            <td>{item.invoice_no}</td>
-            <td>{item.customer_name}</td>
-            <td>{item.phone_brand} {item.phone_model}</td>
-            <td>Rp{Number(item.total_amount || 0).toLocaleString('id-ID')}</td>
-            <td>
-              <span className={`service-status-pill ${(item.service_status || '').toLowerCase()}`}>
-                {item.service_status}
-              </span>
-            </td>
-            <td>
-              <div className="action-buttons">
-                <button className="secondary-button" onClick={() => viewService(item)}>Detail</button>
-                <button className="edit-button" onClick={() => editService(item)}>Edit</button>
-                <button className="delete-button" onClick={() => deleteService(item)}>Hapus</button>
-              </div>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
-
-  {/* KARTU HP */}
-  <div className="service-history-cards">
-    {serviceOrders.map(item => (
-      <div className="service-history-card" key={item.id}>
-        <div className="service-card-header">
-          <strong>{item.invoice_no}</strong>
-          <span className={`service-status-pill ${(item.service_status || '').toLowerCase()}`}>
-            {item.service_status}
-          </span>
-        </div>
-
-        <div className="service-card-info">
-          <div>
-            <span>Pelanggan</span>
-            <strong>{item.customer_name || '-'}</strong>
-          </div>
-          <div>
-            <span>Perangkat</span>
-            <strong>{item.phone_brand} {item.phone_model}</strong>
-          </div>
-          <div>
-            <span>Total</span>
-            <strong>Rp{Number(item.total_amount || 0).toLocaleString('id-ID')}</strong>
-          </div>
-        </div>
-
-        <div className="service-card-actions">
-          <button className="secondary-button" onClick={() => viewService(item)}>Detail</button>
-          <button className="edit-button" onClick={() => editService(item)}>Edit</button>
-          <button className="delete-button" onClick={() => deleteService(item)}>Hapus</button>
-        </div>
-      </div>
-    ))}
-  </div>
-</>
-      )}
-      </section>
-)}
   </>
 )}
 
@@ -4854,6 +4525,7 @@ async function downloadDpPDF(shareToWhatsApp = false) {
 
 {page === 'dp' && (
   <>
+    {(showDpForm || showDpDetail) && (
     <div className="page-heading service-page-heading dp-page-heading">
       <div>
         <h2>Nota DP HP</h2>
@@ -4885,221 +4557,50 @@ async function downloadDpPDF(shareToWhatsApp = false) {
         </button>
       </div>
     </div>
-
-    {!showDpForm && !showDpDetail && (
-      <>
-        <div className="bookkeeping-summary service-summary-grid">
-                   <div className="summary-card">
-  <div className="summary-icon">📱</div>
-  <div>
-    <p>Total DP Diterima</p>
-    <h2>
-      {dpReceipts.length}
-    </h2>
-  </div>
-</div>
-
-<div className="summary-card">
-  <div className="summary-icon">🧾</div>
-  <div>
-    <p>Nilai Kesepakatan Selesai</p>
-    <h2>
-      {dpReceipts.filter(item =>
-        item.status === 'Selesai'
-      ).length}
-    </h2>
-  </div>
-</div>
-        </div>
-
-        <section className="stock-section">
-          <h3>Riwayat Nota DP</h3>
-
-          <button
-            className="secondary-button"
-            onClick={loadDpReceipts}
-            disabled={loadingDp}
-          >
-            {loadingDp ? 'Memuat...' : 'Muat Riwayat'}
-          </button>
-
-         {dpReceipts.length === 0 ? (
-  <p className="empty-state">Belum ada nota DP.</p>
-) : (
- 
-
-<>
-  {/* TABEL DESKTOP - TETAP */}
-  <div className="stock-table-wrap dp-history-wrap service-desktop-table">
-    <table className="stock-table dp-history-table">
-      <thead>
-        <tr>
-          <th>No. Nota</th>
-          <th>Pelanggan</th>
-          <th>Unit HP</th>
-          <th>DP Diterima</th>
-          <th>Tanggal DP</th>
-          <th>Batas Pencarian</th>
-          <th>Status</th>
-          <th>Aksi</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        {dpReceipts.map(item => (
-          <tr key={item.id}>
-            <td>{item.invoice_no}</td>
-            <td>{item.customer_name}</td>
-            <td>{item.brand} {item.model}</td>
-            <td>Rp{Number(item.down_payment || 0).toLocaleString('id-ID')}</td>
-            <td>
-              {item.payment_date
-                ? new Date(item.payment_date + 'T00:00:00').toLocaleDateString('id-ID')
-                : '-'}
-            </td>
-            <td>{getDpDeadline(item.payment_date)}</td>
-            <td>
-              <span className={`service-status-pill ${(item.status || '').toLowerCase().replace(/\s+/g, '-')}`}>
-                {item.status}
-              </span>
-            </td>
-            <td>
-              <div className="action-buttons">
-                <button
-                  className="secondary-button"
-                  onClick={() => {
-                    setSelectedDp(item)
-                    setShowDpDetail(true)
-                  }}
-                >
-                  Detail
-                </button>
-
-                <button
-                  className="edit-button"
-                  onClick={() => {
-                    setDpForm({
-                      ...emptyDpForm,
-                      ...item,
-                      inter_type: item.inter_type === 'All Operator Register'
-                        ? 'All Operator'
-                        : (item.inter_type || ''),
-                      agreed_price: String(item.agreed_price || ''),
-                      down_payment: String(item.down_payment || '')
-                    })
-                    setEditingDpId(item.id)
-                    setShowDpForm(true)
-                  }}
-                >
-                  Edit
-                </button>
-
-                <button
-                  className="delete-button"
-                  onClick={() => deleteDpReceipt(item)}
-                >
-                  Hapus
-                </button>
-              </div>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
-
-  {/* KARTU MOBILE - SAMA SEPERTI NOTA SERVICE */}
-  <div className="service-history-cards">
-    {dpReceipts.map(item => (
-      <div className="service-history-card" key={item.id}>
-        <div className="service-card-header">
-          <strong>{item.invoice_no}</strong>
-          <span className={`service-status-pill ${(item.status || '').toLowerCase().replace(/\s+/g, '-')}`}>
-            {item.status}
-          </span>
-        </div>
-
-        <div className="service-card-info">
-          <div>
-            <span>Pelanggan</span>
-            <strong>{item.customer_name || '-'}</strong>
-          </div>
-
-          <div>
-            <span>Unit HP</span>
-            <strong>{item.brand} {item.model}</strong>
-          </div>
-
-          <div>
-            <span>DP Diterima</span>
-            <strong>Rp{Number(item.down_payment || 0).toLocaleString('id-ID')}</strong>
-          </div>
-
-          <div>
-            <span>Tanggal DP</span>
-            <strong>
-              {item.payment_date
-                ? new Date(item.payment_date + 'T00:00:00').toLocaleDateString('id-ID')
-                : '-'}
-            </strong>
-          </div>
-
-          <div>
-            <span>Batas Pencarian</span>
-            <strong>{getDpDeadline(item.payment_date)}</strong>
-          </div>
-        </div>
-
-        <div className="service-card-actions">
-          <button
-            className="secondary-button"
-            onClick={() => {
-              setSelectedDp(item)
-              setShowDpDetail(true)
-            }}
-          >
-            Detail
-          </button>
-
-          <button
-            className="edit-button"
-            onClick={() => {
-              setDpForm({
-                ...emptyDpForm,
-                ...item,
-                inter_type: item.inter_type === 'All Operator Register'
-                  ? 'All Operator'
-                  : (item.inter_type || ''),
-                agreed_price: String(item.agreed_price || ''),
-                down_payment: String(item.down_payment || '')
-              })
-              setEditingDpId(item.id)
-              setShowDpForm(true)
-            }}
-          >
-            Edit
-          </button>
-
-          <button
-            className="delete-button"
-            onClick={() => deleteDpReceipt(item)}
-          >
-            Hapus
-          </button>
-        </div>
-      </div>
-    ))}
-  </div>
-</>
-
-          )}
-        </section>
-      </>
     )}
 
+    {!showDpForm && !showDpDetail && (
+      <NotaDp
+        data={dpReceipts}
+        loading={loadingDp}
+        batasPencarian={getDpDeadline}
+        onKembali={() => setPage('dashboard')}
+        onBuat={() => {
+          setDpForm(emptyDpForm)
+          setEditingDpId(null)
+          setShowDpForm(true)
+        }}
+        onMuat={loadDpReceipts}
+        onDetail={(item) => {
+          setSelectedDp(item)
+          setShowDpDetail(true)
+        }}
+        onEdit={(item) => {
+          setDpForm({
+            ...emptyDpForm,
+            ...item,
+            inter_type: item.inter_type === 'All Operator Register'
+              ? 'All Operator'
+              : (item.inter_type || ''),
+            agreed_price: String(item.agreed_price || ''),
+            down_payment: String(item.down_payment || '')
+          })
+          setEditingDpId(item.id)
+          setShowDpForm(true)
+        }}
+        onHapus={deleteDpReceipt}
+      />
+    )}
 
     {showDpForm && (
       <div className="stock-form">
+      <h3>
+  <button type="button" onClick={() => { setShowDpForm(false); setEditingDpId(null) }}
+    style={{ float: 'right', width: 'auto', minHeight: 0, margin: '0 -95px 0 0', padding: '7px 11px',
+      background: '#fff', color: '#10264d', border: 0, borderRadius: 10, fontSize: 12, fontWeight: 700 }}>
+    ← Kembali
+  </button>
+</h3>
         <h3>{editingDpId ? 'Edit Nota DP HP' : 'Buat Nota DP HP'}</h3>
         <p>Masukkan data pelanggan dan spesifikasi unit HP yang dicari.</p>
 
